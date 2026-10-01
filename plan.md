@@ -6,23 +6,27 @@ then add features that BioRuby does not have from
 [BioJava](https://github.com/biojava/biojava) (**version 2**).
 
 - Target Crystal: `>= 1.21.1` (per `shard.yml`)
-- Upstream snapshot used for this plan: BioRuby `master` (196 library files under `lib/bio/`),
-  Biopython `master`, BioJava `master` (12 Maven modules), all as of 2026-10-01
+- Upstream survey used for this plan: BioRuby, Biopython, and BioJava `master` as of
+  2026-10-01. Before importing source or fixtures, record the exact commit SHA, source path,
+  license, and destination in a provenance manifest; branch names are not reproducible snapshots.
 
 ---
 
 ## 1. Goals and non-goals
 
 ### Goals
-1. **Feature parity with BioRuby's maintained core** (sequences, flat-file parsers, alignment,
-   trees, application report parsers, NCBI/TogoWS access) under a familiar `Bio::` namespace.
+1. **A reliable BioRuby-inspired core** (sequences, locations, features, streaming flat-file
+   parsers, basic alignment and trees) under a familiar `Bio::` namespace. Track broader
+   BioRuby coverage module by module rather than making it a condition of 1.0.
 2. **Idiomatic Crystal**, not a line-by-line transliteration: static types, structs where cheap,
    iterators/blocks, compile-time macros instead of `method_missing`/`eval`.
-3. **Performance**: streaming parsers that never load whole files, byte-level sequence
-   operations. Target ≥5× BioRuby throughput on FASTA/FASTQ/GenBank parsing.
+3. **Performance**: streaming parsers that do not load whole input files, byte-level sequence
+   operations, and measured peak memory. The ≥5× BioRuby throughput target for
+   FASTA/FASTQ/GenBank is an aspiration, not a release gate until a benchmark is defined.
 4. **Zero runtime dependencies in the core shard** (Crystal stdlib only: `XML`, `JSON`,
    `HTTP::Client`, `Compress::Gzip`, `Process`).
-5. **Test parity**: port BioRuby's `test/unit` suite and `test/data` fixtures to `crystal spec`.
+5. **Traceable test coverage**: inventory relevant BioRuby tests and fixtures, then record
+   each test as passed, adapted, unsupported, or deferred with a reason.
 
 ### Non-goals (v1)
 - Dead web services and protocols (DAS, H-Inv, FANTOM, GenomeNet-specific endpoints if offline).
@@ -32,24 +36,22 @@ then add features that BioRuby does not have from
 
 ---
 
-## 2. Licensing (resolve before writing code)
+## 2. Licensing and provenance (resolve before importing code or fixtures)
 
-- **BioRuby** is dual-licensed: Ruby's license **or** 2-clause BSD (`COPYING`, `BSDL`).
-- **Biopython** is under the *Biopython License Agreement*; some files are dual-licensed with
-  BSD 3-Clause.
-- This repo is currently **MIT**. A port is a derivative work, so:
-  - Keep BioRuby's copyright notice and the BSD-2-Clause text in a `NOTICE`/`LICENSES/` directory.
-    BSD-2 is compatible with distributing the port under MIT, provided notices are kept.
-  - For v2 code derived from Biopython, keep its notice (and prefer files that are BSD-3 dual
-    licensed). Clean-room reimplementation from specs/papers avoids the question entirely for
-    algorithms like the pairwise aligner, KD-tree, or Shrake–Rupley.
-  - Test fixtures copied from `test/data` (BioRuby) or `Tests/` (Biopython) need the same notice.
-- **BioJava** is **LGPL-2.1**. Translating its Java source into Crystal would make that code a
-  derivative work under LGPL terms, which conflicts with shipping the shard as MIT.
-  **Rule: do not port BioJava source.** Use BioJava only as a feature checklist and behavioural
-  reference, and implement the algorithms from the original papers (CE, FATCAT, DSSP, RONN,
-  Cox regression, ...). Do not copy BioJava test fixtures unless they come from public databases
-  (e.g., PDB entries) rather than BioJava itself.
+- **BioRuby** includes `COPYING`, `BSDL`, and a `LEGAL` file that identifies exceptions.
+  Check the applicable notice for each source file and fixture; do not assume one license
+  covers the entire tree.
+- **Biopython** uses the *Biopython License Agreement* by default; individual files may
+  offer BSD 3-Clause as another choice. Check each file header and the repository license.
+- This repo's own code is currently **MIT**. For any derived file or copied fixture, record
+  the exact upstream commit, path, applicable license, required notices, and local destination
+  in `LICENSES/provenance.md`. Preserve the applicable copyright and license text in
+  `NOTICE`/`LICENSES/`; review the proposed distribution terms before publishing a release.
+  Keep third-party fixtures byte-for-byte and record their source and license separately.
+- **BioJava** is **LGPL-2.1**. Do not translate or copy its source into the MIT shard. Use it
+  as a feature checklist and validate independently implemented algorithms against published
+  specifications, papers, and observed outputs. Check the provenance of public database
+  fixtures before copying them as well.
 
 ---
 
@@ -111,6 +113,23 @@ compile times low; `require "bio-crystal"` pulls in everything.
   Uses a pluggable **splitter** (delimiter-based, or format-specific for FASTQ/ABIF).
 - `Bio::Command` — safe external-program execution (argument arrays, never shell strings).
 
+Before expanding beyond FASTA, document and test these shared contracts:
+
+- **Coordinates**: use zero-based, half-open sequence ranges internally; convert explicitly
+  at INSDC, GFF, BED, and other sequence-format boundaries. Model PDB residue numbering
+  separately. Preserve strand, fuzzy positions, remote accessions, and circular topology
+  where a format supports them.
+- **Sequence ownership**: public `String` values are immutable; mutable `Bytes` buffers
+  have explicit ownership and copying rules. Views retain their source buffer. Document
+  whether `to_s` copies and whether a parser may reuse an input buffer after yielding.
+- **Format detection**: return a typed error for unknown or ambiguous input, allow callers
+  to select a format explicitly, and never guess a FASTQ quality encoding from one record.
+- **Record conversion**: `to_biosequence` defines a normalized biological model and may
+  omit layout details. Writers document which fields they preserve. Round-trip checks compare
+  documented record semantics, with separate byte-exact tests only where promised.
+- **Parser errors**: include format, line or byte offset, and entry ID when available;
+  specify the malformed-field policy for both strict and lenient parsing.
+
 ### 3.4 Error handling
 
 ```crystal
@@ -139,20 +158,33 @@ Parsers are strict by default; a `lenient: true` option logs and skips malformed
 - GitHub Actions: Linux + macOS, Crystal latest + minimum version.
 - API docs via `crystal docs` published to GitHub Pages.
 - `bench/` benchmarks compared against BioRuby and Biopython on the same files.
+- Benchmark protocol: pin implementation versions and input checksums; report platform,
+  command, parser options, warm-up policy, records/s, input MiB/s, and peak resident memory
+  for small and large FASTA, FASTQ, and GenBank corpora. Keep the raw results and script in
+  `bench/`; publish relative speedups only alongside absolute measurements.
 
 ---
 
 ## 4. Version 1 — BioRuby port
 
-Each phase ends in a tagged `0.x` release. File paths refer to BioRuby `lib/bio/`.
+The `0.x` versions below are planning targets, not gates that require every listed module.
+Ship a version when its stated core exit criteria pass; move unfinished optional modules to
+the coverage backlog. File paths refer to BioRuby `lib/bio/`.
 
 ### Phase 0 — Foundation (0.1.0)
 - [ ] Rename module to `Bio`, add `src/bio.cr`, errors, version constant.
-- [ ] LICENSE/NOTICE handling (section 2).
-- [ ] Copy BioRuby `test/data` into `spec/fixtures/` (only what's used; with notice).
+- [ ] Add `LICENSES/provenance.md`; pin upstream commits and record licenses before imports.
+- [ ] Copy only the FASTA fixtures used by the first slice, with their notices.
 - [ ] CI pipeline, formatter, ameba, docs build.
 - [ ] Spec helpers: `fixture_path`, `fixture_io`, network tag.
 - [ ] README: scope, status table, contribution guide.
+- [ ] **First complete slice**: public sequence representation, `IO`-based FASTA reader,
+      FASTA writer, structured parse errors, tests, and a reproducible benchmark. Test
+      bounded memory across a multi-record file and parse → write → parse semantics.
+
+Exit criteria: a user can read, transform, and write FASTA through the public API; the
+fixture provenance, CI result, and benchmark command are recorded. Phase 1 and Phase 2
+extend these initial types and streaming interfaces rather than replacing them.
 
 ### Phase 1 — Core data and sequences (0.2.0)
 
@@ -174,10 +206,15 @@ Each phase ends in a tagged `0.x` release. File paths refer to BioRuby `lib/bio/
 | `reference.rb` | `Bio::Reference` | Includes BibTeX/EndNote/NAR/etc. formatters. |
 | `map.rb` | `Bio::Map` | Genetic map/marker (low priority within phase). |
 
-Exit criteria: ported `test_na.rb`, `test_aa.rb`, `test_codontable.rb`, `test_sequence*.rb`,
-`test_location.rb`, `test_feature.rb`, `test_reference.rb` pass.
+Exit criteria: the core sequence, location, and feature contracts pass their relevant
+ported upstream tests and boundary cases. Track reference formatters and genetic maps
+separately if they do not fit this release.
 
 ### Phase 2 — FlatFile framework and core formats (0.3.0)
+
+The 0.3.0 gate is streaming FASTQ, GenBank, and EMBL read/write through the Phase 0
+interfaces, with semantic round trips and bounded memory. The remaining aliases and
+subformats in the table can follow incrementally.
 
 | BioRuby | Crystal |
 |---|---|
@@ -191,8 +228,10 @@ Exit criteria: ported `test_na.rb`, `test_aa.rb`, `test_codontable.rb`, `test_se
 Additional deliverables:
 - [ ] Transparent gzip input (`Compress::Gzip`) detected by magic bytes.
 - [ ] `Bio::FlatFile.auto(path) { |entry| ... }` and `Bio::FlatFile.open(Bio::GenBank, path)`.
-- [ ] Round-trip specs: parse → `to_biosequence` → write → parse yields equal records.
-- [ ] First benchmark vs BioRuby/Biopython for FASTA, FASTQ, GenBank.
+- [ ] Round-trip specs: parse → `to_biosequence` → write → parse preserves each format's
+      documented biological fields; test layout preservation only where supported.
+- [ ] Extend the Phase 0 benchmark to FASTQ and GenBank, then compare with pinned
+      BioRuby/Biopython versions using the `bench/` protocol.
 
 ### Phase 3 — Additional database parsers (0.4.0)
 
@@ -204,7 +243,7 @@ Grouped by priority:
 | `db/gff.rb` | GFF2, GFF3 (incl. `##FASTA` section, escaping), GTF. |
 | `db/pdb/*` (pdb, model, chain, residue, atom, chemicalcomponent, utils) | `Bio::PDB` hierarchy, record types, `Bio::PDB::ChemicalComponent`. Geometry utils (distance, dihedral, centroid). |
 | `db/sanger_chromatogram/*` (abif, scf, chromatogram) | Binary parsing with `IO#read_bytes(Int32, IO::ByteFormat::BigEndian)`. |
-| `db/newick.rb`, `db/nexus.rb` | Produce `Bio::Tree`; Nexus blocks (taxa, characters, trees, distances, data). |
+| `db/newick.rb`, `db/nexus.rb` | Build a minimal `Bio::Tree` node/edge/distance model first, then parse Newick and Nexus into it. Phase 4 extends tree algorithms and output. |
 | `db/medline.rb`, `db/litdb.rb` | Produce `Bio::Reference`. |
 
 **Medium**
@@ -227,6 +266,8 @@ Grouped by priority:
 | `db/fantom.rb` | **Skip** — FANTOM XML service is gone. |
 
 ### Phase 4 — Alignment, trees, pathways, utilities (0.5.0)
+
+Extend the Phase 3 tree model here; keep its public node and edge contracts compatible.
 
 | BioRuby | Crystal | Notes |
 |---|---|---|
@@ -285,26 +326,41 @@ All network specs tagged `network`, plus recorded-response fixtures so the defau
 runs offline.
 
 ### Phase 7 — Hardening and 1.0.0
-- [ ] Coverage review against BioRuby test suite: every ported test passes or is documented as intentionally skipped.
-- [ ] API documentation for every public type; tutorial porting BioRuby's `doc/Tutorial.rd`.
-- [ ] Benchmarks published in README.
-- [ ] Fuzz parsers with malformed inputs (no crashes, only `Bio::ParseError`).
+- [ ] Support the defined 1.0 core: sequence data and operations; locations and features;
+      streaming FASTA, FASTQ, GenBank, and EMBL readers and writers; a GFF3 reader;
+      basic alignment and tree models; Newick input/output. Document unsupported subformats.
+- [ ] Publish a module and upstream-test coverage table with passed, adapted,
+      unsupported, and deferred statuses and reasons. Every supported API passes its
+      applicable tests; deferred BioRuby modules are not represented as ported.
+- [ ] API documentation and examples for every supported public type; a migration guide
+      records deliberate differences from BioRuby.
+- [ ] Publish the benchmark protocol, raw results, throughput, and peak memory in README.
+- [ ] Fuzz supported parsers with malformed input; failures are typed parse errors rather
+      than process crashes or unbounded reads.
+- [ ] Verify the provenance manifest, notices, and release package contents.
 - [ ] Freeze public API; semantic versioning from 1.0.0.
 
-### v1 module coverage checklist (BioRuby → status)
+The remaining Phase 3–6 modules form an incremental 1.x backlog. Their proposed `0.x`
+labels above are planning targets and can be reassigned after the 1.0 core is ready.
 
-Ported: everything in Phases 1–6 above.
-Intentionally skipped: `compat/features.rb`, `compat/references.rb`, `sequence/compat.rb`,
-`io/das.rb`, `io/hinv.rb`, `io/flatfile/bdb.rb`, `db/fantom.rb`.
-Replaced: `io/fastacmd.rb` → `blastdbcmd`; `appl/blast/rexml.rb` → `XML::Reader` parser.
+### BioRuby module coverage checklist (maintain actual status)
+
+Maintain a table in the README or `docs/coverage.md` with upstream path, local API,
+status (`ported`, `adapted`, `deferred`, `skipped`), test counts, and reason. Start with
+all Phase 1–6 entries marked `deferred` and update them only when implemented and tested.
+Planned skips: `compat/features.rb`, `compat/references.rb`, `sequence/compat.rb`,
+`io/das.rb`, `io/hinv.rb`, `io/flatfile/bdb.rb`, `db/fantom.rb`. Planned replacements:
+`io/fastacmd.rb` → `blastdbcmd`; `appl/blast/rexml.rb` → `XML::Reader` parser.
 
 ---
 
 ## 5. Version 2 — Biopython and BioJava features not in BioRuby
 
-Prioritized in tiers. Biopython's C extensions (`_pairwisealigner.c`, `kdtrees.c`,
-`cluster.c`, `_pwm.c`, `_twoBitIO.c`, ...) are reimplemented in plain Crystal — no C bindings
-needed.
+Prioritized in tiers as a feature backlog. The `2.x` labels are provisional grouping
+targets, not promises to ship every listed feature together. Prioritize one coherent
+capability at a time with its own API, fixtures, tests, and benchmark where relevant.
+Biopython's C extensions (`_pairwisealigner.c`, `kdtrees.c`, `cluster.c`, `_pwm.c`,
+`_twoBitIO.c`, ...) require independent Crystal implementations where selected.
 
 ### Tier 1 — High-value, frequently requested (2.0.0)
 
@@ -544,11 +600,14 @@ Added alongside the Biopython `Bio::PDB` expansion:
 
 ## 6. Testing strategy
 
-1. **Port upstream tests first** for each module (BioRuby `test/unit/bio/**`), translating
-   `assert_equal` → `should eq`. Treat them as the acceptance criteria.
-2. **Fixtures**: BioRuby `test/data/*` (blast, genbank, embl, fasta, fastq, KEGG, paml, ...)
-   for v1; Biopython `Tests/` data for v2. Keep originals byte-for-byte.
-3. **Round-trip tests** for every writer.
+1. **Inventory upstream tests before each module** (BioRuby `test/unit/bio/**`). Record
+   each as passed, adapted, unsupported, or deferred with a reason; translate relevant
+   assertions and add Crystal-specific cases for ownership, types, and error behavior.
+2. **Fixtures**: import only the BioRuby `test/data/*` or Biopython `Tests/` files used
+   by a supported feature. Keep copied bytes intact and record commit, path, license,
+   and checksum in the provenance manifest.
+3. **Round-trip tests** for every writer against its documented semantic fields;
+   separately test byte-exact output only for formats that promise it.
 4. **Cross-implementation checks**: a script (outside CI) that runs BioRuby/Biopython on the
    same inputs and diffs JSON dumps against bio-crystal output.
 5. **Property tests** for sequence ops (e.g., `revcomp(revcomp(s)) == s`, translation frames).
@@ -561,15 +620,14 @@ Added alongside the Biopython `Bio::PDB` expansion:
 
 | Release | Content |
 |---|---|
-| 0.1.0 | Foundation, CI, licensing, fixtures |
-| 0.2.0 | Data tables, sequences, locations, features, references |
-| 0.3.0 | FlatFile + FASTA/FASTQ/GenBank/EMBL/UniProt (read + write) |
-| 0.4.0 | GFF, PDB, chromatograms, Newick/Nexus, Medline, KEGG, GO, Prosite, AAindex, REBASE, SOFT, ... |
-| 0.5.0 | Alignment, Tree, Pathway, RestrictionEnzyme, utilities |
-| 0.6.0 | BLAST family, HMMER 2, FASTA, MSA tools, GCG, spliced aligners |
-| 0.7.0 | PAML, PHYLIP, MEME/MAST, EMBOSS, prediction tool reports |
-| 0.8.0 | NCBI E-utilities, PubMed, TogoWS, dbfetch, flat-file indexing |
-| **1.0.0** | BioRuby parity, docs, benchmarks, API freeze |
+| 0.1.0 | Foundation plus a usable FASTA read/transform/write slice, tests, provenance, and benchmark |
+| 0.2.0 | Data tables, sequences, locations, features; references as ready |
+| 0.3.0 | FlatFile plus FASTQ/GenBank/EMBL read and write; FASTA integration; additional subformats as ready |
+| 0.4.0 target | GFF3, minimal Tree, Newick; additional Phase 3 parsers as ready |
+| 0.5.0 target | Basic Alignment and expanded Tree; Phase 4 utilities as ready |
+| 0.6.0–0.8.0 targets | Incremental Phase 5–6 application, service, and indexing modules as ready |
+| **1.0.0** | Supported core gate in Phase 7, documented coverage, provenance, benchmarks, API freeze |
+| 1.x | Deferred BioRuby modules from Phases 3–6, released independently |
 | 2.0.0 | Pairwise aligner, alignment formats, SeqUtils, new SeqIO formats, SearchIO · *BioJava:* packed storage/views, gene models, coordinate mapping, progressive MSA, OBO ontologies |
 | 2.1.0 | Bio::PDB expansion, Phylo expansion, motifs · *BioJava:* native DSSP, assemblies, crystallography, interfaces, SIFTS, chem-comp dictionary |
 | 2.2.0 | *BioJava:* CE-CP/FATCAT/multiple/quaternary structure alignment, symmetry, PDP domains, CATH/ECOD |
@@ -587,8 +645,8 @@ Added alongside the Biopython `Bio::PDB` expansion:
 | Compile times grow with a large shard | Granular requires; avoid heavy generic instantiation; keep macros simple. |
 | Upstream web services are retired or changed | Verify each endpoint before porting; prefer NCBI/EBI official REST APIs. |
 | Union-type explosion from auto-detected parsers | Abstract `Bio::DB` base + explicit `.as(T)`; generic `FlatFile(T)` when format is known. |
-| Scope creep (BioRuby + Biopython is huge) | Strict phase gates; v2 tiers can ship independently; community contributions per module. |
-| Licensing mistakes when porting code | Section 2 rules; keep per-file attribution headers on ported files. |
+| Scope creep (BioRuby + Biopython is huge) | Gate 1.0 on its named core; maintain an honest coverage table and ship remaining modules incrementally. |
+| Licensing mistakes when porting code | Pin source commits; record each copied file and fixture in the provenance manifest; verify notices before release. |
 | LGPL contamination from BioJava | Never translate BioJava source; implement from papers; review PRs touching BioJava-inspired modules. |
 | Structure algorithms (CE, FATCAT, DSSP, symmetry) are hard to verify | Validate against RCSB/BioJava/mkdssp outputs on a benchmark set of PDB entries (comparing output only, not code). |
 
