@@ -1,0 +1,21 @@
+Third-party material in bio-crystal
+===================================
+
+The Crystal code in this repository is licensed under the top-level LICENSE
+(MIT). The following test fixtures are copied byte-for-byte from BioRuby at
+commit 47968752183684dd950a07c658e3779302c79103:
+
+  spec/fixtures/fasta/example1.txt
+  spec/fixtures/fasta/example2.txt
+
+BioRuby is copyrighted free software by Toshiaki Katayama
+<k@bioruby.org>. Its COPYING offers the 2-clause BSDL option for these files.
+The complete upstream licensing statement, BSDL copyright, conditions and
+disclaimer, and LEGAL exceptions are preserved in:
+
+  LICENSES/BioRuby-COPYING
+  LICENSES/BioRuby-BSDL
+  LICENSES/BioRuby-LEGAL
+
+See LICENSES/provenance.md for source links, exact per-file checksums, and
+the release review requirement for the underlying sequence data.
