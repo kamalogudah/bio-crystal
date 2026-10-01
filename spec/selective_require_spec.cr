@@ -28,6 +28,28 @@ private SELECTIVE_PROGRAMS = {
     standard.with("tga", 'U').translate("tga")
     Bio::CodonTable.from_codons(standard.to_h, starts: ["atg"])
     CRYSTAL
+  "bio-crystal/bio/sequence/na" => <<-CRYSTAL,
+    na = Bio::Sequence::NA.new("ATGCAT GCAAAA")
+    na.reverse_complement.translate(4, 11).codes
+    na.gc_percent + na.gc_skew + na.molecular_weight
+    na.splice([Bio::Span.from_one_based(1, 4)]).rna.to_re
+    na.window_search(3, 3) { |codon| codon.names }
+    Bio::Sequence::NA.randomize({'a' => 2, 'u' => 1}, Random.new(1)).composition
+    CRYSTAL
+  "bio-crystal/bio/sequence/aa" => <<-'CRYSTAL',
+    aa = Bio::Sequence::AA.new("mkv\nlaa")
+    aa.codes + aa.names
+    aa.molecular_weight + aa.total({'M' => 1})
+    aa.subseq(2, 4).to_re
+    CRYSTAL
+  "bio-crystal/bio/sequence" => <<-CRYSTAL,
+    seq = Bio::Sequence.new("ATGAAATGA", entry_id: "g1", quality_scores: [30] * 9,
+      dblinks: [Bio::Sequence::DBLink.new("PDB", "1ABC")],
+      features: [Bio::Feature.new("CDS", "1..9")], references: [Bio::Reference.new(year: 2001)])
+    seq.reverse_complement.translate.seq
+    seq.na.gc_percent
+    seq.subseq(1, 3).quality_scores
+    CRYSTAL
 }
 
 describe "selective requires" do

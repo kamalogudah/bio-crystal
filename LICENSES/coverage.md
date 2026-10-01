@@ -14,7 +14,7 @@ source has been copied.
 | --- | --- | --- | --- |
 | `test/unit/bio/db/test_fasta.rb` | FASTA record parsing, IDs, definitions, sequence extraction, record boundaries | adapted (partial) | [`reader_spec.cr`](../spec/bio/db/fasta/reader_spec.cr) "BioRuby header and sequence semantics"; per-case status [below](#testfastarb). |
 | `test/unit/bio/db/fasta/test_fasta_to_biosequence.rb` | Conversion to sequence model | adapted (partial) | `Bio::Fasta::Reader` yields `Bio::Sequence` directly; per-case status [below](#test_fasta_to_biosequencerb). |
-| `test/unit/bio/test_sequence.rb` | `Bio::Sequence::NA`/`AA` construction, slicing, composition, complement, translation | deferred | NA/AA types are Phase 1. The generic cases (blank sequence has size 0; `[start, count]` is zero-based) are mirrored in [`sequence_spec.cr`](../spec/bio/sequence_spec.cr). |
+| `test/unit/bio/test_sequence.rb` | `Bio::Sequence::NA`/`AA` construction, slicing, composition, complement, translation | adapted | See [Sequence operations](#sequence-operations). |
 | `test/unit/bio/db/fasta/test_defline.rb` | Rich FASTA definition parsing | deferred | Basic ID/description in first slice; specialized header fields belong to a later format expansion. |
 | `test/unit/bio/db/fasta/test_defline_misc.rb` | Additional definition variants | deferred | Specialized header parsing belongs to later format expansion. |
 | `test/unit/bio/io/test_flatfile.rb` | Generic flat-file streaming, including FASTA | deferred | `Bio::Fasta::Reader` streams FASTA from any `IO` ([`round_trip_spec.cr`](../spec/bio/db/fasta/round_trip_spec.cr) checks bounded memory); the shared `Bio::FlatFile` API is Phase 2. |
@@ -35,7 +35,7 @@ source has been copied.
 | `test_seq`, `test_length`, `test_naseq`, `test_nalen` sequence values | adapted | Wrapped lines are joined; residue case is preserved. |
 | `test_entry_id` (`gi\|…` header) | deferred | BioRuby special-cases NCBI `gi` IDs; this slice returns the whole first word. Rich deflines are Phase 2. |
 | `test_identifiers`, `test_gi`, `test_accession(s)`, `test_acc_version`, `test_locus` | deferred | `Bio::FastaDefline` parsing is Phase 2. |
-| `test_naseq_class`, `test_aaseq`, `test_aalen` | deferred | `Bio::Sequence::NA`/`AA` are Phase 1. |
+| `test_naseq_class`, `test_aaseq`, `test_aalen` | adapted | [`reader_spec.cr`](../spec/bio/db/fasta/reader_spec.cr) "gives the residues as NA or AA": the reader yields `Bio::Sequence`, and `#na`/`#aa` give the typed residues. |
 | `test_entry`, `test_data`, `test_entry_overrun`, `test_query` | unsupported | The streaming reader does not keep raw entry text. Revisit with `Bio::FlatFile` in Phase 2. |
 | `test_delimiter` (`DELIMITER`, `RS`) | unsupported | Records are split by a byte scanner, not a delimiter constant. Revisit with Phase 2 splitters. |
 
@@ -47,7 +47,7 @@ source has been copied.
 | No-accession `test_entry_id`, `test_definition` | adapted | Same first-word and whole-header rules. |
 | Locus `test_entry_id`, `test_definition` | adapted | Same rules; double spaces in the definition are kept. |
 | GI and multi-accession `test_entry_id`, `test_definition` | deferred | These expect accession-based IDs and a definition without the ID, which need Phase 2 defline parsing. |
-| `primary_accession`, `secondary_accessions`, `other_seqids` | deferred | Accession fields are added to `Bio::Sequence` in Phase 1 and filled from deflines in Phase 2. |
+| `primary_accession`, `secondary_accessions`, `other_seqids` | deferred | The `Bio::Sequence` fields exist ([`sequence_spec.cr`](../spec/bio/sequence_spec.cr) "metadata"); filling them from deflines is Phase 2. |
 
 ## Data tables
 
@@ -95,6 +95,65 @@ forms (`Bio::NucleicAcid.new`) become lookup methods. Deliberate differences are
 | `test_accessor` | adapted | `["tra"]` and `["tar"]` resolve to `*`. `[]` raises `KeyError` where BioRuby returns `nil`; `[]?` returns `nil`, and `translate` returns `X`. |
 | `test_revtrans` | adapted | `reverse_translate('M')`; an unknown residue gives `[]`, not `nil`. |
 
+## Sequence operations
+
+Upstream tests for `Bio::Sequence`, `Bio::Sequence::NA`, `Bio::Sequence::AA`, and
+`Bio::Sequence::DBLink`, read at the pinned BioRuby commit; no test source copied. Specs restate
+the upstream inputs and expected values in Crystal.
+
+BioRuby's `NA` and `AA` are mutable `String` subclasses, and `Bio::Sequence` forwards unknown
+methods to them. Here `NA` and `AA` are immutable structs wrapping a `String` (not `String`s),
+`Bio::Sequence` has explicit fields set through its constructor or `copy_with`, and every
+operation returns a new value. So every `!` method (`complement!`, `dna!`, `rna!`,
+`forward_complement!`, `reverse_complement!`, `normalize!`), element assignment (`seq[0, 1] =
+'g'`), and the inherited `String` API are absent: the specs build the mutated input directly.
+Other deliberate differences are listed per case.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/sequence/test_na.rb` | NA construction, complement, translation, metrics | adapted | [`na_spec.cr`](../spec/bio/sequence/na_spec.cr) "BioRuby test_na.rb and test_sequence.rb" and "translation frames"; per-case status below. |
+| `test/unit/bio/sequence/test_aa.rb` | AA construction, weight, regex, codes, names | adapted | [`aa_spec.cr`](../spec/bio/sequence/aa_spec.cr) "BioRuby test_aa.rb and test_sequence.rb". |
+| `test/unit/bio/test_sequence.rb` | NA/AA behavior through `Bio::Sequence` | adapted | Same specs; per-case status below. |
+| `test/unit/bio/sequence/test_dblink.rb` | `DBLink` fields and EMBL/UniProt `DR` line parsing | adapted (partial) | [`annotations_spec.cr`](../spec/bio/annotations_spec.cr). `secondary_ids` is a read-only `Slice`. `parse_embl_DR_line`/`parse_uniprot_DR_line` are deferred to the feature and DBLink work (#10) and the EMBL reader. |
+| `test/unit/bio/sequence/test_compat.rb` | `to_s`, obsolete `to_fasta` | adapted (partial) | `to_s` returns the residues. `to_fasta` is obsolete in BioRuby; use `Bio::Fasta::Writer`. |
+| `test/unit/bio/sequence/test_ruby3.rb` | `String` methods returning the subclass on Ruby 3 | unsupported | `NA`/`AA` are not `String` subclasses; call `String` methods on `#seq` and construct a new value. |
+| `test/unit/bio/test_feature.rb` | `Bio::Feature`, qualifiers, `Bio::Features` | deferred | `Bio::Feature` holds its key, location text, and qualifiers ([`annotations_spec.cr`](../spec/bio/annotations_spec.cr)); locations, qualifier conversion, and the rest of the API come with #9 and #10. |
+| `test/unit/bio/test_reference.rb` | `Bio::Reference` fields and citation formats | deferred | `Bio::Reference` holds the bibliographic fields ([`annotations_spec.cr`](../spec/bio/annotations_spec.cr)); formatters are #30. |
+| `test/unit/bio/sequence/test_quality_score.rb`, `test_sequence_masker.rb` | Quality conversion, masking | deferred | `Bio::Sequence` stores `quality_scores` and `quality_score_type`; conversion and masking are #8. |
+
+### `test_na.rb` and the NA cases of `test_sequence.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestSequenceNANew` (all), `test_DNA_new_*`, `test_RNA_new_sequence` | adapted | The constructor removes spaces, tabs, and line breaks and lower-cases. |
+| `test_forward_complement`, `test_reverse_complement`, `test_complement`, `test_*_sequence_complement` | adapted | Same results; `complement` is the reverse complement, as in BioRuby. The receiver is unchanged and there is no `!` form. Gaps and other symbols are kept, as BioRuby's `tr` does. |
+| `test_splicing` (`join(1..5,8..15)`), `TestSequenceNACommon` | adapted | `splice` takes spans; a reverse-strand span is reverse-complemented. |
+| `test_codon_usage` | adapted | `Hash(String, Int32)` of frame-1 codons. |
+| `test_gc_percent`, `test_gc_content`, `test_at_content`, `test_gc_skew`, `test_at_skew` | adapted | `gc_percent` is an `Int32` rounded down, as in BioRuby; the ratios are `Float64`, not `Rational`. |
+| `test_iliegal_bases`, `test_*_illegal_bases*` | adapted | `Array(Char)`, sorted and unique. |
+| `test_molecular_weight`, `test_*_molecular_weight` | adapted | Same values for DNA and RNA. Ambiguity codes raise `ArgumentError`. |
+| `test_to_re`, `test_dna_to_re`, `test_rna_to_re` | adapted | Same regex source; the regex ignores case. |
+| `test_names`, `test_nucleic_acid_names` | adapted | `names` gives `"Adenine"`, ...; symbols that are not codes raise. |
+| `test_dna`, `test_rna` | adapted | `dna`/`rna` return new values. `test_dna!`, `test_rna!` are unsupported (no mutation). |
+| `TestSequenceNATranslation` frames 1-6 and -1 to -3, `TestNATranslate` | adapted | Same results. |
+| `test_translate_7`, `test_translate_0` | adapted | Frames outside 1-6 and -1 to -3 raise `ArgumentError` instead of falling back to frame 1. |
+| `test_translate_unknown_x`, `test_translate_unknown_o` | adapted | Same results. Unlike BioRuby, an ambiguous codon whose bases all give one residue translates to it (`ctn` is `L`). |
+| `test_translate_given_codon_table` | adapted | `CodonTable[1].with("tga", 'U')` replaces `CodonTable.copy(1)` and assignment. |
+| `test_dna_pikachu`, `test_rna_pikachu` | unsupported | A joke method in BioRuby's `compat.rb`. |
+| `test_randomize_*` (NA), `test_NA_randomize_with_counts*` | adapted | As for `test_common.rb`. Inequality of two unseeded shuffles is checked with seeds. |
+| `test_to_s`, `test_to_str`, `test_seq`, `test_push`, `test_concat`, `test_sum` | adapted / unsupported | As for `test_common.rb`. |
+| `test_element_reference_operator_*` | adapted | `[start, count]` and ranges are zero-based, as in [`sequence_spec.cr`](../spec/bio/sequence_spec.cr). A single index (`seq[1]`) is not provided; use `seq.seq[1]` for the `Char`. |
+
+### `test_aa.rb` and the AA cases of `test_sequence.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestSequenceAANew` (all), `test_AA_new_*` | adapted | The constructor removes whitespace and upper-cases. |
+| `test_molecular_weight`, `test_amino_acid_molecular_weight` | adapted | Same values. |
+| `test_to_re` | adapted | Same regex source. |
+| `test_codes`, `test_names`, `test_amino_acid_codes`, `test_amino_acid_names` | adapted | Same lists. Symbols outside the table, including `*`, raise `ArgumentError`; BioRuby gives `nil`. |
+| `test_amino_acid_randomize_*`, `test_aa_self_randomize` | adapted | As for `test_common.rb`. |
+
 ## Shared contracts
 
 Upstream tests for the contracts in [`CONTRACTS.md`](../CONTRACTS.md): coordinates, ownership,
@@ -105,7 +164,7 @@ detection, and record conversion. Read at the pinned BioRuby commit; no test sou
 | `test/unit/bio/test_location.rb` | INSDC location strings to `Bio::Location(s)` | adapted (partial) | Coordinate results adapted; string parsing is Phase 1. Per-case status below. |
 | `test/unit/bio/test_db.rb` | `Bio::DB` base and tag/field access | adapted (partial) | Abstract entry contract adapted; tag tokenizers are Phase 2. Per-case status below. |
 | `test/unit/bio/io/flatfile/test_autodetection.rb` | Format autodetection | adapted (partial) | Per-case status below. |
-| `test/unit/bio/sequence/test_common.rb` | `Bio::Sequence::Common` methods | adapted (partial) | Per-case status below. |
+| `test/unit/bio/sequence/test_common.rb` | `Bio::Sequence::Common` methods | adapted (partial) | Per-case status below. String-subclass cases are unsupported. |
 | `test/unit/bio/io/flatfile/test_buffer.rb` | `BufferedInputStream` (gets, ungets, prefetch, file-open arguments) | deferred | Ruby `IO` wrapper with no Crystal counterpart yet; Phase 2 FlatFile decides. The reader's own buffer reuse is checked in [`reader_spec.cr`](../spec/bio/db/fasta/reader_spec.cr) "buffer reuse and ownership". |
 
 ### `test_location.rb`
@@ -139,8 +198,14 @@ detection, and record conversion. Read at the pinned BioRuby commit; no test sou
 | Test case(s) | Status | Reason / Crystal coverage |
 | --- | --- | --- |
 | `test_to_s`, `test_seq`, `TestSequenceCommonSubseq#test_to_s_returns_self_as_string` | adapted | [`sequence_spec.cr`](../spec/bio/sequence_spec.cr): `seq` and `to_s` return the stored `String` itself. |
-| `test_subseq_*` (one-based `subseq`, errors below 1) | deferred | `subseq` is Phase 1. It will keep BioRuby's one-based arguments as a documented boundary that converts with `Bio::Span.from_one_based`, which already rejects positions below 1. |
-| `test_to_str`, `test_push`, `test_concat`, `test_sum`, `test_window_search`, `test_total`, `test_composition`, `test_splicing`, normalize and randomize classes | deferred | `Bio::Sequence::Common` is Phase 1. `to_str` has no Crystal equivalent (no implicit conversion), and `push`/`concat` mutate, which `Bio::Sequence` does not allow. |
+| `test_subseq_returns_subsequence`, `test_subseq_returns_RuntimeError_*` | adapted | [`common_spec.cr`](../spec/bio/sequence/common_spec.cr): `subseq` keeps BioRuby's one-based, closed arguments and converts with `Bio::Span.from_one_based`. Positions below 1 raise `ArgumentError`, not `RuntimeError`; a *last* past the end raises `IndexError` instead of truncating. |
+| `test_window_search`, `TestSequenceCommonWindowSearch` (both) | adapted | Same windows and remainder. If no window fits, the whole sequence is returned (BioRuby: `nil`). |
+| `test_total`, `test_composition` | adapted | `composition` is a `Hash(Char, Int32)` defaulting to 0; `total` takes `Hash(Char, Number)`. |
+| `test_splicing` (`join(1..4, 13..16)`) | adapted | `splice` takes `Bio::Span`s: `[Span.from_one_based(1, 4), Span.from_one_based(13, 16)]`. Parsing the location string comes with `Bio::Location`. |
+| `test_randomize`, `test_randomize_with_hash`, `test_randomize_with_block`, `test_randomize_with_hash_block` | adapted | `randomize(random)` returns a value of the same type; the block form yields `Char`s and returns `nil` (BioRuby yields one-residue sequences and returns an empty one). From counts is the class method `NA.randomize(counts)`. Specs use seeded `Random`s. |
+| `TestSequenceCommonRandomizeChi2` | adapted | Replaced by a deterministic check that each position receives the `a` about equally often over 5000 seeded shuffles, instead of a retried chi-square test. |
+| `TestSequenceCommonNormalize` (`normalize!`) | unsupported | Values are normalized once, at construction, and never mutated, so there is no `normalize!`/`seq!`. |
+| `test_to_str`, `test_push`, `test_concat`, `test_sum` | unsupported | `to_str` has no Crystal equivalent (no implicit conversion), `<<`/`concat` mutate, and `+` would need a rule for joining two records' metadata. Join `seq` strings and construct a new value. |
 
 ## Crystal boundary specs
 
@@ -162,5 +227,10 @@ The data table specs cover every IUPAC code, invalid symbols (gaps, stops,
 digits, non-ASCII), empty input, ambiguous codons that do and do not resolve,
 context-dependent stops, every NCBI code against `gc.prt`, and sharing tables
 between fibers. [`selective_require_spec.cr`](../spec/selective_require_spec.cr)
-compiles each data module's documented lookups with only its own `require`.
+compiles each data and sequence module's documented calls with only its own `require`.
+The sequence specs cover empty sequences, ambiguity codes, gaps and other symbols, all six
+reading frames and invalid frames, sequences too short for a codon, out-of-range and remote
+spans, reverse-strand and origin-crossing splices, windows on circular sequences,
+`revcomp(revcomp(s)) == s` for every IUPAC code and for random sequences, case and RNA in
+record-level complements, quality scores through every transformation, and read-only lists.
 No spec uses the network.

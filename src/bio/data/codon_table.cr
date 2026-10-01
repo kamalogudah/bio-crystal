@@ -252,6 +252,18 @@ module Bio
       residue.unsafe_chr unless residue == 0
     end
 
+    # :nodoc:
+    # The residue byte of the codon *first*, *second*, *third* (nucleotide
+    # code bytes), or 0 where `#[]?` returns `nil`. Allocation-free, for
+    # translating whole sequences.
+    def residue_byte(first : UInt8, second : UInt8, third : UInt8) : UInt8
+      a = NucleicAcid.bits(first)
+      b = NucleicAcid.bits(second)
+      c = NucleicAcid.bits(third)
+      return 0_u8 if a == 0 || b == 0 || c == 0
+      @lookup.unsafe_fetch((a.to_i << 8) | (b.to_i << 4) | c)
+    end
+
     # Returns `true` if *codon* is a start codon. An ambiguous codon is one
     # only when every codon it stands for is. Raises `ArgumentError` unless
     # *codon* is three nucleotide codes.

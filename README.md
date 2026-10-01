@@ -20,13 +20,15 @@ roadmap is planned, not implemented.
 | Namespace and version | `Bio`, `Bio::VERSION` | available |
 | Errors | `Bio::Error`, `Bio::ParseError`, `Bio::FormatDetectionError`, `Bio::NetworkError`, `Bio::CommandError` | available |
 | Upstream provenance | [`LICENSES/provenance.md`](LICENSES/provenance.md), [`NOTICE`](NOTICE) | available |
-| Sequence record | `Bio::Sequence` (residues, entry ID, definition, topology; case, reverse, slicing) | available |
+| Sequence record | `Bio::Sequence` (residues, identifiers, accessions, organism, features, references, database links, quality scores, topology; slicing, `subseq`, `window_search`, `composition`, `total`, `randomize`, `splice`, complements, translation) | available |
 | Coordinates | `Bio::Span`, `Bio::Strand`, `Bio::Topology` (zero-based, half-open; one-based conversion) | available |
 | Entry base class | `Bio::DB` (`entry_id`, `definition`, `to_biosequence`) | available |
 | Format detection | `Bio::FormatDetector` (FASTA registered) | available |
 | FASTA read, transform, write | `Bio::Fasta::Reader` (strict or lenient), `Bio::Fasta::Writer`, `Bio::Sequence#to_fasta` | available |
 | Nucleotide, amino acid, and codon data | `Bio::NucleicAcid` (IUPAC codes, complements, weights, `to_re`), `Bio::AminoAcid` (1/3-letter codes, names, weights), `Bio::CodonTable` (all 27 NCBI genetic codes) | available |
-| Nucleic/amino acid sequences, locations, features | — | planned for 0.2.0 |
+| Nucleic and amino acid sequences | `Bio::Sequence::NA` (complements, six-frame translation, GC metrics, weight, names, DNA/RNA), `Bio::Sequence::AA` (weight, codes, names) | available |
+| Annotation values | `Bio::Feature` (key, location text, qualifiers), `Bio::Reference` (bibliographic fields), `Bio::Sequence::DBLink` | basic; location parsing and formatters planned for 0.2.0 |
+| Locations, quality conversion, masking | — | planned for 0.2.0 |
 | FlatFile, FASTQ, GenBank, EMBL | — | planned for 0.3.0 |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
@@ -136,6 +138,34 @@ Invalid symbols raise `ArgumentError` (`table[codon]` and `CodonTable[id]` raise
 `table[codon]?`) return `nil` instead. The codon tables are NCBI's `gc.prt` version 4.6, so
 they differ from BioRuby's older copy in a few places (for example, code 1 has no `gtg`
 start). [`LICENSES/coverage.md`](LICENSES/coverage.md) lists every difference.
+
+### Sequence operations
+
+`Bio::Sequence::NA` and `Bio::Sequence::AA` hold normalized residues (whitespace removed; NA
+lower-cased, AA upper-cased) and port BioRuby's operations. Unlike BioRuby, they are immutable
+values, not `String` subclasses: every method returns a new value and there are no `!` methods.
+As in BioRuby, `complement` is the **reverse** complement.
+
+```crystal
+na = Bio::Sequence::NA.new("ATGCAT GCAAAA")
+na.reverse_complement.seq # => "ttttgcatgcat"
+na.translate.seq          # => "MHAK"
+na.translate(4, 11).seq   # => "FCMH" (reverse strand, NCBI code 11)
+na.gc_percent             # => 33
+na.subseq(1, 3).seq       # => "atg" (one-based, both ends included, as in BioRuby)
+na.window_search(3, 3) { |codon| puts codon }
+na.splice([Bio::Span.new(0, 3), Bio::Span.new(6, 9, strand: Bio::Strand::Reverse)]).seq # => "atgtgc"
+
+record = Bio::Sequence.new("ATGAAATGA", entry_id: "g1", quality_scores: [30] * 9)
+record.reverse_complement.seq # => "TCATTTCAT" (case kept; quality scores reversed)
+record.translate.seq          # => "MK*"
+record.na.gc_content          # => 0.222...
+```
+
+`Bio::Sequence` keeps every metadata field BioRuby's has (accessions, versions, dates, species,
+classification, keywords, features, references, database links, quality scores, ...). Its lists
+are read-only `Slice`s. Its API docs list which fields each transformation keeps; for example,
+slicing also slices the quality scores, and anything that moves residues drops the features.
 
 ### Errors
 

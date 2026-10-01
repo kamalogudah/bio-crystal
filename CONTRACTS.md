@@ -57,11 +57,16 @@ Specs: [`coordinates_spec.cr`](spec/bio/coordinates_spec.cr).
 
 ## Sequence ownership and lifetimes
 
-- `Bio::Sequence` and the strings it holds are immutable. A record can be kept, shared between
-  fibers, and used as a hash key.
+- `Bio::Sequence`, the strings it holds, and its lists (features, references, quality scores,
+  ...) are immutable. Lists are read-only `Slice`s: writing to one raises. The constructor copies
+  any list that is not already a read-only `Slice`, so changing the caller's array later does not
+  change the record. A record can be kept, shared between fibers, and used as a hash key.
+- `Bio::Sequence::NA` and `Bio::Sequence::AA` are immutable values wrapping a `String`, not
+  `String` subclasses as in BioRuby. They have no `!` methods; every operation returns a new
+  value.
 - `seq` and `to_s` return the stored `String` itself; neither copies.
-- Slicing and every transformation return a new `Sequence`. A partial slice copies its residues,
-  so it never keeps a large original alive. Unchanged residues, as in a full-range slice, may be
+- Slicing and every transformation return a new `Sequence`. A partial slice copies its residues
+  and quality scores, so it never keeps a large original alive. Unchanged residues, as in a full-range slice, may be
   shared, which is safe because they are immutable. There are no views yet. When packed storage
   and views arrive (v2), a view will keep its source buffer alive and say so.
 - A parser builds each record from its own copies. It may reuse its input and scratch buffers
@@ -139,7 +144,10 @@ Specs: "errors" and "lenient mode" in [`reader_spec.cr`](spec/bio/db/fasta/reade
 `to_biosequence : Bio::Sequence` converts the entry to the normalized biological model:
 
 - Residues without line breaks or whitespace, the entry ID, the definition, the topology, and
-  (as later phases add them) features, references, and quality scores.
+  whichever of the other `Bio::Sequence` fields the format holds: accessions, versions, dates,
+  molecule type, organism and classification, keywords, comments, features, references,
+  database links, and quality scores with their scale. Fields the format lacks stay `nil` or
+  empty.
 - No layout: line width, column alignment, blank lines, and comments are dropped.
 - The result owns its data and stays valid after the entry or parser moves on.
 

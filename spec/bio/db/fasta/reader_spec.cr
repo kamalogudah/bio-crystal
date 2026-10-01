@@ -417,5 +417,17 @@ describe Bio::Fasta::Reader do
       record.seq.should eq("MKV" * 20 + "LLA" * 20 + "Q")
       record.size.should eq(121)
     end
+
+    it "gives the residues as NA or AA (naseq, nalen, aaseq, aalen)" do
+      nucleotide = parse(">eco:b0001 thrL\nATGAAACGCATTAGC\naccacc\n").first
+      nucleotide.na.should be_a(Bio::Sequence::NA)
+      nucleotide.na.seq.should eq("atgaaacgcattagcaccacc")
+      nucleotide.na.size.should eq(21)
+
+      protein = parse(">sp|P1\nmftinlliy\nIIPIL\n").first
+      protein.aa.should be_a(Bio::Sequence::AA)
+      protein.aa.seq.should eq("MFTINLLIYIIPIL")
+      protein.aa.size.should eq(14)
+    end
   end
 end
