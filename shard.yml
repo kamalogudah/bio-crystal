@@ -1,0 +1,9 @@
+name: bio-crystal
+version: 0.1.0
+
+authors:
+  - Paul Oguda <mcpaul2058@gmail.com>
+
+crystal: '>= 1.21.1'
+
+license: MIT
