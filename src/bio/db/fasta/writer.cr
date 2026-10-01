@@ -8,6 +8,10 @@ module Bio::Fasta
   # io.to_s # => ">s1 demo\nACGT\nACG\n"
   # ```
   #
+  # The writer preserves `entry_id`, `definition`, and `seq`; FASTA has no
+  # place for `topology`, so it is not written. Any `Bio::DB` entry can be
+  # written; it is converted with `Bio::DB#to_biosequence` first.
+  #
   # The header is the record's `definition` when that begins with its
   # `entry_id`, otherwise `entry_id` and `definition` joined by a space. Records
   # that `Reader` could not parse back unchanged raise `ArgumentError` before
@@ -57,8 +61,13 @@ module Bio::Fasta
       self
     end
 
+    # Converts *entry* with `Bio::DB#to_biosequence` and writes the result.
+    def write(entry : Bio::DB) : self
+      write(entry.to_biosequence)
+    end
+
     # :ditto:
-    def <<(record : Bio::Sequence) : self
+    def <<(record : Bio::Sequence | Bio::DB) : self
       write(record)
     end
 

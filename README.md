@@ -20,14 +20,19 @@ roadmap is planned, not implemented.
 | Namespace and version | `Bio`, `Bio::VERSION` | available |
 | Errors | `Bio::Error`, `Bio::ParseError`, `Bio::FormatDetectionError`, `Bio::NetworkError`, `Bio::CommandError` | available |
 | Upstream provenance | [`LICENSES/provenance.md`](LICENSES/provenance.md), [`NOTICE`](NOTICE) | available |
-| Sequence record | `Bio::Sequence` (residues, entry ID, definition; case, reverse, slicing) | available |
-| FASTA read, transform, write | `Bio::Fasta::Reader`, `Bio::Fasta::Writer`, `Bio::Sequence#to_fasta` | available |
+| Sequence record | `Bio::Sequence` (residues, entry ID, definition, topology; case, reverse, slicing) | available |
+| Coordinates | `Bio::Span`, `Bio::Strand`, `Bio::Topology` (zero-based, half-open; one-based conversion) | available |
+| Entry base class | `Bio::DB` (`entry_id`, `definition`, `to_biosequence`) | available |
+| Format detection | `Bio::FormatDetector` (FASTA registered) | available |
+| FASTA read, transform, write | `Bio::Fasta::Reader` (strict or lenient), `Bio::Fasta::Writer`, `Bio::Sequence#to_fasta` | available |
 | Nucleic/amino acid sequences, locations, features | — | planned for 0.2.0 |
 | FlatFile, FASTQ, GenBank, EMBL | — | planned for 0.3.0 |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
 Upstream test coverage is tracked per test file in [`LICENSES/coverage.md`](LICENSES/coverage.md).
+The rules every type and parser follows (coordinates, ownership, detection, errors, and record
+conversion) are in [`CONTRACTS.md`](CONTRACTS.md).
 
 ## Installation
 
@@ -76,7 +81,8 @@ record.to_fasta   # => ">sp|P1|X demo\nMKVLA\n"
 
 Parsing is strict. Sequence lines may hold ASCII letters, `*`, `-`, and `.`. Whitespace inside
 them is dropped, and blank lines are ignored. Anything else raises `Bio::ParseError` with the
-line number, byte offset, and entry ID. Writing what you read and parsing it again gives back
+line number, byte offset, and entry ID. Pass `lenient: true` to log those problems to the
+`bio.fasta` log source and skip them instead. Writing what you read and parsing it again gives back
 equal records: the same entry ID, definition, and residues. The full policy is in the
 `Bio::Fasta` API docs. [`examples/fasta_transform.cr`](examples/fasta_transform.cr) is a
 runnable filter:
@@ -84,6 +90,22 @@ runnable filter:
 ```sh
 crystal run examples/fasta_transform.cr -- spec/fixtures/fasta/example1.txt 500
 ```
+
+### Coordinates and format detection
+
+Positions are zero-based and intervals half-open everywhere. Formats that count from one convert
+at the boundary:
+
+```crystal
+span = Bio::Span.from_one_based(345, 500, strand: Bio::Strand::Reverse) # INSDC complement(345..500)
+span.start        # => 344
+span.to_one_based # => {345, 500}
+
+Bio::FormatDetector.default.detect(">seq1\nACGT\n") # => "FASTA"
+```
+
+Unknown or ambiguous input raises `Bio::FormatDetectionError` rather than guessing. See
+[`CONTRACTS.md`](CONTRACTS.md) for the full rules.
 
 ### Errors
 
@@ -158,6 +180,8 @@ Rules specific to this project:
   [`LICENSES/coverage.md`](LICENSES/coverage.md).
 - **Network**: write specs that contact remote services with `network_it`, so the default run stays
   offline.
+- **Shared contracts**: new types and parsers follow [`CONTRACTS.md`](CONTRACTS.md). A parser
+  documents its strict/lenient table, and a writer lists the fields it preserves.
 
 ## License
 

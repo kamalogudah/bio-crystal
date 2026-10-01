@@ -113,7 +113,8 @@ compile times low; `require "bio-crystal"` pulls in everything.
   Uses a pluggable **splitter** (delimiter-based, or format-specific for FASTQ/ABIF).
 - `Bio::Command` — safe external-program execution (argument arrays, never shell strings).
 
-Before expanding beyond FASTA, document and test these shared contracts:
+Before expanding beyond FASTA, document and test these shared contracts (settled in
+[`CONTRACTS.md`](CONTRACTS.md) and applied to the Phase 0 types):
 
 - **Coordinates**: use zero-based, half-open sequence ranges internally; convert explicitly
   at INSDC, GFF, BED, and other sequence-format boundaries. Model PDB residue numbering

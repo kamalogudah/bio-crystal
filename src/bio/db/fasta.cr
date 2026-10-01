@@ -1,4 +1,7 @@
+require "log"
+require "../db"
 require "../errors"
+require "../format_detector"
 require "../sequence"
 
 module Bio
@@ -14,7 +17,7 @@ module Bio
   # end
   # ```
   #
-  # ## Format policy (strict)
+  # ## Format policy
   #
   # * A record starts with a line beginning with `>`. Its *definition* is the
   #   rest of that line with surrounding whitespace removed, and its *entry ID*
@@ -28,16 +31,47 @@ module Bio
   # * Blank lines are ignored everywhere. Any other content before the first
   #   header raises `Bio::ParseError`. LF and CRLF line endings are accepted,
   #   and the last line need not end with a newline.
+  # * Headers must be valid UTF-8.
   #
-  # ## Round trips
+  # By default `Reader` is strict and raises `Bio::ParseError` at the first
+  # violation. With `lenient: true` it logs each violation as a warning to
+  # `Bio::Fasta::Log` (source `bio.fasta`) and recovers instead:
   #
-  # Parsing `Writer` output gives back records equal (`==`) to the ones written
-  # when they came from `Reader`: same entry ID, definition, and residues.
-  # Line width, blank lines, and whitespace inside sequence lines are layout and
-  # are not preserved.
+  # | Malformed input | Strict | Lenient |
+  # | --- | --- | --- |
+  # | Line before the first header | raises | skips the line |
+  # | Invalid byte in a sequence line | raises | drops the byte; one warning per line |
+  # | Header that is not valid UTF-8 | raises | replaces invalid bytes with U+FFFD |
+  #
+  # Errors and warnings carry the format, line number, byte offset, and entry
+  # ID (see `Bio::ParseError`). I/O errors are never suppressed.
+  #
+  # ## Records and round trips
+  #
+  # Each record is a `Bio::Sequence` that owns its strings; it is the
+  # normalized model `Bio::DB#to_biosequence` describes. Its `topology` is
+  # always `Bio::Topology::Linear`, because FASTA cannot express topology.
+  #
+  # `Writer` preserves `entry_id`, `definition`, and `seq`. It does not write
+  # `topology`, so a circular record reads back as linear. Parsing `Writer`
+  # output gives back records equal (`==`) to the ones written when they came
+  # from `Reader`. Line width, blank lines, and whitespace inside sequence lines
+  # are layout and are not preserved; output is byte-stable once written by
+  # `Writer` with the same width.
+  #
+  # ## Detection
+  #
+  # Requiring this file registers `"FASTA"` with `Bio::FormatDetector`. Input
+  # is detected as FASTA when its first non-blank byte is `>` and the line after
+  # the first header, if present in the inspected bytes, is another header or
+  # starts with a residue. Numeric quality files (FASTA-style QUAL) therefore
+  # do not match.
   module Fasta
-    # Name used for `Bio::ParseError#format`.
+    # Name used for `Bio::ParseError#format` and `Bio::FormatDetector`.
     FORMAT_NAME = "FASTA"
+
+    # Destination of lenient-mode warnings.
+    Log = ::Log.for("bio.fasta")
 
     # :nodoc:
     BYTE_INVALID = 0_u8
@@ -86,6 +120,21 @@ module Bio
       end
     end
 
+    # Returns `true` if *head*, the first bytes of an input, looks like FASTA.
+    # See "Detection" above.
+    def self.detect?(head : Bytes) : Bool
+      start = head.index { |byte| !byte.unsafe_chr.ascii_whitespace? }
+      return false unless start && head[start] == HEADER_START
+
+      newline = head.index('\n'.ord.to_u8, start)
+      return true unless newline
+      following = head.index(newline) { |byte| !byte.unsafe_chr.ascii_whitespace? }
+      return true unless following
+
+      byte = head[following]
+      byte == HEADER_START || BYTE_CLASS.unsafe_fetch(byte) == BYTE_RESIDUE
+    end
+
     # :nodoc:
     def self.describe_byte(byte : UInt8) : String
       if 0x21 <= byte <= 0x7e
@@ -99,3 +148,5 @@ end
 
 require "./fasta/reader"
 require "./fasta/writer"
+
+Bio::FormatDetector.register(Bio::Fasta::FORMAT_NAME) { |head| Bio::Fasta.detect?(head) }

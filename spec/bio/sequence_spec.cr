@@ -72,4 +72,56 @@ describe Bio::Sequence do
       copy.definition.should be_nil
     end
   end
+
+  describe "topology" do
+    circular = Bio::Sequence.new("ACGTAC", entry_id: "p1", topology: Bio::Topology::Circular)
+
+    it "defaults to linear" do
+      Bio::Sequence.new("AC").topology.should eq(Bio::Topology::Linear)
+      Bio::Sequence.new("AC").circular?.should be_false
+      circular.circular?.should be_true
+    end
+
+    it "is part of equality" do
+      circular.should_not eq(circular.copy_with(topology: Bio::Topology::Linear))
+      circular.should eq(Bio::Sequence.new("ACGTAC", entry_id: "p1", topology: Bio::Topology::Circular))
+    end
+
+    it "is kept by whole-sequence transformations" do
+      circular.upcase.circular?.should be_true
+      circular.reverse.circular?.should be_true
+    end
+
+    it "is linear for slices, which do not wrap around the origin" do
+      circular[0...3].topology.should eq(Bio::Topology::Linear)
+      circular[4, 10].seq.should eq("AC")
+    end
+  end
+
+  describe "ownership" do
+    it "returns the stored residues from seq and to_s without copying" do
+      residues = "ACGT"
+      seq = Bio::Sequence.new(residues)
+
+      seq.seq.should be(residues)
+      seq.to_s.should be(residues)
+      String.build { |io| io << seq }.should eq("ACGT")
+    end
+
+    it "copies the residues of partial slices and transformations" do
+      seq = Bio::Sequence.new("ACGT", entry_id: "a")
+
+      seq[1..].seq.should eq("CGT")
+      seq[1..].seq.should_not be(seq.seq)
+      seq.upcase.seq.should_not be(seq.seq)
+      seq[0..].should_not be(seq)
+    end
+
+    it "keeps records usable as hash keys" do
+      counts = Hash(Bio::Sequence, Int32).new(0)
+      2.times { counts[Bio::Sequence.new("AC", entry_id: "a")] += 1 }
+
+      counts.should eq({Bio::Sequence.new("AC", entry_id: "a") => 2})
+    end
+  end
 end

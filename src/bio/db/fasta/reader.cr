@@ -13,8 +13,18 @@ module Bio::Fasta
   # ```
   #
   # Malformed input raises `Bio::ParseError` with the format, the 1-based line
-  # number, the 0-based byte offset, and the entry ID of the current record. See
-  # `Bio::Fasta` for the accepted syntax.
+  # number, the 0-based byte offset, and the entry ID of the current record.
+  # With `lenient: true` the reader logs those errors as warnings and recovers
+  # instead. See `Bio::Fasta` for the accepted syntax and the recovery rules.
+  #
+  # ```
+  # input = IO::Memory.new(">a\nAC1GT\n")
+  # Bio::Fasta::Reader.new(input, lenient: true).first.seq # => "ACGT"
+  # ```
+  #
+  # Each record owns its strings. The reader reuses its input buffer and
+  # scratch buffers for the next record, but records it already returned never
+  # change, so they can be collected or kept after reading continues.
   #
   # The reader does not close *io*; use `.open` to read a file by path.
   class Reader
@@ -34,16 +44,22 @@ module Bio::Fasta
     @eof = false
     @header = IO::Memory.new
     @residues = IO::Memory.new
+    # Lenient mode: the first invalid byte on the current line, and how many.
+    @invalid : Bio::ParseError? = nil
+    @invalid_count = 0
 
-    def initialize(@io : IO, buffer_size : Int32 = BUFFER_SIZE)
+    # Returns `true` if malformed input is logged and skipped instead of raised.
+    getter? lenient : Bool
+
+    def initialize(@io : IO, buffer_size : Int32 = BUFFER_SIZE, *, @lenient : Bool = false)
       raise ArgumentError.new("buffer_size must be positive") unless buffer_size > 0
       @buffer = Bytes.new(buffer_size)
     end
 
     # Opens the file at *path*, yields a reader over it, and closes the file
     # when the block returns.
-    def self.open(path : Path | String, & : Reader -> T) : T forall T
-      File.open(path, "rb") { |file| yield new(file) }
+    def self.open(path : Path | String, *, lenient : Bool = false, & : Reader -> T) : T forall T
+      File.open(path, "rb") { |file| yield new(file, lenient: lenient) }
     end
 
     # Parses and returns the next record, or `Iterator::Stop::INSTANCE` at the
@@ -68,10 +84,25 @@ module Bio::Fasta
           @pos += 1
           @line_number += 1
         else
-          raise parse_error("Expected '>' at the start of a record, found #{Fasta.describe_byte(byte)}", nil)
+          recover parse_error("Expected '>' at the start of a record, found #{Fasta.describe_byte(byte)}", nil),
+            "skipped the line"
+          skip_line
         end
       end
       false
+    end
+
+    # Consumes the rest of the current line, including its newline.
+    private def skip_line : Nil
+      while fill
+        window = @buffer[@pos, @limit - @pos]
+        if newline = window.index('\n'.ord.to_u8)
+          @pos += newline + 1
+          @line_number += 1
+          return
+        end
+        @pos = @limit
+      end
     end
 
     # Consumes a header line, starting at its `>`, and returns its stripped text.
@@ -98,8 +129,11 @@ module Bio::Fasta
 
       definition = String.new(text)
       unless definition.valid_encoding?
-        raise Bio::ParseError.new("Header is not valid UTF-8", format: FORMAT_NAME,
-          line_number: header_line, byte_offset: header_offset)
+        entry_id = Fasta.first_word(definition)
+        recover Bio::ParseError.new("Header is not valid UTF-8", format: FORMAT_NAME,
+          line_number: header_line, byte_offset: header_offset,
+          entry_id: entry_id.valid_encoding? ? entry_id : nil), "replaced invalid bytes with U+FFFD"
+        definition = definition.scrub
       end
       definition
     end
@@ -115,6 +149,7 @@ module Bio::Fasta
     end
 
     # Consumes one sequence line, including its newline, keeping only residues.
+    # In lenient mode, invalid bytes are dropped and reported once per line.
     private def read_residue_line(entry_id : String?) : Nil
       while fill
         buffer = @buffer
@@ -133,17 +168,51 @@ module Bio::Fasta
           when BYTE_NEWLINE
             @residues.write(buffer[run_start, index - run_start]) if index > run_start
             @pos = index + 1
+            report_invalid if @invalid
             @line_number += 1
             return
           else
-            @pos = index
-            raise parse_error("Invalid sequence character #{Fasta.describe_byte(byte)}", entry_id)
+            invalid_byte(index, entry_id)
+            @residues.write(buffer[run_start, index - run_start]) if index > run_start
+            index += 1
+            run_start = index
           end
         end
 
         @residues.write(buffer[run_start, limit - run_start]) if limit > run_start
         @pos = limit
       end
+      report_invalid if @invalid
+    end
+
+    # Handles the invalid byte at buffer *index*: raises in strict mode, counts
+    # it in lenient mode. Kept out of the scanning loop.
+    @[NoInline]
+    private def invalid_byte(index : Int32, entry_id : String?) : Nil
+      unless @invalid
+        @pos = index
+        error = parse_error("Invalid sequence character #{Fasta.describe_byte(@buffer[index])}", entry_id)
+        raise error unless @lenient
+        @invalid = error
+      end
+      @invalid_count += 1
+    end
+
+    # Logs the invalid bytes counted on the line just finished.
+    private def report_invalid : Nil
+      if error = @invalid
+        count = @invalid_count
+        Log.warn(exception: error) { "#{error.message}; dropped #{count} invalid byte#{count == 1 ? "" : "s"} on this line" }
+      end
+      @invalid = nil
+      @invalid_count = 0
+    end
+
+    # Raises *error* in strict mode; logs it with the recovery *action* in
+    # lenient mode.
+    private def recover(error : Bio::ParseError, action : String) : Nil
+      raise error unless @lenient
+      Log.warn(exception: error) { "#{error.message}; #{action}" }
     end
 
     private def peek_byte : UInt8?

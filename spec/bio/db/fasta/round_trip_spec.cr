@@ -29,6 +29,18 @@ describe "FASTA parse → write → parse" do
     read_all(write_all(parsed)).should eq(parsed)
   end
 
+  it "normalizes every layout of a record to the same record" do
+    layouts = [
+      ">id some text\nACGTACGT\n",
+      "\n>id some text  \r\nACG\r\nTAC\r\n\r\nGT",
+      ">  id some text\nA C G T\n\tACGT \n\n",
+    ]
+
+    records = layouts.map { |text| read_all(text) }
+    records.uniq.should eq([[Bio::Sequence.new("ACGTACGT", entry_id: "id", definition: "id some text")]])
+    layouts.map { |text| write_all(read_all(text)) }.uniq!.should eq([">id some text\nACGTACGT\n"])
+  end
+
   it "is byte-stable once normalized" do
     normalized = fixture_io("fasta", "example1.txt") { |io| write_all(Bio::Fasta::Reader.new(io)) }
 

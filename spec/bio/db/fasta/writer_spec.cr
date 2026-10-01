@@ -36,6 +36,13 @@ describe Bio::Fasta::Writer do
     Bio::Sequence.new("ACGTA", entry_id: "s").to_fasta(2).should eq(">s\nAC\nGT\nA\n")
   end
 
+  it "preserves entry ID, definition, and residues but not topology" do
+    circular = Bio::Sequence.new("ACGT", entry_id: "p", definition: "p plasmid", topology: Bio::Topology::Circular)
+
+    format(circular).should eq(format(circular.copy_with(topology: Bio::Topology::Linear)))
+    format(circular).should eq(">p plasmid\nACGT\n")
+  end
+
   describe "headers" do
     it "writes the definition when it starts with the entry ID" do
       format(Bio::Sequence.new("A", entry_id: "id", definition: "id some text")).should start_with(">id some text\n")
