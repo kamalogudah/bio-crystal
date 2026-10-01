@@ -12,16 +12,17 @@ See [`plan.md`](plan.md) for the full roadmap.
 
 ## Status
 
-**Pre-release (0.1.0 in progress). There is no sequence or file-format API yet.** Only the
-APIs below exist today. Everything else in the roadmap is planned, not implemented.
+**Pre-release (0.1.0 in progress).** Only the APIs below exist today. Everything else in the
+roadmap is planned, not implemented.
 
 | Area | Public API | Status |
 | --- | --- | --- |
 | Namespace and version | `Bio`, `Bio::VERSION` | available |
 | Errors | `Bio::Error`, `Bio::ParseError`, `Bio::FormatDetectionError`, `Bio::NetworkError`, `Bio::CommandError` | available |
 | Upstream provenance | [`LICENSES/provenance.md`](LICENSES/provenance.md), [`NOTICE`](NOTICE) | available |
-| FASTA read, transform, write (first slice) | — | planned for 0.1.0 |
-| Sequences, locations, features | — | planned for 0.2.0 |
+| Sequence record | `Bio::Sequence` (residues, entry ID, definition; case, reverse, slicing) | available |
+| FASTA read, transform, write | `Bio::Fasta::Reader`, `Bio::Fasta::Writer`, `Bio::Sequence#to_fasta` | available |
+| Nucleic/amino acid sequences, locations, features | — | planned for 0.2.0 |
 | FlatFile, FASTQ, GenBank, EMBL | — | planned for 0.3.0 |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
@@ -45,7 +46,46 @@ Requires Crystal >= 1.21.1.
 ## Usage
 
 `require "bio-crystal"` loads everything. You can also require only what you need, for example
-`require "bio-crystal/bio/errors"`.
+`require "bio-crystal/bio/db/fasta"` or `require "bio-crystal/bio/errors"`.
+
+### FASTA
+
+`Bio::Fasta::Reader` parses records lazily from any `IO`: a file, `STDIN`, a pipe, or a
+`Compress::Gzip::Reader`. It keeps only the current record in memory. Each record is a
+`Bio::Sequence`, and transformations return new records. `Bio::Fasta::Writer` writes them back
+out, wrapping lines at 70 residues by default.
+
+```crystal
+require "bio-crystal"
+
+File.open("input.fa") do |input|
+  writer = Bio::Fasta::Writer.new(STDOUT, width: 60)
+  Bio::Fasta::Reader.new(input).each do |record|
+    next if record.size < 100
+    writer << record.upcase.reverse
+  end
+end
+
+record = Bio::Fasta::Reader.new(IO::Memory.new(">sp|P1|X demo\nMKV\nLA\n")).first
+record.entry_id   # => "sp|P1|X"
+record.definition # => "sp|P1|X demo"
+record.seq        # => "MKVLA"
+record[1...3].seq # => "KV" (zero-based, half-open)
+record.to_fasta   # => ">sp|P1|X demo\nMKVLA\n"
+```
+
+Parsing is strict. Sequence lines may hold ASCII letters, `*`, `-`, and `.`. Whitespace inside
+them is dropped, and blank lines are ignored. Anything else raises `Bio::ParseError` with the
+line number, byte offset, and entry ID. Writing what you read and parsing it again gives back
+equal records: the same entry ID, definition, and residues. The full policy is in the
+`Bio::Fasta` API docs. [`examples/fasta_transform.cr`](examples/fasta_transform.cr) is a
+runnable filter:
+
+```sh
+crystal run examples/fasta_transform.cr -- spec/fixtures/fasta/example1.txt 500
+```
+
+### Errors
 
 ```crystal
 require "bio-crystal"
@@ -73,12 +113,16 @@ mkdir -p bin && crystal build -o bin/ameba lib/ameba/bin/ameba.cr
 bin/ameba                              # lint
 crystal docs                           # API docs into ./docs (open docs/index.html)
 BIO_NETWORK=1 crystal spec --tag network   # specs that contact remote services
+bench/fasta.sh                         # FASTA throughput and peak-memory benchmark
 ```
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the offline specs on Linux and
 macOS with both the latest Crystal and the minimum supported version (1.21.1). It also runs the
-formatter check and ameba, and builds the API docs (uploaded as the `api-docs` artifact). Network
+formatter check and ameba, and builds the API docs (uploaded as the `api-docs` artifact). It also
+builds the example and the benchmark, and pipes the example's output back into itself. Network
 specs run nightly in a separate workflow.
+
+Benchmark method and recorded results are in [`bench/README.md`](bench/README.md).
 
 ### Spec helpers
 

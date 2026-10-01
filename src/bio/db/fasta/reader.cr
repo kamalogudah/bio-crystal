@@ -1,0 +1,174 @@
+module Bio::Fasta
+  # Lazily parses FASTA records from an `IO`.
+  #
+  # Records are produced one at a time with `#next` or `#each`. The reader keeps
+  # only a fixed-size input buffer and the record being built, so memory use is
+  # bounded by the largest record, not by the input size. It never seeks, so
+  # pipes, sockets, `STDIN`, and decompressing streams work as input.
+  #
+  # ```
+  # Bio::Fasta::Reader.new(IO::Memory.new(">a first\nAC\nGT\n>b\n")).each do |record|
+  #   puts "#{record.entry_id}: #{record.seq}" # => "a: ACGT", then "b: "
+  # end
+  # ```
+  #
+  # Malformed input raises `Bio::ParseError` with the format, the 1-based line
+  # number, the 0-based byte offset, and the entry ID of the current record. See
+  # `Bio::Fasta` for the accepted syntax.
+  #
+  # The reader does not close *io*; use `.open` to read a file by path.
+  class Reader
+    include Iterator(Bio::Sequence)
+
+    # Bytes read from the underlying `IO` per call.
+    BUFFER_SIZE = 64 * 1024
+
+    # 1-based line number of the next unread byte.
+    getter line_number : Int64 = 1_i64
+
+    @buffer : Bytes
+    @pos = 0
+    @limit = 0
+    # Absolute byte offset of `@buffer[0]` in the input.
+    @buffer_offset = 0_i64
+    @eof = false
+    @header = IO::Memory.new
+    @residues = IO::Memory.new
+
+    def initialize(@io : IO, buffer_size : Int32 = BUFFER_SIZE)
+      raise ArgumentError.new("buffer_size must be positive") unless buffer_size > 0
+      @buffer = Bytes.new(buffer_size)
+    end
+
+    # Opens the file at *path*, yields a reader over it, and closes the file
+    # when the block returns.
+    def self.open(path : Path | String, & : Reader -> T) : T forall T
+      File.open(path, "rb") { |file| yield new(file) }
+    end
+
+    # Parses and returns the next record, or `Iterator::Stop::INSTANCE` at the
+    # end of the input.
+    def next : Bio::Sequence | Iterator::Stop
+      return stop unless skip_to_header
+
+      definition = read_definition
+      entry_id = definition.try { |text| Fasta.first_word(text) }
+      Bio::Sequence.new(read_residues(entry_id), entry_id: entry_id, definition: definition)
+    end
+
+    # Skips blank lines up to the next `>`. Returns `false` at end of input.
+    private def skip_to_header : Bool
+      while byte = peek_byte
+        return true if byte == HEADER_START
+
+        case BYTE_CLASS.unsafe_fetch(byte)
+        when BYTE_SPACE
+          @pos += 1
+        when BYTE_NEWLINE
+          @pos += 1
+          @line_number += 1
+        else
+          raise parse_error("Expected '>' at the start of a record, found #{Fasta.describe_byte(byte)}", nil)
+        end
+      end
+      false
+    end
+
+    # Consumes a header line, starting at its `>`, and returns its stripped text.
+    private def read_definition : String?
+      header_line = @line_number
+      header_offset = offset
+      @pos += 1
+      @header.clear
+
+      while fill
+        window = @buffer[@pos, @limit - @pos]
+        if newline = window.index('\n'.ord.to_u8)
+          @header.write(window[0, newline])
+          @pos += newline + 1
+          @line_number += 1
+          break
+        end
+        @header.write(window)
+        @pos = @limit
+      end
+
+      text = Fasta.strip_ascii(@header.to_slice)
+      return if text.empty?
+
+      definition = String.new(text)
+      unless definition.valid_encoding?
+        raise Bio::ParseError.new("Header is not valid UTF-8", format: FORMAT_NAME,
+          line_number: header_line, byte_offset: header_offset)
+      end
+      definition
+    end
+
+    # Consumes sequence lines up to the next header or end of input.
+    private def read_residues(entry_id : String?) : String
+      @residues.clear
+      while byte = peek_byte
+        break if byte == HEADER_START
+        read_residue_line(entry_id)
+      end
+      String.new(@residues.to_slice)
+    end
+
+    # Consumes one sequence line, including its newline, keeping only residues.
+    private def read_residue_line(entry_id : String?) : Nil
+      while fill
+        buffer = @buffer
+        limit = @limit
+        index = run_start = @pos
+
+        while index < limit
+          byte = buffer.unsafe_fetch(index)
+          case BYTE_CLASS.unsafe_fetch(byte)
+          when BYTE_RESIDUE
+            index += 1
+          when BYTE_SPACE
+            @residues.write(buffer[run_start, index - run_start]) if index > run_start
+            index += 1
+            run_start = index
+          when BYTE_NEWLINE
+            @residues.write(buffer[run_start, index - run_start]) if index > run_start
+            @pos = index + 1
+            @line_number += 1
+            return
+          else
+            @pos = index
+            raise parse_error("Invalid sequence character #{Fasta.describe_byte(byte)}", entry_id)
+          end
+        end
+
+        @residues.write(buffer[run_start, limit - run_start]) if limit > run_start
+        @pos = limit
+      end
+    end
+
+    private def peek_byte : UInt8?
+      @buffer.unsafe_fetch(@pos) if fill
+    end
+
+    # Ensures at least one unread byte is buffered. Returns `false` at end of input.
+    private def fill : Bool
+      return true if @pos < @limit
+      return false if @eof
+
+      @buffer_offset += @limit
+      @pos = 0
+      @limit = @io.read(@buffer)
+      @eof = @limit == 0
+      !@eof
+    end
+
+    private def offset : Int64
+      @buffer_offset + @pos
+    end
+
+    private def parse_error(message : String, entry_id : String?) : Bio::ParseError
+      Bio::ParseError.new(message, format: FORMAT_NAME, line_number: @line_number,
+        byte_offset: offset, entry_id: entry_id)
+    end
+  end
+end
