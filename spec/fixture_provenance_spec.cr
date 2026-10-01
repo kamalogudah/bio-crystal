@@ -21,3 +21,12 @@ describe "BioRuby FASTA fixture provenance" do
     bytes.should contain("actcacgga")
   end
 end
+
+describe "NCBI genetic code fixture provenance" do
+  it "preserves the exact bytes of gc.prt version 4.6" do
+    bytes = File.read(fixture_path("ncbi", "gc.prt"))
+
+    Digest::SHA256.hexdigest(bytes).should eq("2aecbdd09ecc5e0d233c105090a593737298ef93d88f6bc0c1bef26df6051a04")
+    bytes.should contain("--  Version 4.6")
+  end
+end

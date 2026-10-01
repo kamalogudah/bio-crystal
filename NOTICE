@@ -17,5 +17,18 @@ disclaimer, and LEGAL exceptions are preserved in:
   LICENSES/BioRuby-BSDL
   LICENSES/BioRuby-LEGAL
 
+Nucleotide and amino acid names and weights in src/bio/data/na.cr and
+src/bio/data/aa.cr are transcribed from BioRuby's lib/bio/data/na.rb and
+lib/bio/data/aa.rb at the same commit, under the same BSDL option.
+
+The genetic codes in src/bio/data/codon_table.cr are transcribed from the
+NCBI genetic code table, gc.prt version 4.6, copied byte-for-byte to:
+
+  spec/fixtures/ncbi/gc.prt
+
+Source: National Center for Biotechnology Information (NCBI),
+https://ftp.ncbi.nlm.nih.gov/entrez/misc/data/gc.prt. As a work of the U.S.
+Government it is not subject to copyright in the United States.
+
 See LICENSES/provenance.md for source links, exact per-file checksums, and
 the release review requirement for the underlying sequence data.

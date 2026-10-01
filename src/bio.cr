@@ -1,5 +1,8 @@
 require "./bio/errors"
 require "./bio/coordinates"
+require "./bio/data/na"
+require "./bio/data/aa"
+require "./bio/data/codon_table"
 require "./bio/sequence"
 require "./bio/db"
 require "./bio/format_detector"

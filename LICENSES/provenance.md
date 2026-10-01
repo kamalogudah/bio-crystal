@@ -11,6 +11,7 @@ every file or biological record in its tree has the same rights.
 | --- | --- | --- | --- |
 | [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures and their license/notice files below. |
 | [Biopython](https://github.com/biopython/biopython) | `590285be7eaed8a21e5fc14290a66e591ea70ed8` | [`LICENSE.rst`](https://github.com/biopython/biopython/blob/590285be7eaed8a21e5fc14290a66e591ea70ed8/LICENSE.rst) says the Biopython License Agreement applies by default; some individual files explicitly offer BSD 3-Clause as an alternative. Inspect each header, fixture origin, and any bundled data terms before copying. | None. |
+| [NCBI genetic codes](https://ftp.ncbi.nlm.nih.gov/entrez/misc/data/gc.prt) | `gc.prt` Version 4.6 (`Last-Modified: Wed, 10 Jun 2020 17:12:15 GMT`), pinned by the SHA-256 below because the FTP file has no commit history | Data produced by NCBI, a U.S. Government agency, and not subject to copyright in the United States; the [NCBI policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) asks that NCBI be credited as the source. The file names its original contributors in its header comments, which are kept. | `gc.prt` and the codon tables transcribed from it (below). |
 | [BioJava](https://github.com/biojava/biojava) | `8f151db1d376ed0311979bd6bc2131f0eea11c1a` | [`LICENSE`](https://github.com/biojava/biojava/blob/8f151db1d376ed0311979bd6bc2131f0eea11c1a/LICENSE) is LGPL-2.1. Module or data files can have additional notices. | None. |
 
 The BioJava **clean-room rule** is: use its public feature list as a checklist
@@ -36,10 +37,31 @@ must be checked again at release review.
 | `BSDL` | BioRuby's 2-clause BSDL text; preserve verbatim. | `LICENSES/BioRuby-BSDL` | `a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4` |
 | `LEGAL` | BioRuby's exception/copyright notices; preserve verbatim. | `LICENSES/BioRuby-LEGAL` | `d115520d3f27bf19f5dd8c941fde93c062b5d7188435decaaa497a5686e01618` |
 
+| NCBI `gc.prt` (Version 4.6) | U.S. Government work; credit NCBI via [`NOTICE`](../NOTICE). | `spec/fixtures/ncbi/gc.prt` | `2aecbdd09ecc5e0d233c105090a593737298ef93d88f6bc0c1bef26df6051a04` |
+
 `example1.txt` supplies a multi-record, wrapped FASTA sample with spaces in
 sequence lines; `example2.txt` supplies a single record with mixed case. They
-are reserved for the first FASTA reader/writer slice. No other upstream fixture
-has been imported.
+are reserved for the first FASTA reader/writer slice. `gc.prt` is the
+source of every built-in `Bio::CodonTable`;
+[`codon_table_spec.cr`](../spec/bio/data/codon_table_spec.cr) parses it and
+checks each table against the compiled data. No other upstream fixture has
+been imported.
+
+## Transcribed data
+
+These values were typed into Crystal source from the files below; no upstream
+code was copied. Checksums are of the upstream file at the pinned commit.
+
+| Upstream file | Values taken | Original source (as cited upstream) | Destination | SHA-256 of upstream file |
+| --- | --- | --- | --- | --- |
+| BioRuby `lib/bio/data/na.rb` (BSDL option) | Nucleotide weights for a, c, g, t, u; deoxyribose/ribose phosphate, hydrogen, and water weights; the IUPAC ambiguity code sets | Weights calculated with BioPerl's `Bio::Tools::SeqStats`; codes from Faisst and Meyer, Nucleic Acids Res. 20:3-26 (1992), and the INSDC feature table | `src/bio/data/na.cr` | `850ef4c7403ac98b365d1988c407c61b9a3dd4b5b6762baec2b037bb5066553e` |
+| BioRuby `lib/bio/data/aa.rb` (BSDL option) | One- and three-letter codes, names, and residue weights | IUPAC-IUBMB nomenclature; weights from AAindex FASG760101 (Fasman, *Handbook of Biochemistry and Molecular Biology*, 3rd ed., 1976) | `src/bio/data/aa.cr` | `bf576ddcba497d15cd6c5f8afe632c6b9cf38de7251f9071c252b0ba93f2054b` |
+| NCBI `gc.prt` (above) | `id`, first `name`, `ncbieaa`, and `sncbieaa` of all 27 genetic codes | NCBI Taxonomy genetic codes | `src/bio/data/codon_table.cr` | `2aecbdd09ecc5e0d233c105090a593737298ef93d88f6bc0c1bef26df6051a04` |
+
+BioRuby's `lib/bio/data/codontable.rb` (SHA-256
+`46669654ec3aaabc3ee528abea9e34b869d2046f8d199f1919b12203236d4b8c`) was read
+for its API only. Its tables are an older NCBI snapshot (17 codes, ending at
+23), so the data comes from `gc.prt` instead.
 
 ## Procedure for each future import
 
@@ -59,7 +81,7 @@ has been imported.
    lines, edit headers, or strip trailing whitespace. Preserve required license
    and copyright text in `NOTICE` and `LICENSES/`, and link it from the row.
 5. Verify each destination against its recorded checksum (`sha256sum
-   spec/fixtures/fasta/*` for the current set). Add the upstream test case to
+   spec/fixtures/fasta/* spec/fixtures/ncbi/*` for the current set). Add the upstream test case to
    the [coverage table](coverage.md) with `passed`, `adapted`,
    `unsupported`, or `deferred` and a reason. Add Crystal boundary specs as the
    relevant parser or writer is implemented. Keep network specs tagged

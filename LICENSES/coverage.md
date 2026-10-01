@@ -49,6 +49,52 @@ source has been copied.
 | GI and multi-accession `test_entry_id`, `test_definition` | deferred | These expect accession-based IDs and a definition without the ID, which need Phase 2 defline parsing. |
 | `primary_accession`, `secondary_accessions`, `other_seqids` | deferred | Accession fields are added to `Bio::Sequence` in Phase 1 and filled from deflines in Phase 2. |
 
+## Data tables
+
+Upstream tests for `Bio::NucleicAcid`, `Bio::AminoAcid`, and `Bio::CodonTable`, read at the
+pinned BioRuby commit; no test source copied. The Crystal types are modules and immutable
+values, so BioRuby's mutable constant hashes (`NAMES`, `WEIGHT`, `TABLES`, ...) and instance
+forms (`Bio::NucleicAcid.new`) become lookup methods. Deliberate differences are listed per case.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/data/test_na.rb` | IUPAC codes, names, weights, `to_re` | adapted | [`na_spec.cr`](../spec/bio/data/na_spec.cr) "BioRuby test_na.rb"; per-case status below. |
+| `test/unit/bio/data/test_aa.rb` | One/three-letter codes, names, `to_re` | adapted | [`aa_spec.cr`](../spec/bio/data/aa_spec.cr) "BioRuby test_aa.rb"; per-case status below. |
+| `test/unit/bio/data/test_codontable.rb` | Built-in and custom codon tables | adapted | [`codon_table_spec.cr`](../spec/bio/data/codon_table_spec.cr) "BioRuby test_codontable.rb"; per-case status below. |
+
+### `test_na.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_NAMES` (`NAMES['a'] == 'a'`) | adapted | The lower-case `NAMES` entries are regex fragments; `bases('a')` gives `"a"` and `bases('y')` gives `"ct"`. |
+| `test_NAMES_1_to_name`, `test_accessor`, `test_name` | adapted | `name('A')` is `"Adenine"`, in either case. `M` is named `"Amino"` (IUPAC), not BioRuby's `"aroMatic"`, and `N` is `"Any"`. |
+| `test_WEIGHT`, `test_weight` | adapted | `weight('a')` is 135.15. Symbol keys (`:adenine`, `:water`, ...) become `weight(Char)` and `WATER_WEIGHT`-style constants. |
+| `test_weight_rna` | adapted | A free base's weight does not depend on RNA, so `weight(Char)` takes no `rna` flag. `weight(String, rna: true)` weighs polymers; a one-base `String` is a polymer too, unlike BioRuby. |
+| `test_to_re` | adapted | Same pattern source and the argument is unchanged. The regex ignores case, and symbols that are not codes raise `ArgumentError` instead of becoming `.`. |
+| `test_names`, `test_na` | unsupported | They return the mutable `NAMES` hash. Tables are not exposed as mutable values; use the lookup methods. |
+
+### `test_aa.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_bio_aminoacid`, `test_13`, `test_one2three`, `test_to_3_*` | adapted | `to_3` accepts a one-letter code, three-letter code, or name in any case. |
+| `test_1n`, `test_one2name`, `test_three2name` | adapted | `name` accepts any form. Ambiguity names are plain (`"asparagine or aspartic acid"`), without BioRuby's `[DN]` suffixes. |
+| `test_to_1_*`, `test_three2one`, `test_name2one`, `test_name2three` | adapted | `to_1` and `to_3` resolve any form; the separate `one2three`-style methods are not ported. |
+| `test_to_re` | adapted | Same pattern source. The regex ignores case and `*` matches a literal stop; unknown symbols raise `ArgumentError` instead of becoming `.`. |
+
+### `test_codontable.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_Definitions`, `test_definition` | adapted | Names follow NCBI `gc.prt` 4.6 (`"Standard"`, not `"Standard (Eukaryote)"`). |
+| `test_Starts`, `test_start` | adapted | Code 1 starts are NCBI's `ttg ctg atg`; BioRuby adds `gtg`. Other codes also follow the current NCBI starts. |
+| `test_stops`, `test_stop`, `test_start_codon?`, `test_stop_codon?` | adapted | Same results. Predicates also accept `U` and ambiguity codes, and count NCBI's context-dependent stops (codes 27, 28, 31). |
+| `test_Tables`, `test_table`, `test_each` | adapted | No `TABLES` hash: `ncbieaa` gives the 64 residues in `TCAG` order, and the table is `Enumerable` over codon/residue pairs. |
+| `test_self_accessor`, `TestCodonTable#test_Tables` | adapted | `CodonTable[id]` returns a shared immutable table; unknown ids raise `KeyError`. All 27 NCBI codes are present (BioRuby has 17) and are checked against `gc.prt`. |
+| `test_self_copy`, `test_set_accessor` | adapted | Tables are immutable; `with(codon, residue)` returns a modified copy and leaves the shared table unchanged. |
+| `test_accessor` | adapted | `["tra"]` and `["tar"]` resolve to `*`. `[]` raises `KeyError` where BioRuby returns `nil`; `[]?` returns `nil`, and `translate` returns `X`. |
+| `test_revtrans` | adapted | `reverse_translate('M')`; an unknown residue gives `[]`, not `nil`. |
+
 ## Shared contracts
 
 Upstream tests for the contracts in [`CONTRACTS.md`](../CONTRACTS.md): coordinates, ownership,
@@ -111,5 +157,10 @@ growth over a 64 MiB stream, plus layout normalization. The same reader spec
 also covers lenient recovery and logging, and records that survive buffer
 reuse. [`coordinates_spec.cr`](../spec/bio/coordinates_spec.cr),
 [`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr), and
-[`db_spec.cr`](../spec/bio/db_spec.cr) cover the shared contracts. No spec
-uses the network.
+[`db_spec.cr`](../spec/bio/db_spec.cr) cover the shared contracts.
+The data table specs cover every IUPAC code, invalid symbols (gaps, stops,
+digits, non-ASCII), empty input, ambiguous codons that do and do not resolve,
+context-dependent stops, every NCBI code against `gc.prt`, and sharing tables
+between fibers. [`selective_require_spec.cr`](../spec/selective_require_spec.cr)
+compiles each data module's documented lookups with only its own `require`.
+No spec uses the network.

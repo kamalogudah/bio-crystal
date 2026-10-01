@@ -25,6 +25,7 @@ roadmap is planned, not implemented.
 | Entry base class | `Bio::DB` (`entry_id`, `definition`, `to_biosequence`) | available |
 | Format detection | `Bio::FormatDetector` (FASTA registered) | available |
 | FASTA read, transform, write | `Bio::Fasta::Reader` (strict or lenient), `Bio::Fasta::Writer`, `Bio::Sequence#to_fasta` | available |
+| Nucleotide, amino acid, and codon data | `Bio::NucleicAcid` (IUPAC codes, complements, weights, `to_re`), `Bio::AminoAcid` (1/3-letter codes, names, weights), `Bio::CodonTable` (all 27 NCBI genetic codes) | available |
 | Nucleic/amino acid sequences, locations, features | — | planned for 0.2.0 |
 | FlatFile, FASTQ, GenBank, EMBL | — | planned for 0.3.0 |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
@@ -106,6 +107,35 @@ Bio::FormatDetector.default.detect(">seq1\nACGT\n") # => "FASTA"
 
 Unknown or ambiguous input raises `Bio::FormatDetectionError` rather than guessing. See
 [`CONTRACTS.md`](CONTRACTS.md) for the full rules.
+
+### Nucleotides, amino acids, and genetic codes
+
+The data modules are immutable and safe to share between fibers. Each can be required on its
+own, for example `require "bio-crystal/bio/data/codon_table"`.
+
+```crystal
+Bio::NucleicAcid.bases('R')                # => "ag"
+Bio::NucleicAcid.ambiguity_code("ct")      # => 'y'
+Bio::NucleicAcid.complement('K')           # => 'M'
+Bio::NucleicAcid.to_re("tgyca") =~ "TGTCA" # => 0 (ignores case)
+
+Bio::AminoAcid.to_3('W')                   # => "Trp"
+Bio::AminoAcid.to_1("tryptophan")          # => 'W'
+Bio::AminoAcid.weight("MKV")               # peptide weight, less water per bond
+
+table = Bio::CodonTable[2]                 # NCBI code 2, Vertebrate Mitochondrial
+table.translate("UGA")                     # => 'W' (case-insensitive; U reads as T)
+table.translate("agr")                     # => '*' (AGA and AGG are both stops here)
+table.translate("nnn")                     # => 'X' (ambiguous)
+table.stop_codons                          # => ["taa", "tag", "aga", "agg"]
+Bio::CodonTable[1].with("tga", 'U')        # a modified copy; built-in tables never change
+```
+
+Invalid symbols raise `ArgumentError` (`table[codon]` and `CodonTable[id]` raise `KeyError`, like
+`Hash#[]`); the `?` variants (`name?`, `CodonTable[id]?`,
+`table[codon]?`) return `nil` instead. The codon tables are NCBI's `gc.prt` version 4.6, so
+they differ from BioRuby's older copy in a few places (for example, code 1 has no `gtg`
+start). [`LICENSES/coverage.md`](LICENSES/coverage.md) lists every difference.
 
 ### Errors
 
