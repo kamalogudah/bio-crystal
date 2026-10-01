@@ -56,7 +56,9 @@ module Bio
       details = [] of String
       details << "command #{@command.join(" ")}" unless @command.empty?
       details << "exit status #{@exit_status}" if @exit_status
-      details << "stderr: #{@stderr}" if @stderr && !@stderr.not_nil!.empty?
+      if (stderr = @stderr) && !stderr.empty?
+        details << "stderr: #{stderr}"
+      end
       super(details.empty? ? message : "#{message} (#{details.join(", ")})")
     end
   end
