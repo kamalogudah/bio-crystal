@@ -173,11 +173,11 @@ the coverage backlog. File paths refer to BioRuby `lib/bio/`.
 
 ### Phase 0 — Foundation (0.1.0)
 - [ ] Rename module to `Bio`, add `src/bio.cr`, errors, version constant.
-- [ ] Add `LICENSES/provenance.md`; pin upstream commits and record licenses before imports.
-- [ ] Copy only the FASTA fixtures used by the first slice, with their notices.
-- [ ] CI pipeline, formatter, ameba, docs build.
-- [ ] Spec helpers: `fixture_path`, `fixture_io`, network tag.
-- [ ] README: scope, status table, contribution guide.
+- [x] Add `LICENSES/provenance.md`; pin upstream commits and record licenses before imports.
+- [x] Copy only the FASTA fixtures used by the first slice, with their notices.
+- [x] CI pipeline, formatter, ameba, docs build.
+- [x] Spec helpers: `fixture_path`, `fixture_io`, network tag.
+- [x] README: scope, status table, contribution guide.
 - [ ] **First complete slice**: public sequence representation, `IO`-based FASTA reader,
       FASTA writer, structured parse errors, tests, and a reproducible benchmark. Test
       bounded memory across a multi-record file and parse → write → parse semantics.

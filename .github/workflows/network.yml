@@ -1,0 +1,24 @@
+name: Network specs
+
+# Specs tagged `network` contact remote services. They are excluded from CI and
+# run here nightly, or on demand from the Actions tab.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  network:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: latest
+      - name: Run network specs
+        run: crystal spec --tag network
+        env:
+          BIO_NETWORK: "1"
