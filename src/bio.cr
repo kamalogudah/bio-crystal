@@ -1,4 +1,6 @@
 require "./bio/errors"
+require "./bio/sequence"
+require "./bio/db/fasta"
 
 # Public namespace for bio-crystal.
 module Bio

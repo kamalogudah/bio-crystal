@@ -178,7 +178,7 @@ the coverage backlog. File paths refer to BioRuby `lib/bio/`.
 - [x] CI pipeline, formatter, ameba, docs build.
 - [x] Spec helpers: `fixture_path`, `fixture_io`, network tag.
 - [x] README: scope, status table, contribution guide.
-- [ ] **First complete slice**: public sequence representation, `IO`-based FASTA reader,
+- [x] **First complete slice**: public sequence representation, `IO`-based FASTA reader,
       FASTA writer, structured parse errors, tests, and a reproducible benchmark. Test
       bounded memory across a multi-record file and parse → write → parse semantics.
 

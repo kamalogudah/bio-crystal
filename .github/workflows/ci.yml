@@ -31,6 +31,13 @@ jobs:
       # The core shard has no runtime dependencies, so specs need no `shards install`.
       - name: Run offline specs
         run: crystal spec --tag '~network'
+      - name: Build example and benchmark
+        run: |
+          mkdir -p bin
+          crystal build examples/fasta_transform.cr -o bin/fasta_transform
+          crystal build --no-codegen bench/fasta.cr
+      - name: Run example (read, transform, write, then parse the output)
+        run: bin/fasta_transform spec/fixtures/fasta/example1.txt 500 | bin/fasta_transform > /dev/null
 
   lint:
     name: format and ameba

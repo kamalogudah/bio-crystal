@@ -1,0 +1,42 @@
+command: bench/fasta.sh (2026-10-01T16:46:19Z)
+cpu: Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz
+
+implementation: bio-crystal 0.1.0 (352d141-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           read (Reader default buffer, Writer width 70)
+input:          small.fa 1095655 bytes, sha256 b4731afa66bd574586c2c206614af75219b738ec57e55fe3dd4d679ee12953d1
+records:        1000, residues 1048283
+timing:         1 warm-up + 5 timed passes; median 0.004 s, min 0.004 s
+throughput:     248552 records/s, 259.7 MiB/s
+peak RSS:       7.9 MiB
+
+implementation: bio-crystal 0.1.0 (352d141-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           transform (Reader default buffer, Writer width 70)
+input:          small.fa 1095655 bytes, sha256 b4731afa66bd574586c2c206614af75219b738ec57e55fe3dd4d679ee12953d1
+records:        1000, residues 1048283
+timing:         1 warm-up + 5 timed passes; median 0.0102 s, min 0.0099 s
+throughput:     98170 records/s, 102.6 MiB/s
+peak RSS:       8.1 MiB
+
+implementation: bio-crystal 0.1.0 (352d141-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           read (Reader default buffer, Writer width 70)
+input:          large.fa 110271574 bytes, sha256 5a71ceb9c49aa2cea475b07734fc270247c14c45099866e40fbe0c5c48587561
+records:        100000, residues 105325234
+timing:         1 warm-up + 5 timed passes; median 0.4194 s, min 0.3082 s
+throughput:     238441 records/s, 250.8 MiB/s
+peak RSS:       8.0 MiB
+
+implementation: bio-crystal 0.1.0 (352d141-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           transform (Reader default buffer, Writer width 70)
+input:          large.fa 110271574 bytes, sha256 5a71ceb9c49aa2cea475b07734fc270247c14c45099866e40fbe0c5c48587561
+records:        100000, residues 105325234
+timing:         1 warm-up + 5 timed passes; median 0.6988 s, min 0.6199 s
+throughput:     143103 records/s, 150.5 MiB/s
+peak RSS:       8.0 MiB
