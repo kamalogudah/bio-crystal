@@ -7,6 +7,8 @@ require "./bio/data/codon_table"
 require "./bio/sequence"
 require "./bio/db"
 require "./bio/format_detector"
+require "./bio/io/flat_file"
+require "./bio/db/tagged"
 require "./bio/db/fasta"
 
 # Public namespace for bio-crystal.

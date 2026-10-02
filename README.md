@@ -31,7 +31,9 @@ roadmap is planned, not implemented.
 | References | `Bio::Reference` (bibliographic fields) | basic; formatters planned for 0.2.0 |
 | Quality scores and masking | `Bio::Sequence::QualityScore` (Phred/Solexa scores and error probabilities), `Bio::Sequence#convert_quality_scores`, `#error_probabilities`, `Bio::Sequence::SequenceMasker` (mask by score, probability, or predicate) | available |
 | Locations | `Bio::Locations.parse` (INSDC `join`, `order`, `complement`, `replace`, fuzzy `<`/`>` ends, remote accessions, sites, circular origin crossing), `Bio::Location`, `Bio::LocationError` | available |
-| FlatFile, FASTQ, GenBank, EMBL | — | planned for 0.3.0 |
+| Streaming flat files | `Bio::FlatFile` (`open(Klass, path_or_io)`, `auto`, `foreach`, `detect`; transparent gzip by magic bytes), `Bio::FlatFile::Delimited` and custom splitters, `Bio::FlatFile::AutoDetect`, `Bio::FastaFormat` | available |
+| Tagged entry bases | `Bio::NCBIDB`, `Bio::KEGGDB`, `Bio::EMBLDB` (`tags`, `get`, `fetch`, `field_lines`, `subfields`) | available |
+| FASTQ, GenBank, EMBL | — | planned for 0.3.0 |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
@@ -111,6 +113,28 @@ Bio::FormatDetector.default.detect(">seq1\nACGT\n") # => "FASTA"
 
 Unknown or ambiguous input raises `Bio::FormatDetectionError` rather than guessing. See
 [`CONTRACTS.md`](CONTRACTS.md) for the full rules.
+
+### Flat files
+
+`Bio::FlatFile` streams entries of a known or detected format from a path or any `IO` (`STDIN`,
+a pipe, an HTTP response body), decompressing gzip input recognised by its magic bytes. Only
+the current entry is held in memory.
+
+```crystal
+# Known format: no detection.
+Bio::FlatFile.open(Bio::FastaFormat, "reads.fa.gz") do |file|
+  file.each { |entry| puts "#{entry.entry_id}\t#{entry.size}" }
+end
+
+# Detected format: entries are Bio::DB, convertible with to_biosequence.
+Bio::FlatFile.foreach("unknown.txt") { |entry| puts entry.to_biosequence.output(:fasta) }
+
+Bio::FlatFile.auto(STDIN) { |file| file.each { |entry| puts entry.entry_id } }
+```
+
+Detection that finds no format, several, or one without an entry class raises
+`Bio::FormatDetectionError`; pass the class to `open` instead. New formats plug in with a
+`Bio::FlatFile::Splitter` and, for tag-based text, the `Bio::NCBIDB`/`Bio::EMBLDB` bases.
 
 ### Nucleotides, amino acids, and genetic codes
 

@@ -51,9 +51,14 @@ module Bio::Fasta
     # Returns `true` if malformed input is logged and skipped instead of raised.
     getter? lenient : Bool
 
-    def initialize(@io : IO, buffer_size : Int32 = BUFFER_SIZE, *, @lenient : Bool = false)
+    # *line_number* and *byte_offset* give the position of *io*'s first byte
+    # in a larger input, so errors point into that input (as when parsing one
+    # entry cut by `Bio::FlatFile`).
+    def initialize(@io : IO, buffer_size : Int32 = BUFFER_SIZE, *, @lenient : Bool = false,
+                   @line_number : Int64 = 1_i64, byte_offset : Int64 = 0_i64)
       raise ArgumentError.new("buffer_size must be positive") unless buffer_size > 0
       @buffer = Bytes.new(buffer_size)
+      @buffer_offset = byte_offset
     end
 
     # Opens the file at *path*, yields a reader over it, and closes the file

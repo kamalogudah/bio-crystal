@@ -227,8 +227,10 @@ subformats in the table can follow incrementally.
 | `db/embl/*` (embl, sptr, uniprotkb, swissprot, trembl, uniprot, common, format_embl) | `Bio::EMBL`, `Bio::UniProtKB` (aliases `SPTR`, `SwissProt`, `TrEMBL`) + writer |
 
 Additional deliverables:
-- [ ] Transparent gzip input (`Compress::Gzip`) detected by magic bytes.
-- [ ] `Bio::FlatFile.auto(path) { |entry| ... }` and `Bio::FlatFile.open(Bio::GenBank, path)`.
+- [x] Transparent gzip input (`Compress::Gzip`) detected by magic bytes.
+- [x] `Bio::FlatFile.auto(path) { |file| ... }` (yields the reader, like `open`),
+      `Bio::FlatFile.foreach(path) { |entry| ... }`, and `Bio::FlatFile.open(Klass, path)`;
+      `Bio::GenBank` plugs in when it defines `flat_file_splitter` and `from_flat_file`.
 - [ ] Round-trip specs: parse → `to_biosequence` → write → parse preserves each format's
       documented biological fields; test layout preservation only where supported.
 - [ ] Extend the Phase 0 benchmark to FASTQ and GenBank, then compare with pinned

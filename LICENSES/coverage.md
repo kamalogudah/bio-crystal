@@ -17,9 +17,9 @@ source has been copied.
 | `test/unit/bio/test_sequence.rb` | `Bio::Sequence::NA`/`AA` construction, slicing, composition, complement, translation | adapted | See [Sequence operations](#sequence-operations). |
 | `test/unit/bio/db/fasta/test_defline.rb` | Rich FASTA definition parsing | deferred | Basic ID/description in first slice; specialized header fields belong to a later format expansion. |
 | `test/unit/bio/db/fasta/test_defline_misc.rb` | Additional definition variants | deferred | Specialized header parsing belongs to later format expansion. |
-| `test/unit/bio/io/test_flatfile.rb` | Generic flat-file streaming, including FASTA | deferred | `Bio::Fasta::Reader` streams FASTA from any `IO` ([`round_trip_spec.cr`](../spec/bio/db/fasta/round_trip_spec.cr) checks bounded memory); the shared `Bio::FlatFile` API is Phase 2. |
-| `test/unit/bio/io/flatfile/test_splitter.rb` | Delimiter-based record splitting | deferred | Shared FlatFile framework is Phase 2; first slice should cover multi-record FASTA directly. |
-| `test/unit/bio/io/flatfile/test_buffer.rb` | Internal buffer behavior | deferred | Phase 2 internal framework; no direct Crystal equivalent yet. |
+| `test/unit/bio/io/test_flatfile.rb` | Generic flat-file streaming, including FASTA | adapted (partial) | [`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr); per-case status [below](#test_flatfilerb). |
+| `test/unit/bio/io/flatfile/test_splitter.rb` | Delimiter-based record splitting | adapted (partial) | [`splitter_spec.cr`](../spec/bio/io/flat_file/splitter_spec.cr); per-case status [below](#test_splitterrb). |
+| `test/unit/bio/io/flatfile/test_buffer.rb` | Internal buffer behavior | adapted (partial) | [`buffer_spec.cr`](../spec/bio/io/flat_file/buffer_spec.cr); per-case status [below](#test_bufferrb). |
 | `test/unit/bio/io/flatfile/test_autodetection.rb` | Format autodetection | adapted (partial) | FASTA cases adapted in [`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr); per-case status [below](#shared-contracts). |
 | `test/unit/bio/db/fasta/test_format_qual.rb` | QUAL writer | deferred | QUAL is outside the FASTA-only first slice. |
 | `test/unit/bio/appl/test_fasta.rb` | External FASTA application | unsupported | External application integration belongs in an optional shard. |
@@ -281,8 +281,11 @@ accessions, unsupported operators, non-ASCII text, long-text excerpts, and nesti
 | Test case(s) | Status | Reason / Crystal coverage |
 | --- | --- | --- |
 | `TestDB#test_entry_id` (`NotImplementedError`) | adapted | `entry_id`, `definition`, and `to_biosequence` are `abstract def`s, so a subclass that omits one fails to compile; no runtime spec is possible. [`db_spec.cr`](../spec/bio/db_spec.cr) checks a complete subclass. |
-| `TestDB#test_open`, `test_tags`, `test_exists`, `test_get`, `test_fetch` | deferred | Tag-based field access belongs to the Phase 2 flat-file base classes. |
-| `TestNCBIDB`, `TestEMBLDB` | deferred | `Bio::NCBIDB`/`Bio::EMBLDB` tokenizers are Phase 2. |
+| `TestDB#test_open` | adapted | `Bio::DB.open(path) { \|reader\| }` opens a file as entries of the receiving class ([`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr) "is available as Bio::DB.open"). |
+| `TestDB#test_tags`, `test_exists`, `test_get`, `test_fetch` | adapted | On the tagged bases rather than `Bio::DB`, which holds no fields: `tags`, `exists?`, `get`, `fetch` in [`tagged_spec.cr`](../spec/bio/db/tagged_spec.cr). Missing tags give `nil` (BioRuby: `""`). |
+| `TestNCBIDB#test_fetch`, `TestEMBLDB#test_fetch` | adapted | "BioRuby test_db.rb fetch cases" in [`tagged_spec.cr`](../spec/bio/db/tagged_spec.cr), restated with original text. |
+| `test_p_toptag2array`, `test_p_subtag2array`, `test_p_entry2hash` | no upstream assertions | Empty upstream; field splitting, `subfields`, and grouping are specified in [`tagged_spec.cr`](../spec/bio/db/tagged_spec.cr). |
+| `TestKEGGDB` | no upstream test | Commented out upstream; [`tagged_spec.cr`](../spec/bio/db/tagged_spec.cr) checks the 12-column default. |
 
 ### `test_autodetection.rb`
 
@@ -290,7 +293,8 @@ accessions, unsupported operators, non-ASCII text, long-text excerpts, and nesti
 | --- | --- | --- |
 | `test_fastaformat` | adapted | Both BioRuby fixtures detect as `"FASTA"` ([`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr)). |
 | `test_fastanumericformat` | adapted (partial) | The same numeric text is not detected as FASTA ("does not match numeric quality files"). Detecting it as QUAL waits for the QUAL format. |
-| All other formats (`test_genbank`, `test_embl`, `test_fastq`, `test_blast`, …) | deferred | Each is added with its format, which registers a matcher; ambiguity between matchers raises instead of choosing. |
+| All other formats (`test_genbank`, `test_embl`, `test_fastq`, `test_blast`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
+| `FlatFile.autodetect_file`, `autodetect_io`, `autodetect` | adapted | `Bio::FlatFile.detect(path_or_io)` and `.auto`, which read the head from their own buffer, so pipes and gzip input need no `peek`; unknown, ambiguous, and class-less formats raise `Bio::FormatDetectionError` ([`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr) "detection errors"). |
 
 ### `test_common.rb`
 
@@ -305,6 +309,53 @@ accessions, unsupported operators, non-ASCII text, long-text excerpts, and nesti
 | `TestSequenceCommonRandomizeChi2` | adapted | Replaced by a deterministic check that each position receives the `a` about equally often over 5000 seeded shuffles, instead of a retried chi-square test. |
 | `TestSequenceCommonNormalize` (`normalize!`) | unsupported | Values are normalized once, at construction, and never mutated, so there is no `normalize!`/`seq!`. |
 | `test_to_str`, `test_push`, `test_concat`, `test_sum` | unsupported | `to_str` has no Crystal equivalent (no implicit conversion), `<<`/`concat` mutate, and `+` would need a rule for joining two records' metadata. Join `seq` strings and construct a new value. |
+
+## FlatFile framework
+
+Read at the pinned BioRuby commit; no test source or data copied. Contract:
+[`CONTRACTS.md`](../CONTRACTS.md#streaming-flat-files).
+
+### `test_flatfile.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_open_1arg_class`, `test_open_2arg_class*`, `test_open_1arg_filename`, `test_open_*_with_block` | adapted | `Bio::FlatFile.open(Klass, path_or_io)` with and without a block; the block form closes what it opened. |
+| `test_open_0arg`, `test_open_1arg_nil`, `test_open_2arg_autodetect*` (`open(nil, ...)`) | adapted | Detection is the separate `.auto`; `open` always takes a class, so a missing class is a compile error, not `ArgumentError`. |
+| `test_open_2arg_filename_mode*`, `test_open_3arg*`, `test_open_4arg` | unsupported | Files are always opened `"rb"`; there are no mode or permission arguments. Pass an opened `IO` for anything else. |
+| `test_auto_*` | adapted | `.auto(path)` and `.auto(io)`, with and without a block (mode arguments as above). |
+| `test_to_a`, `test_foreach` | adapted | `reader.to_a` (`Iterator`), `.foreach(path)`, `.foreach(Klass, path)`. |
+| `test_new_2arg_nil`, `test_new_2arg_class` | adapted | `Bio::FlatFile::Reader(T).new(io, splitter) { ... }` for custom types; `open(Klass, io)` for entry classes. |
+| `test_next_entry`, `test_each_entry`, `test_each` | adapted | `next`, `each`; [`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr) and [`format_spec.cr`](../spec/bio/db/fasta/format_spec.cr) read the BioRuby FASTA fixtures. |
+| `test_entry_raw`, `test_raw` | adapted | `entry_raw` (a copy) and `next_raw` (borrowed `RawEntry`) replace the `raw=` mode switch. |
+| `test_entry_pos_flag`, `test_start_pos_ended_pos_not_recorded`, `test_start_pos`, `test_ended_pos`, `test_pos` | adapted | Positions are always recorded (no flag): `entry_start_pos`, `entry_ended_pos`, `entry_line_number`, `pos`, in decompressed bytes. |
+| `test_eof?`, `test_close`, `test_path`, `test_to_io` | adapted | `eof?`, `close`/`closed?`, `path`; the `IO` is not exposed because a decompressing wrapper may sit in front of it. |
+| `test_rewind` | unsupported | Readers never seek, so pipes, sockets, and gzip streams behave like files. Open the path again instead. |
+| `test_dbclass`, `test_dbclass_eq`, `test_dbclass_nil`, `test_autodetect` | adapted | The entry type is the static `T` of `Reader(T)` and cannot change mid-stream; `format` names it; `.detect(path_or_io)` detects without reading. |
+| `TestFlatFileWithCustomClass#test_simpleformat2` | adapted | "reads //-terminated entries of a custom class" with a `Delimited` terminator splitter. |
+| `TestFlatFileWithCustomClass#test_simpleformat` (whole file as one entry) | unsupported | A delimiter of `nil` reads the whole input into memory, against the bounded-memory rule; a custom `Splitter` can still do it. |
+| `open_uri`, `open_file` | unsupported in core | No URL handling in the core shard; pass `HTTP::Client` response `body_io` (checked over loopback in [`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr)). |
+
+### `test_splitter.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestDefault#test_delimiter`, `test_header`, `test_get_entry`, `test_entry`, `test_skip_leader*` | adapted | `Delimited` with `header:`, `terminator:`, or both; leading blank lines skipped; non-blank leader raises (strict) or is skipped (lenient). [`splitter_spec.cr`](../spec/bio/io/flat_file/splitter_spec.cr). |
+| `TestDefault#test_delimiter_overrun` | adapted | No overrun arithmetic: a header-only splitter ends an entry before the next header line. |
+| `test_get_parsed_entry` | adapted | Parsing is the reader's parser block or `from_flat_file`, not the splitter's. |
+| `test_entry_start_pos*`, `test_entry_ended_pos*`, `test_stream_pos` | adapted | `RawEntry#line_number`, `#byte_offset`, `#end_offset`, always recorded. |
+| `TestTemplate#test_rewind`, `TestLineOriented#test_rewind` | unsupported | No seeking (see `test_rewind` above). |
+| `TestLineOriented` (`get_parsed_entry`, `flag_to_fetch_header`) | deferred | Line-oriented grouping is for BLAT/Sim4-style tabular output; added as a `Splitter` subclass with those formats. The spec's "format-specific splitters" example covers the extension point. |
+
+### `test_buffer.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_gets*`, `test_prefetch_gets*`, `test_eof_*`, `test_pos` | adapted | `Buffer#read_line`, `#peek`, `#line_starts_with?`, `#eof?`, `#byte_offset`, `#line_number`, including lines longer than the buffer and one-byte reads. |
+| `test_ungets`, `test_ungetc`, `test_getc`, `test_prefetch_buffer`, `test_skip_spaces` | adapted | Lookahead is `peek` without consuming, so nothing is pushed back; blank-line skipping lives in the splitter. |
+| `test_gets_rs*`, `test_gets_paragraph_mode*` | unsupported | Splitters work line by line with header/terminator prefixes instead of arbitrary record separators. |
+| `TestBufferedInputStreamParseFileOpenArg` (all), `test_self_open_file*`, `test_self_for_io` | unsupported | No mode/permission parsing; files open `"rb"`, and any `IO` is accepted. |
+| `test_rewind`, `test_pos=` | unsupported | No seeking. |
+| `test_to_io`, `test_close` | adapted | `Reader#close` closes what it owns; see `test_close` above. |
 
 ## Sequence output formats and adapters
 
@@ -363,4 +414,16 @@ FASTQ score ranges. [`masker_spec.cr`](../spec/bio/sequence/masker_spec.cr) cove
 the first and last residue, thresholds equal to a score or probability, every or no residue
 masked, case, which fields each mask length keeps, empty records, endless enumerators, and
 records without scores or a scale.
-No spec uses the network.
+[`buffer_spec.cr`](../spec/bio/io/flat_file/buffer_spec.cr) and
+[`splitter_spec.cr`](../spec/bio/io/flat_file/splitter_spec.cr) cover every read size from one
+byte, lines longer than the buffer, CRLF, a final line without a newline, empty and blank input,
+leaders, missing and stray terminators, headers inside unterminated entries (strict and
+lenient), `max_entry_size` inside one long line, entry positions, and a single reused scratch
+buffer with read-only borrowed bytes. [`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr)
+covers typed and detected opening by path and `IO`, gzip by magic bytes (renamed files,
+non-peekable and one-byte `IO`s, concatenated members, truncation, forcing on and off), pipes,
+an HTTP body over loopback, typed detection errors and what they close, lenient mode through
+the splitter and parser, and bounded heap growth over a 64 MiB gzip stream from a pipe.
+[`tagged_spec.cr`](../spec/bio/db/tagged_spec.cr) covers repeated tags, subfields,
+continuations, CRLF, blank lines, EMBL sequence lines and `XX` runs, and error positions.
+No spec uses the network; the HTTP spec uses a server on `127.0.0.1`.

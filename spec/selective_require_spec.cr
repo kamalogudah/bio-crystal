@@ -114,6 +114,50 @@ private SELECTIVE_PROGRAMS = {
     seq = Bio::Sequence.new("ACGT", entry_id: "s1")
     seq.output(:fasta) == seq.output(Bio::Fasta::Formatter.new(width: 2))
     Bio::Fasta::Reader.new(IO::Memory.new(seq.output(:fasta))).first
+    Bio::FlatFile.open(Bio::FastaFormat, IO::Memory.new(">a\nAC\n"), &.first.to_biosequence)
+    Bio::FlatFile.auto(IO::Memory.new(">a\nAC\n"), &.first.entry_id)
+    CRYSTAL
+  "bio-crystal/bio/io/flat_file" => <<-CRYSTAL,
+    splitter = Bio::FlatFile::Delimited.new("demo", header: ">", terminator: "//", max_entry_size: 1024)
+    reader = Bio::FlatFile::Reader(String).new(IO::Memory.new(">a\n//\n"), splitter) { |raw, _| raw.to_s }
+    reader.to_a
+    Bio::FlatFile.uncompressed(IO::Memory.new("x")).gets_to_end
+    Bio::FlatFile::AutoDetect.default.names
+    CRYSTAL
+  "bio-crystal/bio/db/tagged" => <<-CRYSTAL,
+    class Demo < Bio::EMBLDB
+      def initialize(text : String)
+        super(text, 5)
+      end
+
+      def entry_id : String?
+        fetch("ID")
+      end
+
+      def definition : String?
+        get("DE")
+      end
+
+      def to_biosequence : Bio::Sequence
+        Bio::Sequence.new("")
+      end
+    end
+
+    class Locus < Bio::KEGGDB
+      def entry_id : String?
+        field_lines("ENTRY").first?
+      end
+
+      def definition : String?
+        subfields(fields("NAME").first).first?
+      end
+
+      def to_biosequence : Bio::Sequence
+        Bio::Sequence.new("")
+      end
+    end
+    Demo.new("ID   X\n//\n").tags
+    Locus.new("ENTRY       X\n").exists?("ENTRY")
     CRYSTAL
 }
 

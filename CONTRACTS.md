@@ -215,6 +215,65 @@ pir.detect(">P1;CRAB\nALPHA CRYSTALLIN\nMDI*\n")
 
 Specs: [`format_detector_spec.cr`](spec/bio/format_detector_spec.cr).
 
+## Streaming flat files
+
+`Bio::FlatFile` reads entries of any registered format, one at a time, from any `IO`.
+
+- **Explicit or detected.** `Bio::FlatFile.open(Bio::FastaFormat, path_or_io)` reads a known
+  format and never runs detection, so it also reads input that detection finds ambiguous.
+  `Bio::FlatFile.auto(path_or_io)` detects the format with `Bio::FormatDetector` (see above)
+  and returns `Bio::DB` entries; unknown or ambiguous input, or a detected format with no
+  registered entry class, raises `Bio::FormatDetectionError`. `.foreach` yields entries and
+  `.detect` names the format. Detection reads its head through the reader's own buffer, so
+  pipes, sockets, and gzip streams need no `IO#peek`.
+- **Entry classes.** A format is a `Bio::DB` subclass with two class methods,
+  `flat_file_splitter` (a new `Bio::FlatFile::Splitter`) and
+  `from_flat_file(entry : RawEntry, *, lenient : Bool)`. Registering it with
+  `Bio::FlatFile::AutoDetect.register(name, klass)`, under the name of its detector, makes
+  `.auto` find it. `Bio::FastaFormat` is the first.
+- **Splitters** cut the input into raw entries. `Bio::FlatFile::Delimited` splits at header
+  lines (FASTA `>`), terminator lines (`//`), or both; formats whose boundaries are not line
+  prefixes (FASTQ, binary formats) subclass `Splitter`.
+- **Gzip** is recognised by its magic bytes (`1f 8b`), not by file name, and decompressed as it
+  is read, concatenated members included. `gzip: true` or `false` overrides the check.
+  Positions in errors and entries count decompressed bytes.
+- **Bounded memory.** A reader holds one fixed `Buffer` (64 KiB) and the entry being parsed,
+  never seeks, and never reads the whole input; `max_entry_size:` on a splitter caps one entry
+  and raises `Bio::ParseError` in both modes when exceeded, even inside a single line.
+- **Buffer ownership.** A splitter reuses one scratch buffer. `RawEntry#bytes` is a read-only
+  view of it, valid until the next entry is read; `RawEntry#to_s` and `Reader#entry_raw` copy.
+  Parsed entries copy what they keep and stay valid after the reader moves on.
+- **Closing.** Path forms and block forms close what they opened. Readers over a caller's
+  `IO` close a decompressing wrapper they created but leave the `IO` open unless
+  `sync_close: true`.
+- **Errors.** Splitters and parsers follow the strict/lenient rules below, with positions in
+  the whole input. `Delimited` logs to `bio.flat_file` unless given another log
+  (`Bio::FastaFormat` uses `bio.fasta`):
+
+| Malformed input (`Delimited`) | Strict | Lenient |
+| --- | --- | --- |
+| Non-blank line where an entry should start with the header | raises | skips the line |
+| A terminator line with no entry before it | raises | skips the line |
+| Input ends inside an entry before its terminator | raises | returns the entry |
+| A header line inside an entry before its terminator | raises | ends the entry there |
+| Entry larger than `max_entry_size` | raises | raises |
+
+### Tagged entry bases
+
+`Bio::NCBIDB` (GenBank-style, with `Bio::KEGGDB` defaulting to a 12-column tag) and
+`Bio::EMBLDB` (two-letter line codes) split an entry's text into tagged fields for format
+classes to build on: `tags`, `exists?`, `fields(tag)` (each occurrence), `get(tag)` (all,
+joined), `fetch(tag, skip)` (tag column removed, whitespace collapsed), `field_lines(tag)`, and
+NCBI `subfields`. Repeated tags are kept in order. The `//` terminator and blank lines belong to
+no field; EMBL `XX` lines end a field and reference codes (`RN`, `RA`, ...) count as `R`. Text
+that belongs to no field raises `Bio::ParseError` at its position.
+
+Specs: [`flat_file_spec.cr`](spec/bio/io/flat_file_spec.cr),
+[`splitter_spec.cr`](spec/bio/io/flat_file/splitter_spec.cr),
+[`buffer_spec.cr`](spec/bio/io/flat_file/buffer_spec.cr),
+[`tagged_spec.cr`](spec/bio/db/tagged_spec.cr),
+[`format_spec.cr`](spec/bio/db/fasta/format_spec.cr).
+
 ## Parser errors, strict and lenient
 
 Parsers are **strict** by default and raise `Bio::ParseError` at the first malformed field. The

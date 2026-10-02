@@ -83,6 +83,23 @@ unquoted qualifiers comes from the value formats in the INSDC Feature Table
 Definition Document, not from BioRuby (which quotes any value with a
 non-digit). No upstream code or fixture was copied.
 
+BioRuby's `lib/bio/io/flatfile.rb` (SHA-256
+`84792c667f395994d596ffed28458790133c913524acbe3f9e65d70cbd023d5b`),
+`lib/bio/io/flatfile/buffer.rb` (SHA-256
+`4e0e8b0a29a36f3a258fde71bf198c067ad34dbdaced2e8929183f8d692bcbf1`),
+`lib/bio/io/flatfile/splitter.rb` (SHA-256
+`53fa09ff87513a6284c2a54ed8c2079a5cbb32fb13d34e34b9fbd07da7a11326`),
+`lib/bio/io/flatfile/autodetection.rb` (SHA-256
+`66225091db1d345efa5bd726f73be3759c8c25c0e50700bb202c0d234f8cfe2e`), and
+`lib/bio/db.rb` (SHA-256
+`c6dd11c7ae74dd0a91d17dbcf7b2137638bca7698215bbfe7039658f15d69b2d`) were read
+at the pinned commit for their API (`open`, `auto`, `foreach`, entry
+positions, splitter roles, and the `NCBIDB`/`EMBLDB` tag rules) only.
+`src/bio/io/flat_file.cr`, `src/bio/io/flat_file/*.cr`, and
+`src/bio/db/tagged.cr` are independent implementations; no upstream code,
+test, or fixture was copied. The tokenizer and FlatFile specs use original
+test text. No BioJava source was consulted.
+
 ## Procedure for each future import
 
 1. Select the smallest set of files a supported feature or test actually uses.
