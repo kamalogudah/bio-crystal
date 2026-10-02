@@ -92,7 +92,9 @@ is required. Detection never guesses:
   the reader. An `IO` that cannot peek raises `ArgumentError`.
 - When the format is known, use its reader directly; readers never run detection. Variants that
   the first bytes cannot settle, such as a FASTQ quality encoding, are never guessed (not even
-  from one record) and stay an explicit reader option.
+  from one record) and stay an explicit reader option. Records store decoded quality scores
+  with their scale (`Bio::Sequence#quality_score_type`); `Bio::Sequence::QualityScore`
+  documents how each FASTQ variant maps them to ASCII.
 
 ```crystal
 detector = Bio::FormatDetector.default

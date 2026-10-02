@@ -119,7 +119,8 @@ Other deliberate differences are listed per case.
 | `test/unit/bio/sequence/test_ruby3.rb` | `String` methods returning the subclass on Ruby 3 | unsupported | `NA`/`AA` are not `String` subclasses; call `String` methods on `#seq` and construct a new value. |
 | `test/unit/bio/test_feature.rb` | `Bio::Feature`, qualifiers, `Bio::Features` | deferred | `Bio::Feature` holds its key, location text, and qualifiers ([`annotations_spec.cr`](../spec/bio/annotations_spec.cr)); locations, qualifier conversion, and the rest of the API come with #9 and #10. |
 | `test/unit/bio/test_reference.rb` | `Bio::Reference` fields and citation formats | deferred | `Bio::Reference` holds the bibliographic fields ([`annotations_spec.cr`](../spec/bio/annotations_spec.cr)); formatters are #30. |
-| `test/unit/bio/sequence/test_quality_score.rb`, `test_sequence_masker.rb` | Quality conversion, masking | deferred | `Bio::Sequence` stores `quality_scores` and `quality_score_type`; conversion and masking are #8. |
+| `test/unit/bio/sequence/test_quality_score.rb` | Phred/Solexa conversion, score/probability conversion | adapted | [`quality_score_spec.cr`](../spec/bio/sequence/quality_score_spec.cr) "BioRuby test_quality_score.rb"; per-case status [below](#test_quality_scorerb). |
+| `test/unit/bio/sequence/test_sequence_masker.rb` | Masking by enumerator, quality score, error probability | adapted | [`masker_spec.cr`](../spec/bio/sequence/masker_spec.cr) "BioRuby test_sequence_masker.rb"; per-case status [below](#test_sequence_maskerrb). |
 
 ### `test_na.rb` and the NA cases of `test_sequence.rb`
 
@@ -153,6 +154,35 @@ Other deliberate differences are listed per case.
 | `test_to_re` | adapted | Same regex source. |
 | `test_codes`, `test_names`, `test_amino_acid_codes`, `test_amino_acid_names` | adapted | Same lists. Symbols outside the table, including `*`, raise `ArgumentError`; BioRuby gives `nil`. |
 | `test_amino_acid_randomize_*`, `test_aa_self_randomize` | adapted | As for `test_common.rb`. |
+
+### `test_quality_score.rb`
+
+BioRuby mixes its `Phred` and `Solexa` modules into FASTQ classes and converts arrays
+(`q2p`, `p2q`, `convert_scores_to_solexa`, ...). Here `QualityScore::Phred` and
+`QualityScore::Solexa` convert single `Int32`/`Float64` values (`error_probability`,
+`from_error_probability`, `to_solexa`, `to_phred`), and `QualityScore.convert`,
+`error_probabilities`, and `from_error_probabilities` convert lists between named
+`QualityScoreType`s. The record's scale is the `Bio::Sequence#quality_score_type` field, not a
+mixed-in `quality_score_type` method.
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestConverter`, `test_convert_scores_from_phred_to_solexa`, `test_convert_scores_to_solexa` (Phred) | adapted | Phred 1 to 100 give the same Solexa scores. Phred -20 to -1 raise `ArgumentError` (a Phred score cannot be negative); BioRuby returns scores below -6. Phred 0 gives -3077, as in BioRuby. |
+| `test_convert_scores_from_solexa_to_phred`, `test_convert_scores_to_phred` (Solexa) | adapted | Same scores for Solexa -20 to 100. |
+| `test_convert_nothing`, `test_convert_scores_from_phred`/`_to_phred` (Phred), `_from_solexa`/`_to_solexa` (Solexa) | adapted | `QualityScore.convert` with the same scale on both sides. |
+| `test_quality_score_type` (Phred, Solexa) | adapted | `Bio::Sequence::QualityScoreType` is an enum; there is no mixin to ask. |
+| `test_phred_q2p`, `test_q2p`, `test_self_q2p` (Phred) | adapted | Same probabilities, within the upstream relative tolerance, for Phred 0 to 100. Negative scores raise instead of giving 1.0. |
+| `test_phred_p2q`, `test_p2q`, `test_self_p2q` (Phred) | adapted | The probabilities of Phred 0 to 100 read back to 0 to 100. |
+| `test_solexa_q2p`, `test_q2p`, `test_self_q2p` (Solexa) | adapted | Same probabilities for Solexa -200 to 100, checked at ten upstream values and by reading every value back. |
+| `test_solexa_p2q`, `test_p2q`, `test_self_p2q` (Solexa) | adapted | The same scores, -150 to 100, from both computed and upstream probabilities. Probability 1 gives -3077 where BioRuby gives `-Infinity` (`Int32` has none); still below -150, as upstream checks. |
+
+### `test_sequence_masker.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_mask_with_enumerator`, `_longer_mask_char`, `_empty_mask_char`, `_shorter`, `_excess` | adapted | Same results. The mask is a `Char` or an ASCII `String`. A mask that changes the length drops quality scores and features, which would no longer line up (BioRuby keeps them misaligned). Values past the last residue are not read, so an endless enumerator works. |
+| `test_mask_with_quality_score`, `test_mask` | adapted | Same result. A record without quality scores raises `ArgumentError`; BioRuby masks nothing. |
+| `test_mask_with_error_probability` | adapted | Same result. Probabilities come from the scores and `quality_score_type` (BioRuby's settable `error_probabilities` field is not ported), so a record without a scale raises `ArgumentError`. |
 
 ## Shared contracts
 
@@ -233,4 +263,11 @@ reading frames and invalid frames, sequences too short for a codon, out-of-range
 spans, reverse-strand and origin-crossing splices, windows on circular sequences,
 `revcomp(revcomp(s)) == s` for every IUPAC code and for random sequences, case and RNA in
 record-level complements, quality scores through every transformation, and read-only lists.
+[`quality_score_spec.cr`](../spec/bio/sequence/quality_score_spec.cr) covers rounding on both
+sides of a half, negative Phred scores, probabilities outside 0 to 1 and NaN, probabilities 0
+and 1, `Int32::MIN`/`MAX` without overflow, monotonic conversions, and round trips over the
+FASTQ score ranges. [`masker_spec.cr`](../spec/bio/sequence/masker_spec.cr) covers masks at
+the first and last residue, thresholds equal to a score or probability, every or no residue
+masked, case, which fields each mask length keeps, empty records, endless enumerators, and
+records without scores or a scale.
 No spec uses the network.

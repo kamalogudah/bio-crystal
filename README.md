@@ -28,7 +28,8 @@ roadmap is planned, not implemented.
 | Nucleotide, amino acid, and codon data | `Bio::NucleicAcid` (IUPAC codes, complements, weights, `to_re`), `Bio::AminoAcid` (1/3-letter codes, names, weights), `Bio::CodonTable` (all 27 NCBI genetic codes) | available |
 | Nucleic and amino acid sequences | `Bio::Sequence::NA` (complements, six-frame translation, GC metrics, weight, names, DNA/RNA), `Bio::Sequence::AA` (weight, codes, names) | available |
 | Annotation values | `Bio::Feature` (key, location text, qualifiers), `Bio::Reference` (bibliographic fields), `Bio::Sequence::DBLink` | basic; location parsing and formatters planned for 0.2.0 |
-| Locations, quality conversion, masking | — | planned for 0.2.0 |
+| Quality scores and masking | `Bio::Sequence::QualityScore` (Phred/Solexa scores and error probabilities), `Bio::Sequence#convert_quality_scores`, `#error_probabilities`, `Bio::Sequence::SequenceMasker` (mask by score, probability, or predicate) | available |
+| Locations | — | planned for 0.2.0 |
 | FlatFile, FASTQ, GenBank, EMBL | — | planned for 0.3.0 |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
@@ -166,6 +167,30 @@ record.na.gc_content          # => 0.222...
 classification, keywords, features, references, database links, quality scores, ...). Its lists
 are read-only `Slice`s. Its API docs list which fields each transformation keeps; for example,
 slicing also slices the quality scores, and anything that moves residues drops the features.
+
+### Quality scores and masking
+
+A record's `quality_scores` are decoded integers on the scale its `quality_score_type` names
+(`Phred` or `Solexa`), not FASTQ characters. The scale is never guessed from the values; the
+API docs of `Bio::Sequence::QualityScore` list how each FASTQ variant (Sanger, Solexa,
+Illumina 1.3+) maps scores to ASCII, which the FASTQ reader will take as an explicit option.
+
+```crystal
+Bio::Sequence::QualityScore::Phred.error_probability(20)        # => 0.01
+Bio::Sequence::QualityScore::Phred.from_error_probability(0.01) # => 20
+Bio::Sequence::QualityScore::Phred.to_solexa(10)                # => 10 (9.54, rounded half away from zero)
+
+read = Bio::Sequence.new("ACGTACGT", quality_scores: [10, 30, 40, 5, 30, 30, 20, 40],
+  quality_score_type: :phred)
+read.convert_quality_scores(:solexa).quality_score_type    # => Solexa
+read.mask_with_quality_score(20, 'N').seq                   # => "NCGNACGT"
+read.mask_with_error_probability(0.01, 'N').seq             # => "NCGNACGT"
+read.mask_with_enumerator(0...read.size, '-', &.even?).seq  # => "-C-T-C-T"
+```
+
+Negative Phred scores and probabilities outside 0 to 1 raise `ArgumentError`. A one-character
+mask keeps the quality scores and features; a longer or empty mask (insert or delete, as in
+BioRuby) drops them.
 
 ### Errors
 

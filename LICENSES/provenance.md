@@ -63,6 +63,14 @@ BioRuby's `lib/bio/data/codontable.rb` (SHA-256
 for its API only. Its tables are an older NCBI snapshot (17 codes, ending at
 23), so the data comes from `gc.prt` instead.
 
+BioRuby's `lib/bio/sequence/quality_score.rb` (SHA-256
+`c2d70f1176a0963fa87abac2a9e66d5e06e36bb81a2bd273f17eb95b0901efe7`) and
+`lib/bio/sequence/sequence_masker.rb` (SHA-256
+`abc2025635a695ff52d0f746c035e16a2369da9c08c064ea5dbeab9df9e37d22`) were read
+for their API and for the published Phred and Solexa formulas only;
+`src/bio/sequence/quality_score.cr` and `src/bio/sequence/masker.cr` are
+independent implementations, and no upstream code or fixture was copied.
+
 ## Procedure for each future import
 
 1. Select the smallest set of files a supported feature or test actually uses.

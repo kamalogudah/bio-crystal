@@ -6,6 +6,8 @@ require "./sequence/common"
 require "./sequence/dblink"
 require "./sequence/na"
 require "./sequence/aa"
+require "./sequence/quality_score"
+require "./sequence/masker"
 
 module Bio
   # A biological sequence record: residues plus identifiers, annotations, and
@@ -43,11 +45,31 @@ module Bio
   # writing to one raises. `quality_scores`, when present, has one score per
   # residue.
   #
+  # ## Quality scores
+  #
+  # `quality_scores` are decoded integers on the scale `quality_score_type`
+  # names (Phred or Solexa), never FASTQ characters, and the scale is never
+  # guessed from the values. `Bio::Sequence::QualityScore` documents the
+  # conversions and how each FASTQ variant maps scores to ASCII.
+  # `#error_probabilities` and `#convert_quality_scores` apply them to a
+  # record, and the `SequenceMasker` methods mask residues by score,
+  # probability, or any predicate:
+  #
+  # ```
+  # read = Bio::Sequence.new("ACGT", quality_scores: [40, 3, 20, 10],
+  #   quality_score_type: :phred)
+  # read.error_probabilities                                        # => [0.0001, 0.501..., 0.01, 0.1]
+  # read.convert_quality_scores(:solexa).quality_scores.try(&.to_a) # => [40, 0, 20, 10]
+  # read.mask_with_quality_score(20, 'N').seq                       # => "ANGN"
+  # ```
+  #
   # ## What transformations keep
   #
   # | Method | Features | Quality scores | Topology | Other fields |
   # | --- | --- | --- | --- | --- |
   # | `upcase`, `downcase`, `forward_complement` | kept | kept | kept | kept |
+  # | masking with a one-character mask | kept | kept | kept | kept |
+  # | masking with a longer or empty mask | dropped | dropped | kept | kept |
   # | `reverse`, `reverse_complement` | dropped | reversed | kept | kept |
   # | `[]`, `subseq`, `window_search` | dropped | sliced | linear | kept |
   # | `splice`, `randomize` | dropped | dropped | linear | kept |
@@ -82,15 +104,7 @@ module Bio
   # `guess` are not ported; call `#na` or `#aa`.
   class Sequence
     include Common
-
-    # The scale of `quality_scores`. Conversions between scales come with
-    # quality score support; the scale is never guessed from the values.
-    enum QualityScoreType
-      # Phred: `-10 log10(p)` for error probability `p`.
-      Phred
-      # Solexa: `-10 log10(p / (1 - p))`.
-      Solexa
-    end
+    include SequenceMasker
 
     # Whether a molecule is single-, double-, or mixed-stranded.
     enum Strandedness
@@ -276,6 +290,28 @@ module Bio
       @classification
     end
 
+    # Returns the error probability of each quality score, or `nil` if the
+    # record has no quality scores. See `QualityScore.error_probabilities`.
+    #
+    # Raises `ArgumentError` if the record has quality scores but no
+    # `quality_score_type`, since the scale is never guessed.
+    def error_probabilities : Array(Float64)?
+      scores = @quality_scores || return
+      QualityScore.error_probabilities(scores, required_quality_score_type)
+    end
+
+    # Returns a copy whose quality scores are converted to scale *type* and
+    # whose `quality_score_type` is *type*. See `QualityScore.convert` for
+    # rounding. A record without quality scores only gets the new type.
+    #
+    # Raises `ArgumentError` if the record has quality scores but no
+    # `quality_score_type`, or holds a negative Phred score.
+    def convert_quality_scores(type : QualityScoreType) : Sequence
+      scores = @quality_scores || return copy_with(quality_score_type: type)
+      copy_with(quality_scores: QualityScore.convert(scores, from: required_quality_score_type, to: type),
+        quality_score_type: type)
+    end
+
     # Returns the residues as a `Bio::Sequence::NA`, lower-cased and without
     # whitespace, for nucleic acid operations.
     def na : NA
@@ -352,6 +388,11 @@ module Bio
     # Writes the residues to *io*.
     def to_s(io : IO) : Nil
       io << @seq
+    end
+
+    private def required_quality_score_type : QualityScoreType
+      @quality_score_type ||
+        raise ArgumentError.new("The record has quality scores but no quality_score_type")
     end
 
     private def derived(residues : String) : Sequence

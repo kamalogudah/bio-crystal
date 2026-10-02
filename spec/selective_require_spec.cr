@@ -50,6 +50,21 @@ private SELECTIVE_PROGRAMS = {
     seq.na.gc_percent
     seq.subseq(1, 3).quality_scores
     CRYSTAL
+  "bio-crystal/bio/sequence/quality_score" => <<-CRYSTAL,
+    Bio::Sequence::QualityScore::Phred.error_probability(20)
+    Bio::Sequence::QualityScore::Phred.from_error_probability(0.01)
+    Bio::Sequence::QualityScore::Phred.to_solexa(10) + Bio::Sequence::QualityScore::Solexa.to_phred(-5)
+    Bio::Sequence::QualityScore.convert([0, 10, 40], from: :phred, to: :solexa)
+    Bio::Sequence::QualityScore.error_probabilities([10], Bio::Sequence::QualityScoreType::Solexa)
+    CRYSTAL
+  "bio-crystal/bio/sequence/masker" => <<-CRYSTAL,
+    read = Bio::Sequence.new("ACGTACGT", quality_scores: [10, 30, 40, 5, 30, 30, 20, 40],
+      quality_score_type: :phred)
+    read.mask_with_quality_score(20, 'N').seq
+    read.mask_with_error_probability(0.01, 'N').seq
+    read.mask_with_enumerator(0...read.size, '-', &.even?).seq
+    read.convert_quality_scores(:solexa).error_probabilities
+    CRYSTAL
 }
 
 describe "selective requires" do
