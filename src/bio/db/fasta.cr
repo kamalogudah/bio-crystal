@@ -150,3 +150,4 @@ require "./fasta/reader"
 require "./fasta/writer"
 
 Bio::FormatDetector.register(Bio::Fasta::FORMAT_NAME) { |head| Bio::Fasta.detect?(head) }
+Bio::Sequence::Format.register("fasta", Bio::Fasta::Formatter.new)

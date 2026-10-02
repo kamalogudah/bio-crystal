@@ -8,6 +8,8 @@ require "./sequence/na"
 require "./sequence/aa"
 require "./sequence/quality_score"
 require "./sequence/masker"
+require "./sequence/format"
+require "./sequence/adapter"
 
 module Bio
   # A biological sequence record: residues plus identifiers, annotations, and

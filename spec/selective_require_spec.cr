@@ -88,6 +88,33 @@ private SELECTIVE_PROGRAMS = {
     read.mask_with_enumerator(0...read.size, '-', &.even?).seq
     read.convert_quality_scores(:solexa).error_probabilities
     CRYSTAL
+  "bio-crystal/bio/sequence/format" => <<-CRYSTAL,
+    seq = Bio::Sequence.new("ACGT", entry_id: "s1")
+    seq.output(:raw) + Bio::Sequence::Format.names.join
+    Bio::Sequence::Format[:raw]?.try(&.format(seq))
+    begin
+      seq.output(:fasta)
+    rescue error : Bio::UnknownFormatError
+      error.known
+    end
+    CRYSTAL
+  "bio-crystal/bio/sequence/adapter" => <<-CRYSTAL,
+    class Entry
+      include Bio::Sequence::Adapter
+
+      def entry_id : String?
+        "e1"
+      end
+
+      def_to_biosequence :entry_id, seq: "acgt", features: nil, topology: Bio::Topology::Circular
+    end
+    Entry.new.to_biosequence.output(:raw)
+    CRYSTAL
+  "bio-crystal/bio/db/fasta" => <<-CRYSTAL,
+    seq = Bio::Sequence.new("ACGT", entry_id: "s1")
+    seq.output(:fasta) == seq.output(Bio::Fasta::Formatter.new(width: 2))
+    Bio::Fasta::Reader.new(IO::Memory.new(seq.output(:fasta))).first
+    CRYSTAL
 }
 
 describe "selective requires" do

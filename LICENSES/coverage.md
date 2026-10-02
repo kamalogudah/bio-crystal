@@ -306,6 +306,26 @@ accessions, unsupported operators, non-ASCII text, long-text excerpts, and nesti
 | `TestSequenceCommonNormalize` (`normalize!`) | unsupported | Values are normalized once, at construction, and never mutated, so there is no `normalize!`/`seq!`. |
 | `test_to_str`, `test_push`, `test_concat`, `test_sum` | unsupported | `to_str` has no Crystal equivalent (no implicit conversion), `<<`/`concat` mutate, and `+` would need a rule for joining two records' metadata. Join `seq` strings and construct a new value. |
 
+## Sequence output formats and adapters
+
+Read at the pinned BioRuby commit; no test source copied. BioRuby has no unit test of its own
+for `lib/bio/sequence/format.rb`, `format_raw.rb`, or `adapter.rb`; they are exercised only
+through format-specific tests, listed here so each is picked up when its format lands.
+Contract: [`CONTRACTS.md`](../CONTRACTS.md#output-formats-and-entry-adapters).
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| None for `sequence/format.rb`, `format_raw.rb` | `output(:name)` dispatch, `list_output_formats`, `:raw` | no upstream test | [`format_spec.cr`](../spec/bio/sequence/format_spec.cr): `output(:fasta)` matches the direct `Bio::Fasta::Writer` byte for byte and reads back as the same record; unknown names raise `Bio::UnknownFormatError`; case-insensitive names; registration and replacement; `:raw`. |
+| None for `sequence/adapter.rb` | `def_biosequence_adapter` field mapping | no upstream test | [`adapter_spec.cr`](../spec/bio/sequence/adapter_spec.cr): metadata, feature, and link mapping; `nil` to `nil` fields, empty lists, and linear topology; unmapped defaults; inherited use; owned lists; compile errors for unknown, duplicate, wrongly typed, or missing fields. |
+| `test/unit/bio/db/fasta/test_fasta_to_biosequence.rb` | FASTA adapter | adapted (partial) | See [above](#test_fasta_to_biosequencerb). `Bio::Fasta::Reader` yields `Bio::Sequence`, so FASTA needs no adapter. |
+| `test/unit/bio/db/fasta/test_format_qual.rb` (`output(:fasta_numeric)`, `output(:qual)`) | QUAL output formats | deferred | Registered with the QUAL writer. |
+| `test/unit/bio/db/test_fastq.rb` (`test_to_biosequence`, `test_to_biosequence_and_output`, `test_roundtrip`) | FASTQ adapter and `output(:fastq_*)` | deferred | Registered with the FASTQ reader and writer (Phase 2); options such as `repeat_title` and `width` become typed formatter arguments. |
+| `test/unit/bio/db/genbank/test_genbank.rb` (`test_to_biosequence`) | GenBank adapter | deferred | GenBank reader is Phase 2; it maps fields with `def_to_biosequence`. |
+| `test/unit/bio/db/embl/test_embl_to_bioseq.rb` | EMBL adapter and `output(:embl)` round trip | deferred | EMBL reader and writer are Phase 2. |
+| `test/unit/bio/db/sanger_chromatogram/test_abif.rb`, `test_scf.rb` (`test_to_biosequence`) | Chromatogram adapters | deferred | Chromatogram readers are a later phase. |
+| BioRuby `NucFormatter`/`AminoFormatter` molecule-type lookup | Format choice by guessed molecule type | unsupported | The molecule type is never guessed (see [`sequence.cr`](../src/bio/sequence.cr) "Differences from BioRuby"); a formatter that cannot hold a record raises `ArgumentError`. |
+| `output_fasta(header, width)`, `Fasta_ncbi` formatter | FASTA header override and NCBI `lcl\|` headers | unsupported / deferred | A free header could not be read back unchanged; use `to_fasta(width)` or `Bio::Fasta::Formatter`. NCBI-style headers wait for Phase 2 defline support. |
+
 ## Crystal boundary specs
 
 [`reader_spec.cr`](../spec/bio/db/fasta/reader_spec.cr) covers empty and blank
@@ -327,6 +347,10 @@ digits, non-ASCII), empty input, ambiguous codons that do and do not resolve,
 context-dependent stops, every NCBI code against `gc.prt`, and sharing tables
 between fibers. [`selective_require_spec.cr`](../spec/selective_require_spec.cr)
 compiles each data and sequence module's documented calls with only its own `require`.
+[`format_spec.cr`](../spec/bio/sequence/format_spec.cr) covers empty records, invalid records
+raising before any byte is written, widths `nil` and 0, empty and mixed-case format names, and
+replacing a registered format. [`adapter_spec.cr`](../spec/bio/sequence/adapter_spec.cr) covers
+entries with every mapped field `nil` and lists the caller changes after conversion.
 The sequence specs cover empty sequences, ambiguity codes, gaps and other symbols, all six
 reading frames and invalid frames, sequences too short for a codon, out-of-range and remote
 spans, reverse-strand and origin-crossing splices, windows on circular sequences,

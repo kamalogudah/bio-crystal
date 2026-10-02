@@ -44,7 +44,26 @@ module Bio
   #
   # Formats whose records are already sequences, like FASTA, yield
   # `Bio::Sequence` directly; `Bio::Sequence#to_biosequence` returns itself.
+  #
+  # ## Mapping fields
+  #
+  # Rather than writing `to_biosequence` by hand, an entry can list which of
+  # its methods fill which `Bio::Sequence` fields with
+  # `Bio::Sequence::Adapter.def_to_biosequence`, which checks the mapping at
+  # compile time:
+  #
+  # ```
+  # class TabEntry < Bio::DB
+  #   # initialize, entry_id, and definition as above
+  #
+  #   def_to_biosequence :entry_id, :definition, seq: @line.split('\t')[2].upcase
+  # end
+  #
+  # TabEntry.new("x1\tdemo\tacgt").output(:fasta) # => ">x1 demo\nACGT\n"
+  # ```
   abstract class DB
+    include Sequence::Adapter
+
     # The primary identifier of the entry, or `nil` if it has none.
     abstract def entry_id : String?
 
@@ -53,5 +72,17 @@ module Bio
 
     # Converts this entry to the normalized `Bio::Sequence` model.
     abstract def to_biosequence : Bio::Sequence
+
+    # Converts this entry with `#to_biosequence` and returns it in the output
+    # format registered under *format*. See `Bio::Sequence::Format`.
+    def output(format : String | Symbol = :fasta) : String
+      to_biosequence.output(format)
+    end
+
+    # Converts this entry with `#to_biosequence` and writes it to *io* in the
+    # output format registered under *format*.
+    def output(io : IO, format : String | Symbol = :fasta) : Nil
+      to_biosequence.output(io, format)
+    end
   end
 end

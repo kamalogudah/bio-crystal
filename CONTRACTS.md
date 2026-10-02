@@ -269,6 +269,42 @@ byte-exact test exists only where a writer promises it.
 | Writer | Preserves | Drops | Byte-exact |
 | --- | --- | --- | --- |
 | `Bio::Fasta::Writer` | `entry_id`, `definition`, `seq` | `topology` (reads back `Linear`); line width and other layout | stable once written with the same width |
+| `"fasta"` output format (`Bio::Fasta::Formatter`) | same as `Bio::Fasta::Writer` | same | same bytes as `Bio::Fasta::Writer` with the same width |
+| `"raw"` output format | `seq` | everything else; no newline | yes |
 
 Specs: [`db_spec.cr`](spec/bio/db_spec.cr), [`writer_spec.cr`](spec/bio/db/fasta/writer_spec.cr),
 [`round_trip_spec.cr`](spec/bio/db/fasta/round_trip_spec.cr).
+
+## Output formats and entry adapters
+
+`Bio::Sequence#output(format)` writes a record in a format chosen by name, and
+`Bio::Sequence::Adapter` maps a parsed entry's fields onto `Bio::Sequence`. Neither uses
+run-time method lookup.
+
+- **Registration**: each output format is a `Bio::Sequence::Format::Formatter`, registered under
+  a lower-case name when its file is required (`bio/db/fasta` registers `"fasta"`). Names match
+  without regard to case. Registering a name again replaces it.
+- **Unknown formats**: `output` raises `Bio::UnknownFormatError` (a `Bio::Error`) with the
+  requested `name` and the `known` names, before writing anything.
+- **Same record either way**: a registered formatter writes exactly what the format's own
+  writer writes with default options, so `seq.output(:fasta)` and `Bio::Fasta::Writer` give the
+  same bytes and read back as the same record. Options are typed formatter arguments:
+  `seq.output(Bio::Fasta::Formatter.new(width: 60))`.
+- **Invalid records**: a formatter raises the writer's `ArgumentError` before writing.
+- **Adapters**: `def_to_biosequence :entry_id, seq: residues, features: feature_table, ...`
+  inside a `Bio::DB` (or any type that includes `Bio::Sequence::Adapter`) expands to a plain
+  `Bio::Sequence.new` call. Unknown, duplicated, or missing (`seq`) fields are macro errors and
+  wrongly typed values are type errors. A `nil` value leaves a nilable field `nil`, gives an
+  empty list for a list field, and gives `Topology::Linear` for `topology`. `seq` must be a
+  `String`.
+- `Bio::DB#output` converts with `to_biosequence` first, so any entry can be written in any
+  registered format.
+
+```crystal
+seq = Bio::Sequence.new("ACGT", entry_id: "s1")
+seq.output(:fasta)   # => ">s1\nACGT\n"
+seq.output(:genbank) # raises: Unknown output format "genbank" (known: raw, fasta)
+```
+
+Specs: [`format_spec.cr`](spec/bio/sequence/format_spec.cr),
+[`adapter_spec.cr`](spec/bio/sequence/adapter_spec.cr).

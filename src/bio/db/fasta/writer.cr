@@ -92,6 +92,32 @@ module Bio::Fasta
       end
     end
   end
+
+  # The FASTA output format for `Bio::Sequence#output`, registered as
+  # `"fasta"` with the default width. It writes exactly what `Writer` writes
+  # and raises the same `ArgumentError`s.
+  #
+  # ```
+  # seq = Bio::Sequence.new("ACGTACG", entry_id: "s1")
+  # seq.output(:fasta)                              # => ">s1\nACGTACG\n"
+  # seq.output(Bio::Fasta::Formatter.new(width: 4)) # => ">s1\nACGT\nACG\n"
+  # ```
+  class Formatter < Bio::Sequence::Format::Formatter
+    # Residues per sequence line, or `nil` for one line per sequence.
+    getter width : Int32?
+
+    # Raises `ArgumentError` if *width* is not positive.
+    def initialize(width : Int32? = Writer::DEFAULT_WIDTH)
+      if width && width <= 0
+        raise ArgumentError.new("width must be positive or nil, not #{width}")
+      end
+      @width = width
+    end
+
+    def write(record : Bio::Sequence, io : IO) : Nil
+      Writer.new(io, @width).write(record)
+    end
+  end
 end
 
 class Bio::Sequence

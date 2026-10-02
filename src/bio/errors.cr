@@ -50,6 +50,22 @@ module Bio
     end
   end
 
+  # No output format is registered under the requested name.
+  # See `Bio::Sequence::Format`.
+  class UnknownFormatError < Error
+    # The requested format name.
+    getter name : String
+
+    # The names that were registered when the lookup failed.
+    getter known : Array(String)
+
+    def initialize(@name : String, known : Enumerable(String) = [] of String)
+      @known = known.to_a
+      registered = @known.empty? ? "none registered" : "known: #{@known.join(", ")}"
+      super("Unknown output format #{@name.inspect} (#{registered})")
+    end
+  end
+
   # A remote request failed.
   class NetworkError < Error
     getter url : String?
