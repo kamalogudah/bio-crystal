@@ -15,8 +15,8 @@ module Bio
   # ```
   #
   # This is the record that `Bio::Sequence#features` holds. `position` is the
-  # INSDC location text as written in the file; parsing it into
-  # zero-based spans, and typed qualifier values, come with `Bio::Location`.
+  # INSDC location text as written in the file; `Bio::Locations.parse` reads
+  # it into zero-based spans. Typed qualifier values come with #10.
   # A `Feature` is immutable, and `qualifiers` is a read-only `Slice` that
   # keeps repeated qualifiers in file order.
   class Feature

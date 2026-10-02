@@ -191,7 +191,7 @@ detection, and record conversion. Read at the pinned BioRuby commit; no test sou
 
 | Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
 | --- | --- | --- | --- |
-| `test/unit/bio/test_location.rb` | INSDC location strings to `Bio::Location(s)` | adapted (partial) | Coordinate results adapted; string parsing is Phase 1. Per-case status below. |
+| `test/unit/bio/test_location.rb` | INSDC location strings to `Bio::Location(s)` | adapted | [`location_spec.cr`](../spec/bio/location_spec.cr) "BioRuby test_location.rb"; per-case status below. |
 | `test/unit/bio/test_db.rb` | `Bio::DB` base and tag/field access | adapted (partial) | Abstract entry contract adapted; tag tokenizers are Phase 2. Per-case status below. |
 | `test/unit/bio/io/flatfile/test_autodetection.rb` | Format autodetection | adapted (partial) | Per-case status below. |
 | `test/unit/bio/sequence/test_common.rb` | `Bio::Sequence::Common` methods | adapted (partial) | Per-case status below. String-subclass cases are unsupported. |
@@ -199,13 +199,36 @@ detection, and record conversion. Read at the pinned BioRuby commit; no test sou
 
 ### `test_location.rb`
 
+BioRuby flattens a location into a list of one-based `Location`s with a `join`/`order`
+operator. Here `Bio::Locations` is a tree that keeps nested `join`, `order`, and `complement`
+as written, its leaves hold zero-based `Bio::Span`s, and iterating it gives BioRuby's flattened
+list. BioRuby's `carat` flag is `Location::Kind::Site`, `lt`/`gt` are span fuzziness, `xref_id` is
+the span `accession`, and `sequence` is `Location#replacement`.
+
 | Test case(s) | Status | Reason / Crystal coverage |
 | --- | --- | --- |
-| `test_normal` (`123..456`, strand 1) | adapted (partial) | [`coordinates_spec.cr`](../spec/bio/coordinates_spec.cr): `from_one_based(123, 456)` is `122...456`, forward strand by default. Parsing the string is Phase 1. BioRuby keeps one-based positions; bio-crystal converts at this boundary. |
-| `test_hat` (`754^755`) | adapted (partial) | A site between bases is the empty span `754...754` ("maps INSDC sites between bases to empty spans"). Parsing and the `carat` flag are Phase 1. |
-| `test_complement` (`complement(53^54)`) | adapted (partial) | Strand -1 is `Bio::Strand::Reverse` ("represents INSDC complement(<345..>500)"). Parsing is Phase 1. |
-| `test_should_not_modify_argument`, `test_replace_single_base` | deferred | Location string parsing and `replace(...)` are Phase 1. |
-| `TestLocationsRoundTrip` (`test_locations_to_s`, `test_locations_roundtrip`) | deferred | Formatting and parsing the full grammar (`join`, `order`, fuzzy and remote positions) are Phase 1; the span fields they need exist. |
+| `test_should_not_modify_argument` | adapted | Surrounding spaces are ignored; the argument is unchanged (Crystal strings are immutable). |
+| `test_normal` (`123..456`, strand 1) | adapted | `bounds.to_one_based` is `{123, 456}` (BioRuby's `span`); the span is `122...456`, forward strand. BioRuby's `range` (`123..456`, one-based) is not provided; use `bounds.to_range` (zero-based). |
+| `test_hat` (`754^755`) | adapted | A site is the empty span `754...754` with `site?` true. BioRuby's span of a site (`[754, 755]`) counts the two flanking bases; here the site covers no residues. |
+| `test_complement` (`complement(53^54)`) | adapted | Reverse-strand empty span `53...53`. |
+| `test_replace_single_base` | adapted | `replacement` is `"a"`. |
+| `test_locations_roundtrip` (every `TestData` string) | adapted | All 40 strings parse and write back unchanged. |
+| `test_locations_to_s` | adapted | Representative cases (`order` of complements with fuzzy and remote ends, `complement(order(...))`, `replace` of a site and a base) are built from fields and written. BioRuby builds `complement(order(...))` by reversing and complementing the leaves; here the tree holds a complemented `order`, and iterating it gives BioRuby's reversed list. |
+| Cases BioRuby comments out as unsupported: within-positions (`(800.806)`), `one-of(...)`, `replace(1..1554,"L01572")` | adapted | Raise `Bio::LocationError` naming the unsupported syntax and its column. |
+| `order(join(S72388.1:757..911,...),1..>139)` (unsupported upstream) | adapted | Nested operators parse and round-trip here. |
+| `Locations#relative`, `#absolute`, `Location#range`, `<=>`, `==` with a range | deferred | Not exercised by upstream tests. Coordinate mapping between a sequence and a spliced feature can come with feature extraction (#10). |
+
+## Location boundary specs
+
+[`location_spec.cr`](../spec/bio/location_spec.cr) also covers: one-based to zero-based
+conversion of ranges, bases, and sites (`1..1`, `1`, `1^2`, positions past `Int32::MAX`);
+fuzzy ends on either end and on single bases; remote positions inside `complement`; nested
+complement parity; circular origin crossing (`join(9..10,1..2)`, split `9..2`, `n^1`) and its
+errors on linear or unsized molecules; positions past `sequence_length`; and malformed input,
+each with the column it reports: empty text, position 0, reversed ranges, overflowing
+positions, non-adjacent sites, missing or stray delimiters, unterminated strings, invalid
+accessions, unsupported operators, non-ASCII text, long-text excerpts, and nesting beyond
+`Locations::MAX_DEPTH`.
 
 ### `test_db.rb`
 

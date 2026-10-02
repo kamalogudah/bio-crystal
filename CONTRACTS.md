@@ -50,10 +50,45 @@ A span also carries what the formats can say about it:
   it: `join(9..10,1..2)` on a 10 bp molecule is
   `[Span.from_one_based(9, 10), Span.from_one_based(1, 2)]`.
 
-The INSDC location grammar (`join`, `order`, nested `complement`, within-positions such as
-`(102.110)`) builds on spans in `Bio::Location` in Phase 1.
+### INSDC locations
 
-Specs: [`coordinates_spec.cr`](spec/bio/coordinates_spec.cr).
+`Bio::Locations.parse` reads a full INSDC location into a tree that keeps the text's
+structure, and `#to_s` writes it back unchanged (spaces and line breaks between tokens are
+dropped). The leaves are `Bio::Location`s: a `Bio::Span` plus how INSDC wrote it.
+
+| INSDC | Zero-based span | Notes |
+| --- | --- | --- |
+| `340..565` | `339...565` | `Location::Kind::Range`; `a..b` needs `a <= b` |
+| `467` | `466...467` | `Kind::Base` |
+| `123^124` | `123...123` (empty) | `Kind::Site`; only adjacent residues |
+| `<1..>888` | `0...888` | `start_fuzziness` `Before`, `stop_fuzziness` `After` |
+| `J00194.1:100..202` | `99...202`, `accession` `J00194.1` | remote |
+| `complement(x)` | strand `Reverse` | on a `join`/`order`, sets `Locations#complement?` |
+| `join(...)`, `order(...)` | one span per leaf | nest to `Locations::MAX_DEPTH` |
+| `replace(x,"acgt")` | as `x` | `Location#replacement` is `"acgt"` |
+
+Iterating a `Bio::Locations` yields its leaves in biological order with every `complement`
+applied: `complement(join(1..3,7..9))` yields `complement(7..9)`, then `complement(1..3)`.
+`spans` gives their spans, which `Bio::Sequence::Common#splice` takes, as it does the
+expression itself.
+
+On a circular molecule (`topology: :circular`), `n^1` is the site between the last residue and
+the first (the empty span `n...n`), and with `sequence_length:` a range that crosses the origin
+is split: `9..2` on 10 bp is `join(9..10,1..2)`. Otherwise a reversed range raises. With
+`sequence_length:`, local positions past the end raise.
+
+Malformed or unsupported text raises `Bio::LocationError`, a `Bio::ParseError` with format
+`INSDC location`, the `location` text, and the one-based `column` of the offending token:
+
+```
+Expected ',' or ')' after a location, found number 3 at column 11 of "join(1..2 3..4)" (format INSDC location)
+```
+
+Not supported: within-positions (`(102.110)`, `102.110`), `one-of(...)`, `gap(...)`,
+`bond(...)`, `group(...)`, and a `replace` sequence that is not letters only.
+
+Specs: [`coordinates_spec.cr`](spec/bio/coordinates_spec.cr),
+[`location_spec.cr`](spec/bio/location_spec.cr).
 
 ## Sequence ownership and lifetimes
 

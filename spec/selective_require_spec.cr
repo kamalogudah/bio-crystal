@@ -28,6 +28,13 @@ private SELECTIVE_PROGRAMS = {
     standard.with("tga", 'U').translate("tga")
     Bio::CodonTable.from_codons(standard.to_h, starts: ["atg"])
     CRYSTAL
+  "bio-crystal/bio/location" => <<-CRYSTAL,
+    cds = Bio::Locations.parse("complement(join(AB1.1:<1..3,7^8))")
+    cds.spans.map(&.to_range)
+    cds.strand
+    cds.bounds
+    Bio::Locations.parse("9..2", topology: :circular, sequence_length: 10).to_s
+    CRYSTAL
   "bio-crystal/bio/sequence/na" => <<-CRYSTAL,
     na = Bio::Sequence::NA.new("ATGCAT GCAAAA")
     na.reverse_complement.translate(4, 11).codes

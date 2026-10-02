@@ -1,4 +1,5 @@
 require "../coordinates"
+require "../location"
 
 module Bio
   class Sequence
@@ -165,8 +166,8 @@ module Bio
       #
       # Raises `IndexError` if a span ends past the sequence, and
       # `ArgumentError` for a remote span (one with an `accession`) or, on an
-      # `AA`, a reverse-strand span. BioRuby takes a location string; parsing
-      # INSDC locations comes with `Bio::Location`.
+      # `AA`, a reverse-strand span. BioRuby takes a location string; pass
+      # `Bio::Locations.parse(text)` instead.
       def splice(spans : Enumerable(Span)) : self
         residues = String.build do |io|
           spans.each do |span|
@@ -186,6 +187,18 @@ module Bio
       # :ditto:
       def splice(span : Span) : self
         splice({span})
+      end
+
+      # Returns the residues covered by *locations*, in biological order, with
+      # each `complement(...)` applied. A `replace(...)` is read as its
+      # location; the replacement is not applied.
+      #
+      # ```
+      # na = Bio::Sequence::NA.new("atgcccttt")
+      # na.splice(Bio::Locations.parse("complement(join(1..3,7..9))")).seq # => "aaacat"
+      # ```
+      def splice(locations : Locations) : self
+        splice(locations.spans)
       end
 
       # :nodoc:

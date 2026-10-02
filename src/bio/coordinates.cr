@@ -94,8 +94,8 @@ module Bio
   # sequence (`Topology::Circular`) is two spans, as INSDC writes it:
   # `join(9..10,1..2)` on a 10 bp molecule is
   # `[Span.from_one_based(9, 10), Span.from_one_based(1, 2)]`. A single span
-  # always has `start <= stop`. Joins, orders, and the full INSDC location
-  # grammar build on spans in `Bio::Location` (Phase 1).
+  # always has `start <= stop`. `Bio::Locations.parse` reads the full INSDC
+  # location grammar (joins, orders, complements) into spans.
   #
   # Coordinates are `Int64` because some assemblies are longer than
   # `Int32::MAX`.
