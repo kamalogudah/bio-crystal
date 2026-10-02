@@ -75,8 +75,15 @@ module Bio
   # | `splice`, `randomize` | dropped | dropped | linear | kept |
   # | `translate` | dropped | dropped | linear | only `entry_id`, `definition` |
   #
-  # Feature positions are text until `Bio::Location` can map them, so any
-  # transformation that moves residues drops the features.
+  # Features keep their INSDC location text, and mapping it through a
+  # transformation that moves residues is not implemented yet, so those
+  # transformations drop the features. `#locations_of` parses a feature's
+  # location against the record, and `#splice` extracts its residues:
+  #
+  # ```
+  # rec = Bio::Sequence.new("atgcccttt", features: [Bio::Feature.new("CDS", "complement(join(1..3,7..9))")])
+  # rec.splice(rec.features.first).seq # => "aaacat"
+  # ```
   #
   # ## Ownership
   #
@@ -371,6 +378,26 @@ module Bio
     def translate(frame : Int = 1, table : CodonTable | Int = 1, unknown : Char = 'X') : Sequence
       Sequence.new(NA.translate(@seq, frame, table, unknown), entry_id: @entry_id,
         definition: @definition)
+    end
+
+    # Parses the location of *feature* against this record: with its
+    # `topology`, so a circular record accepts ranges and sites that cross
+    # the origin, and its length, so local positions past the end raise.
+    #
+    # Raises `Bio::LocationError` as `Bio::Locations.parse` does.
+    def locations_of(feature : Feature) : Locations
+      feature.locations(topology: @topology, sequence_length: size)
+    end
+
+    # Returns the residues of *feature*, in biological order with each
+    # `complement(...)` applied, as `#splice(Locations)` does with
+    # `#locations_of(feature)`. The result keeps the identifiers but not
+    # features or quality scores.
+    #
+    # Raises `Bio::LocationError` as `#locations_of` does, and
+    # `ArgumentError` if the feature lies on another record.
+    def splice(feature : Feature) : Sequence
+      splice(locations_of(feature))
     end
 
     # Returns a copy holding *count* residues from the zero-based *start*,

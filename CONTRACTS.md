@@ -90,6 +90,78 @@ Not supported: within-positions (`(102.110)`, `102.110`), `one-of(...)`, `gap(..
 Specs: [`coordinates_spec.cr`](spec/bio/coordinates_spec.cr),
 [`location_spec.cr`](spec/bio/location_spec.cr).
 
+## Features, qualifiers, and database links
+
+`Bio::Feature` is one feature-table entry: a key (`feature`), the INSDC location text
+(`position`), and its qualifiers. `Bio::Sequence::DBLink` is a cross-reference to another
+database. Both are immutable values; their lists are read-only `Slice`s copied at construction.
+
+| Field | Type | Optional? |
+| --- | --- | --- |
+| `Feature#feature` | `String` | required |
+| `Feature#position` | `String`, INSDC location text | required; parsed on demand |
+| `Feature#qualifiers` | `Slice(Feature::Qualifier)` in file order | empty when there are none |
+| `Qualifier#qualifier` | `String`, the name without `/` | required |
+| `Qualifier#value` | `String?`, unquoted and unescaped | `nil` for `/pseudo`; `""` for `/note=""` |
+| `Qualifier#quoted?` | `Bool` | `false` without a value |
+| `DBLink#database`, `#id` | `String` | required, never empty (`ArgumentError`) |
+| `DBLink#secondary_ids` | `Slice(String)` in record order | empty when there are none; `-` kept |
+
+- **Locations**: `position` keeps the text as written, so a feature whose location the parser
+  does not support (`one-of(...)`, within-positions) can still be read, held, and written.
+  `Feature#locations` parses it with `Bio::Locations.parse`, giving fuzzy ends, remote
+  accessions, and strands; `Bio::Sequence#locations_of(feature)` parses it against the record's
+  topology and length, and `Bio::Sequence#splice(feature)` extracts its residues. A feature can
+  also be built from a `Bio::Locations`, whose `to_s` becomes `position`.
+- **Repeated qualifiers**: nothing is merged or reordered. `#[]?` gives the first value,
+  `#values(name)` every non-`nil` value in order, and `#to_h` groups them by name.
+- **Quoting** is part of the value's type: INSDC writes most values in quotes but some bare
+  (`/codon_start=1`, `/rpt_type=tandem`, `/anticodon=(pos:34..36,aa:Phe)`, `/citation=[1]`).
+  `Qualifier::UNQUOTED` lists the bare ones from the INSDC Feature Table Definition, and
+  `quoted?` defaults from it. Readers pass what they read, so records that break the convention
+  are written back as read. `Qualifier#to_s` writes `/name="value"` with `"` doubled.
+- **Conversions**: `Feature#db_xrefs` and `DBLink.from_db_xref` read `/db_xref="db:id"`,
+  splitting at the first `:`; `DBLink#to_db_xref` writes it back. `DBLink.parse_embl_dr_line`
+  (secondary text kept as one field) and `.parse_uniprot_dr_line` (each `;` a new field) read
+  `DR` lines.
+- **Through sequence transformations**: features are kept by changes that do not move residues
+  (`copy_with`, case changes, `forward_complement`, one-character masks) and dropped by those
+  that do (see `Bio::Sequence`). Mapping locations through slices and reverse complements is
+  not implemented yet.
+
+### Requirements for the GenBank and EMBL writers (0.3.0)
+
+Recorded here so the Phase 2 writers meet them; each becomes a writer spec.
+
+1. **Layout.** GenBank feature lines start the key at column 6 and the location and qualifiers
+   at column 22; EMBL prefixes every line with `FT   ` and uses the same columns after it.
+   Lines are at most 79 (GenBank) or 80 (EMBL) characters.
+2. **Locations.** Write `position` unchanged, wrapping only after a `,` so that
+   `Locations.parse` reads it back the same. Never re-derive it from parsed spans: that would
+   drop the text of unsupported syntax.
+3. **Qualifiers.** Write them in `qualifiers` order, repeats included, using `Qualifier#to_s`
+   (quotes from `quoted?`, `"` doubled, flags as `/name`). Wrap quoted text at spaces where
+   possible; break `/translation` and other space-free values at the line width. A reader
+   joins continuation lines of a quoted value with a space, except `/translation`, which it
+   joins without one; the writer's round-trip spec checks that pair.
+4. **Rejecting what cannot be written** (`ArgumentError`, before writing anything): an empty
+   key, a key longer than 15 characters or containing whitespace, a qualifier name that is
+   empty or contains whitespace, `=`, or `/`, an unquoted value containing whitespace or `"`,
+   a value containing a line break or control character, and a `position` that is empty or
+   contains whitespace other than spaces between tokens.
+5. **Database links.** EMBL writes each `dblinks` entry as `DR   database; id; secondary.`,
+   joining `secondary_ids` with `; `. The UniProtKB reader reads them back with
+   `DBLink.parse_uniprot_dr_line`; the EMBL reader uses `.parse_embl_dr_line`, so a link with
+   several secondary identifiers reads back from EMBL as one joined identifier, which the EMBL
+   writer lists in its preserves table. GenBank writes them on the `DBLINK` line as
+   `database: id`, which has no secondary identifiers, so the GenBank writer drops them and
+   lists that in its preserves table. `/db_xref` qualifiers stay qualifiers in both formats.
+6. **Round trips** compare `feature`, `position`, and the qualifier list (name, value,
+   `quoted?`) element by element, and `database`, `id`, and `secondary_ids` of each link.
+
+Specs: [`feature_spec.cr`](spec/bio/feature_spec.cr),
+[`dblink_spec.cr`](spec/bio/sequence/dblink_spec.cr).
+
 ## Sequence ownership and lifetimes
 
 - `Bio::Sequence`, the strings it holds, and its lists (features, references, quality scores,

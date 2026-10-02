@@ -27,7 +27,8 @@ roadmap is planned, not implemented.
 | FASTA read, transform, write | `Bio::Fasta::Reader` (strict or lenient), `Bio::Fasta::Writer`, `Bio::Sequence#to_fasta` | available |
 | Nucleotide, amino acid, and codon data | `Bio::NucleicAcid` (IUPAC codes, complements, weights, `to_re`), `Bio::AminoAcid` (1/3-letter codes, names, weights), `Bio::CodonTable` (all 27 NCBI genetic codes) | available |
 | Nucleic and amino acid sequences | `Bio::Sequence::NA` (complements, six-frame translation, GC metrics, weight, names, DNA/RNA), `Bio::Sequence::AA` (weight, codes, names) | available |
-| Annotation values | `Bio::Feature` (key, location text, qualifiers), `Bio::Reference` (bibliographic fields), `Bio::Sequence::DBLink` | basic; qualifier conversion and formatters planned for 0.2.0 |
+| Features and database links | `Bio::Feature` (key, INSDC location text parsed by `#locations`, repeated and flag qualifiers with INSDC quoting, `db_xrefs`), `Bio::Sequence#splice(feature)`, `Bio::Sequence::DBLink` (`/db_xref` and EMBL/UniProt `DR` lines) | available |
+| References | `Bio::Reference` (bibliographic fields) | basic; formatters planned for 0.2.0 |
 | Quality scores and masking | `Bio::Sequence::QualityScore` (Phred/Solexa scores and error probabilities), `Bio::Sequence#convert_quality_scores`, `#error_probabilities`, `Bio::Sequence::SequenceMasker` (mask by score, probability, or predicate) | available |
 | Locations | `Bio::Locations.parse` (INSDC `join`, `order`, `complement`, `replace`, fuzzy `<`/`>` ends, remote accessions, sites, circular origin crossing), `Bio::Location`, `Bio::LocationError` | available |
 | FlatFile, FASTQ, GenBank, EMBL | — | planned for 0.3.0 |
@@ -191,6 +192,33 @@ read.mask_with_enumerator(0...read.size, '-', &.even?).seq  # => "-C-T-C-T"
 Negative Phred scores and probabilities outside 0 to 1 raise `ArgumentError`. A one-character
 mask keeps the quality scores and features; a longer or empty mask (insert or delete, as in
 BioRuby) drops them.
+
+### Features and database links
+
+A `Bio::Feature` keeps its INSDC location text and its qualifiers in file order, repeats and
+flags included. `locations` parses the text; the record splices a feature's residues.
+
+```crystal
+cds = Bio::Feature.new("CDS", "complement(join(1..3,7..9))", [
+  Bio::Feature::Qualifier.new("gene", "abc"),
+  Bio::Feature::Qualifier.new("codon_start", "1"),
+  Bio::Feature::Qualifier.new("db_xref", "taxon:9606"),
+  Bio::Feature::Qualifier.new("note", "first"),
+  Bio::Feature::Qualifier.new("note", "second"),
+  Bio::Feature::Qualifier.new("pseudo"),
+])
+cds.values("note")                 # => ["first", "second"]
+cds.has_qualifier?("pseudo")       # => true
+cds.qualifiers[1].to_s             # => "/codon_start=1" (INSDC writes it unquoted)
+cds.db_xrefs.first.database        # => "taxon"
+cds.locations.strand               # => Reverse
+
+record = Bio::Sequence.new("atgcccttt", features: [cds])
+record.splice(cds).seq             # => "aaacat"
+
+Bio::Sequence::DBLink.parse_uniprot_dr_line("DR   EMBL; Z14088; CAA78466.1; -; mRNA.").secondary_ids
+# => Slice["CAA78466.1", "-", "mRNA"]
+```
 
 ### Errors
 

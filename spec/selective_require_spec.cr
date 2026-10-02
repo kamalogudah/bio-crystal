@@ -35,6 +35,20 @@ private SELECTIVE_PROGRAMS = {
     cds.bounds
     Bio::Locations.parse("9..2", topology: :circular, sequence_length: 10).to_s
     CRYSTAL
+  "bio-crystal/bio/feature" => <<-CRYSTAL,
+    cds = Bio::Feature.new("CDS", "complement(join(<1..3,7..9))",
+      [Bio::Feature::Qualifier.new("db_xref", "taxon:9606"), Bio::Feature::Qualifier.new("pseudo")])
+    cds.locations.spans.map(&.to_range)
+    cds.with_qualifier("note", "x").values("note")
+    cds.db_xrefs.first.to_db_xref
+    cds.to_h
+    cds.qualifiers.first.to_s
+    CRYSTAL
+  "bio-crystal/bio/sequence/dblink" => <<-CRYSTAL,
+    Bio::Sequence::DBLink.parse_embl_dr_line("DR   EPD; EP07077; HS_HBG1.").secondary_ids
+    Bio::Sequence::DBLink.parse_uniprot_dr_line("DR   EMBL; Z14088; CAA78466.1; -; mRNA.").id
+    Bio::Sequence::DBLink.from_db_xref("taxon:3702").to_db_xref
+    CRYSTAL
   "bio-crystal/bio/sequence/na" => <<-CRYSTAL,
     na = Bio::Sequence::NA.new("ATGCAT GCAAAA")
     na.reverse_complement.translate(4, 11).codes
@@ -56,6 +70,8 @@ private SELECTIVE_PROGRAMS = {
     seq.reverse_complement.translate.seq
     seq.na.gc_percent
     seq.subseq(1, 3).quality_scores
+    seq.splice(seq.features.first).translate.seq
+    seq.locations_of(seq.features.first).length
     CRYSTAL
   "bio-crystal/bio/sequence/quality_score" => <<-CRYSTAL,
     Bio::Sequence::QualityScore::Phred.error_probability(20)

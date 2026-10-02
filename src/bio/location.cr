@@ -424,8 +424,12 @@ module Bio
 
       @tokens : Array(Token)
       @position = 0
+      # The tokenizer's place in `@text`. `Char::Reader` is a struct, so it is
+      # kept here rather than passed to helpers, which would advance a copy.
+      @reader : Char::Reader
 
       def initialize(@text : String, @topology : Topology, @sequence_length : Int64?)
+        @reader = Char::Reader.new(@text)
         @tokens = tokenize
       end
 
@@ -689,50 +693,49 @@ module Bio
 
       private def tokenize : Array(Token)
         tokens = [] of Token
-        reader = Char::Reader.new(@text)
-        while reader.has_next?
-          if reader.current_char.whitespace?
-            reader.next_char
+        while @reader.has_next?
+          if @reader.current_char.whitespace?
+            @reader.next_char
           else
-            tokens << next_token(reader)
+            tokens << next_token
           end
         end
         tokens << Token.new(TokenType::EOF, "", @text.size)
       end
 
-      private def next_token(reader : Char::Reader) : Token
-        start = reader.pos
-        char = reader.current_char
-        reader.next_char
+      private def next_token : Token
+        start = @reader.pos
+        char = @reader.current_char
+        @reader.next_char
         if type = PUNCTUATION[char]?
-          token(type, start, reader)
+          token(type, start)
         elsif char == '.'
-          return token(TokenType::Dot, start, reader) unless reader.current_char == '.'
-          reader.next_char
-          token(TokenType::Range, start, reader)
+          return token(TokenType::Dot, start) unless @reader.current_char == '.'
+          @reader.next_char
+          token(TokenType::Range, start)
         elsif char.ascii_number?
-          skip_while(reader, &.ascii_number?)
-          token(TokenType::Number, start, reader)
+          skip_while(&.ascii_number?)
+          token(TokenType::Number, start)
         elsif char.ascii_letter?
-          skip_while(reader) { |next_char| word_char?(next_char) }
-          token(TokenType::Word, start, reader)
+          skip_while { |next_char| word_char?(next_char) }
+          token(TokenType::Word, start)
         elsif char == '"'
-          skip_while(reader) { |next_char| next_char != '"' }
-          error("Unterminated quoted sequence", char_index(start)) unless reader.has_next?
-          reader.next_char
-          Token.new(TokenType::String, @text.byte_slice(start + 1, reader.pos - start - 2), char_index(start))
+          skip_while { |next_char| next_char != '"' }
+          error("Unterminated quoted sequence", char_index(start)) unless @reader.has_next?
+          @reader.next_char
+          Token.new(TokenType::String, @text.byte_slice(start + 1, @reader.pos - start - 2), char_index(start))
         else
           error("Unexpected character #{char.inspect}", char_index(start))
         end
       end
 
-      private def token(type : TokenType, start : Int32, reader : Char::Reader) : Token
-        Token.new(type, @text.byte_slice(start, reader.pos - start), char_index(start))
+      private def token(type : TokenType, start : Int32) : Token
+        Token.new(type, @text.byte_slice(start, @reader.pos - start), char_index(start))
       end
 
-      private def skip_while(reader : Char::Reader, & : Char -> Bool) : Nil
-        while reader.has_next? && yield reader.current_char
-          reader.next_char
+      private def skip_while(& : Char -> Bool) : Nil
+        while @reader.has_next? && yield @reader.current_char
+          @reader.next_char
         end
       end
 

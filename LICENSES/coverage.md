@@ -216,7 +216,53 @@ the span `accession`, and `sequence` is `Location#replacement`.
 | `test_locations_to_s` | adapted | Representative cases (`order` of complements with fuzzy and remote ends, `complement(order(...))`, `replace` of a site and a base) are built from fields and written. BioRuby builds `complement(order(...))` by reversing and complementing the leaves; here the tree holds a complemented `order`, and iterating it gives BioRuby's reversed list. |
 | Cases BioRuby comments out as unsupported: within-positions (`(800.806)`), `one-of(...)`, `replace(1..1554,"L01572")` | adapted | Raise `Bio::LocationError` naming the unsupported syntax and its column. |
 | `order(join(S72388.1:757..911,...),1..>139)` (unsupported upstream) | adapted | Nested operators parse and round-trip here. |
-| `Locations#relative`, `#absolute`, `Location#range`, `<=>`, `==` with a range | deferred | Not exercised by upstream tests. Coordinate mapping between a sequence and a spliced feature can come with feature extraction (#10). |
+| `Locations#relative`, `#absolute`, `Location#range`, `<=>`, `==` with a range | deferred | Not exercised by upstream tests. Feature extraction is `Bio::Sequence#splice(feature)`; mapping coordinates between a sequence and a spliced feature, and features through slices and reverse complements, waits for a caller (likely the GenBank/EMBL readers in Phase 2). |
+
+## Features and database links
+
+Read at the pinned BioRuby commit; no test source copied. Features and links are immutable
+here, so BioRuby's setters and in-place `append` become copies. Contract:
+[`CONTRACTS.md`](../CONTRACTS.md#features-qualifiers-and-database-links).
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/test_feature.rb` | `Bio::Feature`, `Feature::Qualifier`, `Bio::Features` | adapted (partial) | [`feature_spec.cr`](../spec/bio/feature_spec.cr) "BioRuby test_feature.rb"; per-case status below. |
+| `test/unit/bio/sequence/test_dblink.rb` | `Bio::Sequence::DBLink` and `DR` line parsing | adapted | [`dblink_spec.cr`](../spec/bio/sequence/dblink_spec.cr) "BioRuby test_dblink.rb"; per-case status below. |
+| `test/unit/bio/sequence/test_compat.rb` | Deprecated `Bio::Sequence` compatibility methods | unsupported | Deprecated in BioRuby; not ported. |
+| `test/unit/bio/db/genbank/*`, `test/unit/bio/db/embl/*` feature and `DR` cases | Features and links read from records | deferred | GenBank and EMBL readers are Phase 2; the writer requirements are recorded in [`CONTRACTS.md`](../CONTRACTS.md#requirements-for-the-genbank-and-embl-writers-030). |
+
+### `test_feature.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestQualifier#test_qualifier`, `#test_value` | adapted | Same fields. `Qualifier` also has `quoted?`, so `/codon_start=1` and `/note="1"` stay distinct. |
+| `TestFeature#test_feature`, `#test_position`, `#test_qualifiers`, `#test_each` | adapted | Same results. |
+| `TestFeature#test_locations` | adapted | `locations.first.to_one_based` is `{1, 615}`; BioRuby's `from`/`to` are one-based. |
+| `TestFeature#test_append` | adapted | `with_qualifier` returns a copy with the qualifier last; the original is unchanged. |
+| `TestFeature#test_append_nil` | unsupported | `with_qualifier` takes a `Qualifier` or a name, never `nil`; the compiler rejects the call. |
+| `TestFeature#test_assoc` | adapted | `assoc` is deprecated upstream and keeps only the last value. `to_h` gives every value (BioRuby's `to_hash`) and `values` one name's. |
+| `TestFeature#test_new` (no arguments) | unsupported | A key and a position are required; an empty feature cannot be written. |
+| `TestFeatures` (all) | unsupported | `Bio::Features` is deprecated upstream; `Bio::Sequence#features` is a read-only `Slice(Feature)`, which already has `size`, `each`, and `[]`. |
+
+### `test_dblink.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_database`, `test_id`, `test_secondary_ids` | adapted | Secondary identifiers are passed as a list, not as extra arguments. |
+| `test_parse_embl_DR_line` | adapted | `parse_embl_dr_line` (snake case). Keeps everything after the second `;` as one identifier, as BioRuby does. |
+| `test_parse_uniprot_DR_line` | adapted | `parse_uniprot_dr_line`. |
+
+## Feature and database link boundary specs
+
+[`feature_spec.cr`](../spec/bio/feature_spec.cr) covers repeated qualifiers in file order,
+flags (`/pseudo`) against empty values (`/note=""`), `[]` and `[]?` on missing names and
+flags, quoting defaults for every bare INSDC qualifier and overrides, doubled quotes, fuzzy
+and remote locations, unsupported location text kept until parsed, features built from
+`Bio::Locations`, circular and sized parsing, copies that leave the original and the caller's
+list unchanged, and splicing a record's local, origin-crossing, and remote features.
+[`dblink_spec.cr`](../spec/bio/sequence/dblink_spec.cr) covers empty database or id, `db_xref`
+values with extra colons or missing parts, writing a link with secondary ids as a `db_xref`,
+`DR` lines with and without the tag and period, two-field lines, and lines missing fields.
 
 ## Location boundary specs
 

@@ -71,6 +71,18 @@ for their API and for the published Phred and Solexa formulas only;
 `src/bio/sequence/quality_score.cr` and `src/bio/sequence/masker.cr` are
 independent implementations, and no upstream code or fixture was copied.
 
+BioRuby's `lib/bio/feature.rb` (SHA-256
+`c81e5b88bd493dd28a434d6b7c90381bf1bbe1eadaeba28d826bc1d615e6dd91`),
+`lib/bio/sequence/dblink.rb` (SHA-256
+`7b7700570bfd70021b052ab7b62c95ff2313c1c39a181387d101f56e31446c58`), and
+`lib/bio/sequence/format.rb` (SHA-256
+`53b39789a0a9a69f55ec1c2e22db861b38a827f6625ce17f2cda5e9ab1a14412`) were read
+for their API and feature-table layout only. `src/bio/feature.cr` and
+`src/bio/sequence/dblink.cr` are independent implementations; the list of
+unquoted qualifiers comes from the value formats in the INSDC Feature Table
+Definition Document, not from BioRuby (which quotes any value with a
+non-digit). No upstream code or fixture was copied.
+
 ## Procedure for each future import
 
 1. Select the smallest set of files a supported feature or test actually uses.
