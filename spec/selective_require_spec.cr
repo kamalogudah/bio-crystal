@@ -116,6 +116,15 @@ private SELECTIVE_PROGRAMS = {
     Bio::Fasta::Reader.new(IO::Memory.new(seq.output(:fasta))).first
     Bio::FlatFile.open(Bio::FastaFormat, IO::Memory.new(">a\nAC\n"), &.first.to_biosequence)
     Bio::FlatFile.auto(IO::Memory.new(">a\nAC\n"), &.first.entry_id)
+    Bio::FastaFormat.new(">gi|1|gb|AB000001.1| x\nAC\n").to_biosequence.primary_accession
+    Bio::FastaNumericFormat.new(">a\n10 20\n").apply_to(seq[0, 2], :phred).to_qual
+    seq.copy_with(quality_scores: [1, 2, 3, 4]).output(:qual)
+    CRYSTAL
+  "bio-crystal/bio/db/fasta/defline" => <<-CRYSTAL,
+    defline = Bio::FastaDefline.new(">gi|671595|emb|CAA85678.1| rubisco [Perovskia abrotanoides]")
+    defline.get("emb")
+    defline.accessions + defline.id_strings + defline.words
+    Bio::FastaDefline.new("sp|P1|X_HUMAN name OS=Homo sapiens").uniprot.try(&.organism)
     CRYSTAL
   "bio-crystal/bio/io/flat_file" => <<-CRYSTAL,
     splitter = Bio::FlatFile::Delimited.new("demo", header: ">", terminator: "//", max_entry_size: 1024)

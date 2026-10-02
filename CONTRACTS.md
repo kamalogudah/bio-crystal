@@ -201,7 +201,10 @@ is required. Detection never guesses:
   the first bytes cannot settle, such as a FASTQ quality encoding, are never guessed (not even
   from one record) and stay an explicit reader option. Records store decoded quality scores
   with their scale (`Bio::Sequence#quality_score_type`); `Bio::Sequence::QualityScore`
-  documents how each FASTQ variant maps them to ASCII.
+  documents how each FASTQ variant maps them to ASCII. A numeric QUAL file does not name its
+  scale, so its records have none until the caller sets one.
+- FASTA and numeric QUAL both start with `>`; the first data line tells them apart (residues
+  for `"FASTA"`, a number for `"QUAL"`). Input whose first record has no data is FASTA.
 
 ```crystal
 detector = Bio::FormatDetector.default
@@ -318,9 +321,17 @@ Specs: "errors" and "lenient mode" in [`reader_spec.cr`](spec/bio/db/fasta/reade
   empty.
 - No layout: line width, column alignment, blank lines, and comments are dropped.
 - The result owns its data and stays valid after the entry or parser moves on.
+- A format with scores but no residues (numeric QUAL) gives a *scores-only* record: empty
+  `seq` and its `quality_scores`. It is the one exception to "one score per residue";
+  `Bio::FastaNumericFormat#apply_to` pairs the scores with their FASTA record.
 
 Formats whose records are already sequences, like FASTA, yield `Bio::Sequence` directly, and
 `Bio::Sequence#to_biosequence` returns itself. Writers accept either.
+
+`Bio::FastaFormat#to_biosequence` keeps the header's first word as `entry_id` and the whole
+header as `definition`, as `Bio::Fasta::Reader` does, and adds what `Bio::FastaDefline` reads
+from the header: `primary_accession`, `secondary_accessions`, and an NCBI GI number as
+`DBLink("GI", gi)` in `other_seqids`. Headers without them give the reader's record unchanged.
 
 Each writer lists the fields it preserves. A round trip compares those fields, not bytes; a
 byte-exact test exists only where a writer promises it.
@@ -330,9 +341,17 @@ byte-exact test exists only where a writer promises it.
 | `Bio::Fasta::Writer` | `entry_id`, `definition`, `seq` | `topology` (reads back `Linear`); line width and other layout | stable once written with the same width |
 | `"fasta"` output format (`Bio::Fasta::Formatter`) | same as `Bio::Fasta::Writer` | same | same bytes as `Bio::Fasta::Writer` with the same width |
 | `"raw"` output format | `seq` | everything else; no newline | yes |
+| `Bio::Fasta::QualWriter`, `"fasta_numeric"` output format | the header as for FASTA, `quality_scores` | `seq`, `quality_score_type`, layout | stable once written with the same width |
+| `"qual"` output format | as `"fasta_numeric"`, with scores converted to Phred when their scale is known | as `"fasta_numeric"` | as `"fasta_numeric"` |
+
+Through `Bio::FastaFormat` and `Bio::FastaNumericFormat`, a parse → `to_biosequence` → write →
+parse round trip gives back equal entries and equal records (header identifiers included),
+because the header is written back unchanged.
 
 Specs: [`db_spec.cr`](spec/bio/db_spec.cr), [`writer_spec.cr`](spec/bio/db/fasta/writer_spec.cr),
-[`round_trip_spec.cr`](spec/bio/db/fasta/round_trip_spec.cr).
+[`round_trip_spec.cr`](spec/bio/db/fasta/round_trip_spec.cr),
+[`format_spec.cr`](spec/bio/db/fasta/format_spec.cr),
+[`qual_writer_spec.cr`](spec/bio/db/fasta/qual_writer_spec.cr).
 
 ## Output formats and entry adapters
 

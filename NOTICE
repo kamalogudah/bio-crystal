@@ -21,6 +21,12 @@ Nucleotide and amino acid names and weights in src/bio/data/na.cr and
 src/bio/data/aa.cr are transcribed from BioRuby's lib/bio/data/na.rb and
 lib/bio/data/aa.rb at the same commit, under the same BSDL option.
 
+The FASTA definition line parser in src/bio/db/fasta/defline.cr is ported
+from BioRuby's lib/bio/db/fasta/defline.rb (Copyright (C) 2001, 2002 GOTO
+Naohisa and Toshiaki Katayama) at the same commit, under the same BSDL
+option, including its table of NCBI database codes and its list of ignored
+words.
+
 The genetic codes in src/bio/data/codon_table.cr are transcribed from the
 NCBI genetic code table, gc.prt version 4.6, copied byte-for-byte to:
 

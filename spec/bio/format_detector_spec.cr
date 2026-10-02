@@ -40,12 +40,27 @@ describe Bio::FormatDetector do
       detector.detect(">header only, no newline").should eq("FASTA")
     end
 
-    it "does not match numeric quality files" do
-      error = detection_error(detector, ">sample\n30 21 16 11 8\n6 3 34\n")
+    it "does not match numeric quality files, which are QUAL" do
+      {">sample\n30 21 16 11 8\n6 3 34\n", ">s\n\n-5 0 12\n"}.each do |text|
+        Bio::Fasta.detect?(text.to_slice).should be_false
+        detector.candidates(text.to_slice).should eq(["QUAL"])
+      end
+      Bio::Fasta.detect?(">gaps\n-ACGT\n".to_slice).should be_true
+    end
+  end
 
-      error.candidates.should be_empty
-      error.message.to_s.should contain("Unknown input format")
-      error.message.to_s.should contain("FASTA")
+  describe "QUAL" do
+    detector = Bio::FormatDetector.default
+
+    it "detects numeric quality records, including negative Solexa scores" do
+      detector.detect(">CRA3575282.F\n24 15 23\n").should eq("QUAL")
+      detector.detect("\n>a desc\r\n\r\n-5 40\n").should eq("QUAL")
+    end
+
+    it "leaves records without scores and non-numeric data to FASTA" do
+      {">a\n>b\n10 20\n", ">header only", ">a\nACGT\n", ">a\n-ACGT\n", ">a\n- 5\n"}.each do |text|
+        Bio::FastaNumericFormat.detect?(text.to_slice).should be_false
+      end
     end
 
     it "uses at most HEAD_SIZE bytes" do

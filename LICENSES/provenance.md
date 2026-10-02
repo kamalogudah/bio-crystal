@@ -57,6 +57,7 @@ code was copied. Checksums are of the upstream file at the pinned commit.
 | BioRuby `lib/bio/data/na.rb` (BSDL option) | Nucleotide weights for a, c, g, t, u; deoxyribose/ribose phosphate, hydrogen, and water weights; the IUPAC ambiguity code sets | Weights calculated with BioPerl's `Bio::Tools::SeqStats`; codes from Faisst and Meyer, Nucleic Acids Res. 20:3-26 (1992), and the INSDC feature table | `src/bio/data/na.cr` | `850ef4c7403ac98b365d1988c407c61b9a3dd4b5b6762baec2b037bb5066553e` |
 | BioRuby `lib/bio/data/aa.rb` (BSDL option) | One- and three-letter codes, names, and residue weights | IUPAC-IUBMB nomenclature; weights from AAindex FASG760101 (Fasman, *Handbook of Biochemistry and Molecular Biology*, 3rd ed., 1976) | `src/bio/data/aa.cr` | `bf576ddcba497d15cd6c5f8afe632c6b9cf38de7251f9071c252b0ba93f2054b` |
 | NCBI `gc.prt` (above) | `id`, first `name`, `ncbieaa`, and `sncbieaa` of all 27 genetic codes | NCBI Taxonomy genetic codes | `src/bio/data/codon_table.cr` | `2aecbdd09ecc5e0d233c105090a593737298ef93d88f6bc0c1bef26df6051a04` |
+| BioRuby `lib/bio/db/fasta/defline.rb` (BSDL option; not a `LEGAL` exception) | The `NSIDs` table of database codes and their fields, the `KillWords` list, and the defline parsing rules (identifier, colon, and word patterns; EC number and bracket scanning; word splitting and trimming) | NCBI `formatdb` documentation and WU-BLAST identifier FAQ, as cited upstream | `src/bio/db/fasta/defline.cr` | `fcdfd55ef2a8d8cd372434d71e0eb3b0ccbf401c9975a167925082ee9ea7068e` |
 
 BioRuby's `lib/bio/data/codontable.rb` (SHA-256
 `46669654ec3aaabc3ee528abea9e34b869d2046f8d199f1919b12203236d4b8c`) was read
@@ -99,6 +100,26 @@ positions, splitter roles, and the `NCBIDB`/`EMBLDB` tag rules) only.
 `src/bio/db/tagged.cr` are independent implementations; no upstream code,
 test, or fixture was copied. The tokenizer and FlatFile specs use original
 test text. No BioJava source was consulted.
+
+`src/bio/db/fasta/defline.cr` is a Crystal port of BioRuby's `defline.rb` under its BSDL
+option, recorded above, so that `Bio::FastaDefline` gives the same results; the `ENA` code,
+versioned-accession and UniProtKB field parsing, and duplicate-free `accessions` are additions
+written from NCBI, ENA, and UniProt header documentation. BioRuby's `lib/bio/db/fasta.rb`
+(SHA-256 `3274262b991fb8e18cf467f750aa077dbe0458262af5f5094d03b0fa82bfb804`),
+`lib/bio/db/fasta/qual.rb` (SHA-256
+`50c95a33c14d14fc0f93f7fd1858ce8a547d648b297e952d1de56bc791f9adf6`),
+`lib/bio/db/fasta/format_qual.rb` (SHA-256
+`11435edd1f11ef00ae7a83405555d774386902a62d886d3261cf13ef77ed86e3`),
+`lib/bio/db/fasta/fasta_to_biosequence.rb` (SHA-256
+`be1fbf4bc481f11772ca1961afb6187ee7a40073254fefad0010a42d88a6d731`), and
+`lib/bio/db/fasta/qual_to_biosequence.rb` (SHA-256
+`7f3997bde56110f67c646884ace71637ef925f58a3fa4edf625aefe6e165a7ce`) were read for their API,
+QUAL line layout, and field mapping only; `src/bio/db/fasta/format.cr`, `qual.cr`, and
+`qual_writer.cr` are independent implementations. The defline, QUAL, and FASTA conversion
+specs use original headers and scores. Their expected defline and accession values were
+produced by running BioRuby at the pinned commit on those original headers, outside this
+repository; no BioRuby test source, test data, or output file is included. No BioJava source
+was consulted.
 
 ## Procedure for each future import
 

@@ -13,15 +13,16 @@ source has been copied.
 | Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
 | --- | --- | --- | --- |
 | `test/unit/bio/db/test_fasta.rb` | FASTA record parsing, IDs, definitions, sequence extraction, record boundaries | adapted (partial) | [`reader_spec.cr`](../spec/bio/db/fasta/reader_spec.cr) "BioRuby header and sequence semantics"; per-case status [below](#testfastarb). |
-| `test/unit/bio/db/fasta/test_fasta_to_biosequence.rb` | Conversion to sequence model | adapted (partial) | `Bio::Fasta::Reader` yields `Bio::Sequence` directly; per-case status [below](#test_fasta_to_biosequencerb). |
+| `test/unit/bio/db/fasta/test_fasta_to_biosequence.rb` | Conversion to sequence model | adapted (partial) | [`format_spec.cr`](../spec/bio/db/fasta/format_spec.cr) "#to_biosequence"; per-case status [below](#test_fasta_to_biosequencerb). |
 | `test/unit/bio/test_sequence.rb` | `Bio::Sequence::NA`/`AA` construction, slicing, composition, complement, translation | adapted | See [Sequence operations](#sequence-operations). |
-| `test/unit/bio/db/fasta/test_defline.rb` | Rich FASTA definition parsing | deferred | Basic ID/description in first slice; specialized header fields belong to a later format expansion. |
-| `test/unit/bio/db/fasta/test_defline_misc.rb` | Additional definition variants | deferred | Specialized header parsing belongs to later format expansion. |
+| `test/unit/bio/db/fasta/test_defline.rb` | Rich FASTA definition parsing | adapted | [`defline_spec.cr`](../spec/bio/db/fasta/defline_spec.cr); per-case status [below](#test_deflinerb-and-test_defline_miscrb). |
+| `test/unit/bio/db/fasta/test_defline_misc.rb` | Additional definition variants (GI, multiple GI, Swiss-Prot, TrEMBL, KEGG, EMBL, plain) | adapted | As `test_defline.rb`. |
+| `test/unit/bio/db/test_qual.rb` | `Bio::FastaNumericFormat` | adapted | [`qual_spec.cr`](../spec/bio/db/fasta/qual_spec.cr) "BioRuby QUAL semantics"; per-case status [below](#test_qualrb). |
 | `test/unit/bio/io/test_flatfile.rb` | Generic flat-file streaming, including FASTA | adapted (partial) | [`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr); per-case status [below](#test_flatfilerb). |
 | `test/unit/bio/io/flatfile/test_splitter.rb` | Delimiter-based record splitting | adapted (partial) | [`splitter_spec.cr`](../spec/bio/io/flat_file/splitter_spec.cr); per-case status [below](#test_splitterrb). |
 | `test/unit/bio/io/flatfile/test_buffer.rb` | Internal buffer behavior | adapted (partial) | [`buffer_spec.cr`](../spec/bio/io/flat_file/buffer_spec.cr); per-case status [below](#test_bufferrb). |
-| `test/unit/bio/io/flatfile/test_autodetection.rb` | Format autodetection | adapted (partial) | FASTA cases adapted in [`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr); per-case status [below](#shared-contracts). |
-| `test/unit/bio/db/fasta/test_format_qual.rb` | QUAL writer | deferred | QUAL is outside the FASTA-only first slice. |
+| `test/unit/bio/io/flatfile/test_autodetection.rb` | Format autodetection | adapted (partial) | FASTA and QUAL cases adapted in [`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr); per-case status [below](#shared-contracts). |
+| `test/unit/bio/db/fasta/test_format_qual.rb` | QUAL writer | adapted (partial) | [`qual_writer_spec.cr`](../spec/bio/db/fasta/qual_writer_spec.cr) "BioRuby layout"; per-case status [below](#test_format_qualrb). |
 | `test/unit/bio/appl/test_fasta.rb` | External FASTA application | unsupported | External application integration belongs in an optional shard. |
 | `test/functional/bio/appl/test_fasta.rb` | External FASTA application | unsupported | Requires external tools; core shard remains dependency-free. |
 | `test/unit/bio/io/test_fastacmd.rb` | `fastacmd` process client | unsupported | Requires an external tool; an optional integration can track this later. |
@@ -33,11 +34,13 @@ source has been copied.
 | `TestFastaFirstName` (all six) | adapted | `first_name` is `Bio::Sequence#entry_id`. An empty header gives `nil`, not `""`. |
 | `test_entry_id`, `test_definition` (KEGG locus header) | adapted | Entry ID is the first word; definition is the whole header. |
 | `test_seq`, `test_length`, `test_naseq`, `test_nalen` sequence values | adapted | Wrapped lines are joined; residue case is preserved. |
-| `test_entry_id` (`gi\|…` header) | deferred | BioRuby special-cases NCBI `gi` IDs; this slice returns the whole first word. Rich deflines are Phase 2. |
-| `test_identifiers`, `test_gi`, `test_accession(s)`, `test_acc_version`, `test_locus` | deferred | `Bio::FastaDefline` parsing is Phase 2. |
+| `test_entry_id` (`gi\|…` header) | adapted | `Bio::FastaFormat#entry_id` stays the first word, as in `Bio::Fasta::Reader`; BioRuby's value (`gi\|55416189`) is `#identifiers.entry_id` ([`format_spec.cr`](../spec/bio/db/fasta/format_spec.cr) "header identifiers"). |
+| `test_identifiers`, `test_gi`, `test_accession(s)`, `test_acc_version`, `test_locus` (GI, Swiss-Prot, KEGG headers) | adapted | `Bio::FastaFormat#identifiers` is a `Bio::FastaDefline`; `#gi`, `#accession`, `#accessions`, `#acc_version`, `#locus` read from it ([`format_spec.cr`](../spec/bio/db/fasta/format_spec.cr) "header identifiers", [`defline_spec.cr`](../spec/bio/db/fasta/defline_spec.cr)). |
+| `test_first_name` | adapted | `first_name` is `entry_id` (see `TestFastaFirstName`). |
 | `test_naseq_class`, `test_aaseq`, `test_aalen` | adapted | [`reader_spec.cr`](../spec/bio/db/fasta/reader_spec.cr) "gives the residues as NA or AA": the reader yields `Bio::Sequence`, and `#na`/`#aa` give the typed residues. |
-| `test_entry`, `test_data`, `test_entry_overrun`, `test_query` | unsupported | The streaming reader does not keep raw entry text. Revisit with `Bio::FlatFile` in Phase 2. |
-| `test_delimiter` (`DELIMITER`, `RS`) | unsupported | Records are split by a byte scanner, not a delimiter constant. Revisit with Phase 2 splitters. |
+| `test_entry`, `test_data`, `test_entry_overrun` | unsupported | Entries do not keep their raw text; `Bio::FlatFile::Reader#entry_raw` gives the text of the entry read last. Overrun is a BioRuby splitter detail. |
+| `test_query` | unsupported | Runs an external search through a factory; external applications belong in an optional shard. |
+| `test_delimiter` (`DELIMITER`, `RS`) | adapted | `Bio::FastaFormat.flat_file_splitter` cuts at lines starting with `>` instead of a delimiter constant; [`format_spec.cr`](../spec/bio/db/fasta/format_spec.cr) reads the fixtures and long wrapped records through it. |
 
 ### `test_fasta_to_biosequence.rb`
 
@@ -46,8 +49,45 @@ source has been copied.
 | `test_seq` | adapted | The reader yields the sequence directly. |
 | No-accession `test_entry_id`, `test_definition` | adapted | Same first-word and whole-header rules. |
 | Locus `test_entry_id`, `test_definition` | adapted | Same rules; double spaces in the definition are kept. |
-| GI and multi-accession `test_entry_id`, `test_definition` | deferred | These expect accession-based IDs and a definition without the ID, which need Phase 2 defline parsing. |
-| `primary_accession`, `secondary_accessions`, `other_seqids` | deferred | The `Bio::Sequence` fields exist ([`sequence_spec.cr`](../spec/bio/sequence_spec.cr) "metadata"); filling them from deflines is Phase 2. |
+| GI and multi-accession `test_entry_id`, `test_definition` | unsupported (by design) | BioRuby replaces `entry_id` with the first accession and `definition` with the text after the IDs, so writing the record drops the rest of the header. Here both stay as read, so FASTA round trips keep the header; the accessions go to `primary_accession` and `secondary_accessions`, and the stripped text is `#identifiers.description`. |
+| GI and multi-accession `primary_accession`, `secondary_accessions`, `other_seqids` | adapted | [`format_spec.cr`](../spec/bio/db/fasta/format_spec.cr) "#to_biosequence"; the results match BioRuby's for 18 original headers. |
+| No-accession and locus `primary_accession`, no-accession `secondary_accessions`/`other_seqids` | adapted, with a difference | Without an accession, `primary_accession` stays `nil` (BioRuby: the entry ID), so such records equal `Bio::Fasta::Reader`'s; lists are empty, not `nil`. |
+
+### `test_defline.rb` and `test_defline_misc.rb`
+
+The specs use original headers for each variant the upstream tests cover (GI with EMBL,
+multiple Ctrl-A deflines with Swiss-Prot/PIR/GenBank, GI with Swiss-Prot, KEGG colon IDs with
+EC numbers, EMBL colon IDs, plain words, Swiss-Prot, TrEMBL) plus PDB, `lcl`, `gnl`, RefSeq,
+uncontrolled IDs, and a locus. Their expected values were produced by running BioRuby's
+`Bio::FastaDefline` at the pinned commit on those headers.
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_entry_id`, `test_to_s`, `test_description`, `test_descriptions`, `test_list_ids` | adapted | Same results ("agrees with BioRuby"). An empty header gives a `nil` entry ID. |
+| `test_id_strings`, `test_words` (including `words(true)`) | adapted | Same results, duplicates included. |
+| `test_get`, `test_get_by_type`, `test_get_all_by_type` (with types) | adapted | Same results ("BioRuby lookups"). |
+| `test_get_all_by_type` with no types (misc tests, `[]`) | unsupported | `get_all_by_type` takes at least one type; a call without one does not compile. |
+| `test_gi`, `test_acc_version`, `test_locus`, `test_accession`, `test_accessions` | adapted | Same results for these headers. `accessions` has no duplicates and also reads ENA headers and a versioned accession given as the first word ("beyond BioRuby"). |
+| `test_method_missing`, `test_sp`, `test_tr`, `test_emb` (`defline.sp`, ...) | adapted | `get("sp")`; Crystal has no `method_missing`. |
+| `assert_raise(RuntimeError) { @sce.accesions }` (misspelled methods) | unsupported | Unknown methods fail to compile. |
+
+### `test_qual.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_entry_id`, `test_definition`, `test_data`, `test_length`, `test_each`, `test_arg` | adapted | `entry_id`, `definition`, `data` (a read-only `Slice(Int32)`), `size`, `each`, `[]`, `[]?`. |
+| `test_to_biosequence` | adapted | A scores-only `Bio::Sequence`: `seq` `""`, the scores, and no `quality_score_type`. |
+| `test_entry` | unsupported | As for `test_fasta.rb`: entries do not keep raw text. |
+
+### `test_format_qual.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `Fasta_numeric#test_output`, `_width_35`, `_width_nil` | adapted | Lines of at most *width* characters; `nil` writes one line. `width: 0` raises (BioRuby: one score per line). |
+| `Qual#test_output`, `_width45`, `_with_converting_score_solexa2phred`, `_phred2solexa` | adapted | `:qual` converts to Phred; `QualWriter.new(io, quality_score_type: :solexa)` converts to Solexa. Scores with no `quality_score_type` are written unchanged instead of being taken as Phred. |
+| `test_output_after_truncating_sequence`, `_after_adding_sequence`, `_with_default_score` | unsupported | A record holds one score per residue, so scores never need truncating or padding. |
+| `test_output_from_error_probabilities` and the probability cases | unsupported | Records hold scores, not settable error probabilities. |
+| "Modifying the sequence does not affect the output" | adapted | Records are immutable. |
 
 ## Data tables
 
@@ -292,7 +332,7 @@ accessions, unsupported operators, non-ASCII text, long-text excerpts, and nesti
 | Test case(s) | Status | Reason / Crystal coverage |
 | --- | --- | --- |
 | `test_fastaformat` | adapted | Both BioRuby fixtures detect as `"FASTA"` ([`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr)). |
-| `test_fastanumericformat` | adapted (partial) | The same numeric text is not detected as FASTA ("does not match numeric quality files"). Detecting it as QUAL waits for the QUAL format. |
+| `test_fastanumericformat` | adapted | Numeric text is detected as `"QUAL"`, not FASTA, and `.auto` reads it with `Bio::FastaNumericFormat` ([`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr), [`qual_spec.cr`](../spec/bio/db/fasta/qual_spec.cr)). |
 | All other formats (`test_genbank`, `test_embl`, `test_fastq`, `test_blast`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
 | `FlatFile.autodetect_file`, `autodetect_io`, `autodetect` | adapted | `Bio::FlatFile.detect(path_or_io)` and `.auto`, which read the head from their own buffer, so pipes and gzip input need no `peek`; unknown, ambiguous, and class-less formats raise `Bio::FormatDetectionError` ([`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr) "detection errors"). |
 
@@ -368,14 +408,14 @@ Contract: [`CONTRACTS.md`](../CONTRACTS.md#output-formats-and-entry-adapters).
 | --- | --- | --- | --- |
 | None for `sequence/format.rb`, `format_raw.rb` | `output(:name)` dispatch, `list_output_formats`, `:raw` | no upstream test | [`format_spec.cr`](../spec/bio/sequence/format_spec.cr): `output(:fasta)` matches the direct `Bio::Fasta::Writer` byte for byte and reads back as the same record; unknown names raise `Bio::UnknownFormatError`; case-insensitive names; registration and replacement; `:raw`. |
 | None for `sequence/adapter.rb` | `def_biosequence_adapter` field mapping | no upstream test | [`adapter_spec.cr`](../spec/bio/sequence/adapter_spec.cr): metadata, feature, and link mapping; `nil` to `nil` fields, empty lists, and linear topology; unmapped defaults; inherited use; owned lists; compile errors for unknown, duplicate, wrongly typed, or missing fields. |
-| `test/unit/bio/db/fasta/test_fasta_to_biosequence.rb` | FASTA adapter | adapted (partial) | See [above](#test_fasta_to_biosequencerb). `Bio::Fasta::Reader` yields `Bio::Sequence`, so FASTA needs no adapter. |
-| `test/unit/bio/db/fasta/test_format_qual.rb` (`output(:fasta_numeric)`, `output(:qual)`) | QUAL output formats | deferred | Registered with the QUAL writer. |
+| `test/unit/bio/db/fasta/test_fasta_to_biosequence.rb` | FASTA adapter | adapted (partial) | See [above](#test_fasta_to_biosequencerb). `Bio::FastaFormat#to_biosequence` adds header accessions to the reader's record. |
+| `test/unit/bio/db/fasta/test_format_qual.rb` (`output(:fasta_numeric)`, `output(:qual)`) | QUAL output formats | adapted (partial) | Registered by `bio/db/fasta`; see [above](#test_format_qualrb). |
 | `test/unit/bio/db/test_fastq.rb` (`test_to_biosequence`, `test_to_biosequence_and_output`, `test_roundtrip`) | FASTQ adapter and `output(:fastq_*)` | deferred | Registered with the FASTQ reader and writer (Phase 2); options such as `repeat_title` and `width` become typed formatter arguments. |
 | `test/unit/bio/db/genbank/test_genbank.rb` (`test_to_biosequence`) | GenBank adapter | deferred | GenBank reader is Phase 2; it maps fields with `def_to_biosequence`. |
 | `test/unit/bio/db/embl/test_embl_to_bioseq.rb` | EMBL adapter and `output(:embl)` round trip | deferred | EMBL reader and writer are Phase 2. |
 | `test/unit/bio/db/sanger_chromatogram/test_abif.rb`, `test_scf.rb` (`test_to_biosequence`) | Chromatogram adapters | deferred | Chromatogram readers are a later phase. |
 | BioRuby `NucFormatter`/`AminoFormatter` molecule-type lookup | Format choice by guessed molecule type | unsupported | The molecule type is never guessed (see [`sequence.cr`](../src/bio/sequence.cr) "Differences from BioRuby"); a formatter that cannot hold a record raises `ArgumentError`. |
-| `output_fasta(header, width)`, `Fasta_ncbi` formatter | FASTA header override and NCBI `lcl\|` headers | unsupported / deferred | A free header could not be read back unchanged; use `to_fasta(width)` or `Bio::Fasta::Formatter`. NCBI-style headers wait for Phase 2 defline support. |
+| `output_fasta(header, width)`, `Fasta_ncbi` formatter | FASTA header override and NCBI `lcl\|` headers | unsupported | A free header could not be read back unchanged; use `to_fasta(width)` or `Bio::Fasta::Formatter`. The `lcl\|` writer has no upstream test; headers written as read keep their NCBI IDs. |
 
 ## Crystal boundary specs
 
@@ -426,4 +466,15 @@ an HTTP body over loopback, typed detection errors and what they close, lenient 
 the splitter and parser, and bounded heap growth over a 64 MiB gzip stream from a pipe.
 [`tagged_spec.cr`](../spec/bio/db/tagged_spec.cr) covers repeated tags, subfields,
 continuations, CRLF, blank lines, EMBL sequence lines and `XX` runs, and error positions.
+[`defline_spec.cr`](../spec/bio/db/fasta/defline_spec.cr) covers empty and bare headers,
+headers with and without `>`, a leading `|`, uncontrolled IDs, ENA and versioned accessions,
+duplicate accessions, and UniProtKB isoform and name-only headers.
+[`qual_spec.cr`](../spec/bio/db/fasta/qual_spec.cr) covers negative and `Int32::MIN`/`MAX`
+scores, every invalid token shape and overflow (strict and lenient, with positions in the whole
+input), records without scores, 50,000-score records wrapped at 1 to 50,000 per line, CRLF and
+tabs, invalid UTF-8 headers, gzip and one-byte input through `.auto`, and pairing by entry ID
+and length. [`qual_writer_spec.cr`](../spec/bio/db/fasta/qual_writer_spec.cr) covers widths
+`nil`, 1, and narrower than a score, scale conversion both ways, unknown scales, empty
+records, and QUAL and FASTA+QUAL round trips. [`sequence_spec.cr`](../spec/bio/sequence_spec.cr)
+covers scores-only records through every transformation.
 No spec uses the network; the HTTP spec uses a server on `127.0.0.1`.

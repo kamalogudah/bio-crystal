@@ -45,7 +45,10 @@ module Bio
   # Every field but `seq` is optional and defaults to `nil` (or an empty list).
   # Parsers fill what their format holds. Lists are read-only `Slice`s:
   # writing to one raises. `quality_scores`, when present, has one score per
-  # residue.
+  # residue, except in a *scores-only* record: one with no residues, as read
+  # from a numeric QUAL file (`Bio::FastaNumericFormat`), may hold scores
+  # alone. Transformations keep or reverse its scores; slicing counts
+  # residues, so a slice of it has no scores.
   #
   # ## Quality scores
   #
@@ -202,7 +205,7 @@ module Bio
     getter other_seqids : Slice(DBLink)
 
     # Raises `ArgumentError` if *quality_scores* does not have one score per
-    # residue.
+    # residue. A record with no residues may hold any number of scores.
     def initialize(@seq : String, *, @entry_id : String? = nil, @definition : String? = nil,
                    @topology : Topology = Topology::Linear, @molecule_type : String? = nil,
                    features : Enumerable(Feature) = Slice(Feature).empty,
@@ -230,7 +233,7 @@ module Bio
       @classification = Bio.read_only(classification)
       @other_seqids = Bio.read_only(other_seqids)
       @quality_scores = scores = quality_scores.try { |list| Bio.read_only(list) }
-      if scores && scores.size != @seq.bytesize
+      if scores && scores.size != @seq.bytesize && !@seq.empty?
         raise ArgumentError.new("#{scores.size} quality scores for #{@seq.bytesize} residues")
       end
     end

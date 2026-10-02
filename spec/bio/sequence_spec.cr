@@ -204,6 +204,19 @@ describe Bio::Sequence do
       Bio::Sequence.new("", quality_scores: [] of Int32).quality_scores.try(&.to_a).should eq([] of Int32)
     end
 
+    it "lets a record without residues hold scores alone, as read from QUAL" do
+      scores_only = Bio::Sequence.new("", entry_id: "q1", quality_scores: [10, 20, 30], quality_score_type: :phred)
+
+      scores_only.quality_scores.try(&.to_a).should eq([10, 20, 30])
+      scores_only.upcase.quality_scores.should eq(scores_only.quality_scores)
+      scores_only.reverse.quality_scores.try(&.to_a).should eq([30, 20, 10])
+      scores_only.mask_with_quality_score(20, 'N').should eq(scores_only)
+      scores_only.convert_quality_scores(:solexa).quality_scores.try(&.to_a).should eq([10, 20, 30])
+      scores_only[0, 2].quality_scores.try(&.to_a).should eq([] of Int32)
+      scores_only.copy_with(seq: "ACG").seq.should eq("ACG")
+      expect_raises(ArgumentError, /3 quality scores for 2 residues/) { scores_only.copy_with(seq: "AC") }
+    end
+
     describe "what transformations keep" do
       it "keeps everything when residues stay in place" do
         [full.upcase, full.downcase, full.forward_complement].each do |result|

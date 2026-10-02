@@ -7,7 +7,7 @@ module Bio::FlatFile
   # their file is required, so `.default` knows every class in the program:
   #
   # ```
-  # Bio::FlatFile::AutoDetect.default.names # => ["FASTA"]
+  # Bio::FlatFile::AutoDetect.default.names # => ["FASTA", "QUAL"]
   # ```
   #
   # It never guesses. Unknown and ambiguous input raise the detector's

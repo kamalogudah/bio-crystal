@@ -42,7 +42,7 @@ module Bio::Fasta
 
     # Writes *record* and returns `self`.
     def write(record : Bio::Sequence) : self
-      header = header_for(record)
+      header = Fasta.header_for(record)
       residues = record.seq.to_slice
       if invalid = residues.index { |byte| BYTE_CLASS.unsafe_fetch(byte) != BYTE_RESIDUE }
         raise ArgumentError.new("Cannot write FASTA record #{record.entry_id.inspect}: " \
@@ -69,27 +69,6 @@ module Bio::Fasta
     # :ditto:
     def <<(record : Bio::Sequence | Bio::DB) : self
       write(record)
-    end
-
-    private def header_for(record : Bio::Sequence) : String
-      entry_id = record.entry_id
-      if entry_id && (entry_id.empty? || entry_id.each_byte.any?(&.unsafe_chr.ascii_whitespace?))
-        raise ArgumentError.new("Cannot write FASTA record: entry ID #{entry_id.inspect} is empty or contains whitespace")
-      end
-
-      definition = record.definition.try { |text| String.new(Fasta.strip_ascii(text.to_slice)) }
-      definition = nil if definition.try &.empty?
-      if definition && (definition.includes?('\n') || definition.includes?('\r'))
-        raise ArgumentError.new("Cannot write FASTA record #{entry_id.inspect}: definition contains a line break")
-      end
-
-      if definition.nil?
-        entry_id || ""
-      elsif entry_id.nil? || Fasta.first_word(definition) == entry_id
-        definition
-      else
-        "#{entry_id} #{definition}"
-      end
     end
   end
 

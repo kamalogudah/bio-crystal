@@ -23,8 +23,9 @@ roadmap is planned, not implemented.
 | Sequence record | `Bio::Sequence` (residues, identifiers, accessions, organism, features, references, database links, quality scores, topology; slicing, `subseq`, `window_search`, `composition`, `total`, `randomize`, `splice`, complements, translation) | available |
 | Coordinates | `Bio::Span`, `Bio::Strand`, `Bio::Topology` (zero-based, half-open; one-based conversion) | available |
 | Entry base class | `Bio::DB` (`entry_id`, `definition`, `to_biosequence`) | available |
-| Format detection | `Bio::FormatDetector` (FASTA registered) | available |
+| Format detection | `Bio::FormatDetector` (FASTA and QUAL registered) | available |
 | FASTA read, transform, write | `Bio::Fasta::Reader` (strict or lenient), `Bio::Fasta::Writer`, `Bio::Sequence#to_fasta` | available |
+| FASTA headers and QUAL | `Bio::FastaDefline` (NCBI, EMBL/ENA, UniProtKB, and KEGG deflines), `Bio::FastaNumericFormat` (numeric QUAL), `Bio::Fasta::QualWriter`, `output(:qual)` | available |
 | Nucleotide, amino acid, and codon data | `Bio::NucleicAcid` (IUPAC codes, complements, weights, `to_re`), `Bio::AminoAcid` (1/3-letter codes, names, weights), `Bio::CodonTable` (all 27 NCBI genetic codes) | available |
 | Nucleic and amino acid sequences | `Bio::Sequence::NA` (complements, six-frame translation, GC metrics, weight, names, DNA/RNA), `Bio::Sequence::AA` (weight, codes, names) | available |
 | Features and database links | `Bio::Feature` (key, INSDC location text parsed by `#locations`, repeated and flag qualifiers with INSDC quoting, `db_xrefs`), `Bio::Sequence#splice(feature)`, `Bio::Sequence::DBLink` (`/db_xref` and EMBL/UniProt `DR` lines) | available |
@@ -96,6 +97,23 @@ runnable filter:
 
 ```sh
 crystal run examples/fasta_transform.cr -- spec/fixtures/fasta/example1.txt 500
+```
+
+`Bio::FastaDefline` reads the identifiers in a header, and `Bio::FastaNumericFormat` reads
+numeric QUAL files, whose scores pair with their FASTA records:
+
+```crystal
+entry = Bio::FastaFormat.new(">gi|5|ref|NP_000002.2| example protein [Homo sapiens]\nMSGE\n")
+entry.gi                                 # => "5"
+entry.accession                          # => "NP_000002"
+entry.to_biosequence.primary_accession   # => "NP_000002"
+Bio::FastaDefline.new(">sp|P04637|P53_HUMAN Cellular tumor antigen p53 OS=Homo sapiens OX=9606 GN=TP53 PE=1 SV=4")
+  .uniprot.try(&.gene)                   # => "TP53"
+
+scores = Bio::FastaNumericFormat.new(">r1\n40 40 30 12\n")
+read = scores.apply_to(Bio::Sequence.new("ACGT", entry_id: "r1"), :phred)
+read.mask_with_quality_score(20, 'N').seq # => "ACGN"
+read.to_qual                              # => ">r1\n40 40 30 12\n"
 ```
 
 ### Coordinates and format detection
