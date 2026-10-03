@@ -311,6 +311,70 @@ feature tables element by element, the documented lossy joins, GenBank → EMBL 
 multi-record files, rewrapped input, and bounded heap growth over a 32 MiB stream read through
 `Bio::FlatFile` and written back.
 
+## GFF3
+
+Read at the pinned BioRuby commit; no test source or data copied. `test_gff.rb` builds its
+records from inline text rather than fixture files; the GFF3 cases are restated in
+[`bioruby_spec.cr`](../spec/bio/db/gff3/bioruby_spec.cr) with original records of the same shape
+(escaped tags and values, multi-valued `Parent`, `Target`, `Gap`, an embedded FASTA tail), and
+no fixture is imported. GFF2 and GTF are deferred, as is a GFF3 writer, so the cases that read
+GFF2 or check `to_s`, escaping for output, or setters are not adapted.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/db/test_gff.rb` (`TestGFF3*`) | `Bio::GFF::GFF3` file, records, escaping, `Target`, sequence regions, directives | adapted (partial) | [`bioruby_spec.cr`](../spec/bio/db/gff3/bioruby_spec.cr); per-case status below. |
+| `test/unit/bio/db/test_gff.rb` (`TestGFF`, `TestGFFRecord`, `TestGFFRecordConstruct`) | GFF version 1 | deferred | GFF1 and GFF2 are not read; `##gff-version 2` raises. |
+| `test/unit/bio/db/test_gff.rb` (`TestGFF2`, `TestGFF2Record`, `TestGFF2RecordEmpty`, `TestGFF2ComplexAttributes`, `TestGFF2MetaData`) | GFF2 and GTF | deferred | As GFF1; kept for later coverage. |
+| `lib/bio/db/gff.rb` (GFF3 writer, `Record#to_s`) | Writing GFF3 | deferred | No writer yet; records convert to `Bio::Feature` for the GenBank and EMBL writers instead. |
+
+### `test_gff.rb` GFF3 cases
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestGFF3#test_const_version`, `test_gff_version` | adapted | `Bio::GFF3::VERSION` is `3`; `Reader#version` is the text of the line (`"3"`, `"3.1.26"`). |
+| `TestGFF3#test_sequence_regions` | adapted | `Reader#sequence_regions`; coordinates are a zero-based `Bio::Span`. |
+| `TestGFF3#test_records` | adapted | Records compared field by field; `.` source, score, and phase are `nil`, the strand a `Bio::Strand` (`.` is `Unstranded`, BioRuby `nil`), and `Parent=a,b` one `Attribute` with two values (BioRuby: two pairs). `Target` is also parsed into `#targets`; `Gap` stays text. |
+| `TestGFF3#test_sequences` | adapted | `Reader#sequences` reads the `##FASTA` tail; the residues are compared directly instead of by SHA-1. |
+| `TestGFF3#test_to_s` | deferred | GFF3 writer. |
+| `TestGFF3Record#test_seqname` ... `test_frame`, `test_id` | adapted | `seqid`, `source`, `type`, `span` (zero-based; BioRuby one-based `start` and `end`), `score`, `strand`, `phase`. |
+| `TestGFF3Record#test_attributes` | adapted | Escaped tags (`memo%3D...`) and values (`%3B`, `%25`, `%09`, `%2C`) unescape as upstream; the two `Target` values are also parsed, ids with escaped spaces and commas read whole. |
+| `TestGFF3Record#test_to_s`, `test_to_s_attr_order_changed` | deferred | GFF3 writer; `sort_attributes_by_tag!` is a setter (records are immutable). |
+| `TestGFF3RecordMisc#test_attributes_none` | adapted | An empty ninth column has no attributes. A line of eight columns raises in strict mode (GFF3 requires nine) and reads without attributes in lenient mode. |
+| `TestGFF3RecordMisc#test_attributes_one`, `test_attributes_with_escaping`, `test_score`, `test_phase`, `test_id_set` (reading) | adapted | Values read as upstream; the setter halves are unsupported (records are immutable). |
+| `TestGFF3RecordMisc#test_id_replace` | unsupported | `id=` setter; records are immutable. |
+| `TestGFF3RecordMisc#test_id_multiple`, `test_id_multiple2` | adapted | Upstream notes two IDs are illegal; strict mode raises, lenient mode keeps both values and `id` is the first. Setting and writing are unsupported. |
+| `TestGFF3RecordMisc#test_initialize_9` | adapted | `Record.new(seqid, type, span, source:, attributes:)`. |
+| `TestGFF3RecordMisc#test_to_s_void` | unsupported | A record needs a seqid, type, and span; there is no empty record to write. |
+| `TestGFF3RecordEscape#test_unescape` | adapted | `Bio::GFF3.unescape`; invalid escapes and non-UTF-8 results raise. |
+| `TestGFF3RecordEscape#test_escape`, `test_escape_attribute`, `test_escape_seqid` | deferred | Escaping for output belongs to the writer. |
+| `TestGFF3RecordTarget#test_parse`, `test_target_id`, `test_start`, `test_end`, `test_strand` | adapted | `Bio::GFF3::Target.parse` takes the unescaped value and reads fields from the end; a target without a strand is `Unstranded` (BioRuby `nil`). The all-`nil` target is unsupported: a `Target` needs an id and a span. |
+| `TestGFF3RecordTarget#test_to_s` | deferred | GFF3 writer. |
+| `TestGFF3RecordGap` (all) | deferred | `Gap` alignment processing (`process_sequences_*`, `new_from_sequences_*`) is not ported; the value is kept as text. |
+| `TestGFF3SequenceRegion#test_parse`, `test_seqid`, `test_start`, `test_end` | adapted | `Bio::GFF3::SequenceRegion.parse`, seqid unescaped. The all-`nil` region raises (`##sequence-region` without fields is malformed). |
+| `TestGFF3SequenceRegion#test_to_s` | deferred | GFF3 writer. |
+| `TestGFF3MetaData#test_parse`, `test_directive`, `test_data` | adapted | `Bio::GFF3::Directive` (`name`, `data`). |
+
+### GFF3 boundary specs
+
+[`reader_spec.cr`](../spec/bio/db/gff3/reader_spec.cr) covers every column, `.` fields,
+each strand symbol and phase, a `CDS` without a phase, score notations, coordinates past
+`Int32`, one-base features, repeated tags and comma-separated values, empty values and extra
+`;`, escapes in every column (tags, values, separators, UTF-8), reserved attributes
+(`Derives_from`, `Is_circular`, `Dbxref`, `Gap`), `Target` ids with escaped spaces, every
+directive and comment form, directives kept while streaming, empty input, CRLF and a last line
+without a line break, every input chunk size, gzip and paths, closing, `max_line_size`, each
+malformed column with its line, byte offset, and entry ID, unsupported versions in both modes,
+every lenient recovery with its warning, detection, and bounded heap growth over a 24 MiB
+stream. [`feature_spec.cr`](../spec/bio/db/gff3/feature_spec.cr) covers multi-line features
+(phases kept per line, reverse-strand joins in biological order, mixed strands), several
+parents, forward references, `Derives_from`, roots and children, `###` ending a block and its
+references, lines sharing an `ID` across seqids or types, unresolved `Parent` and
+`Derives_from` in strict and lenient mode, and conversion to `Bio::Feature`.
+[`fasta_spec.cr`](../spec/bio/db/gff3/fasta_spec.cr) covers `##FASTA` and an implicit `>` start,
+skipping unread feature lines (still checked), no FASTA section, features attached by seqid
+and `Is_circular`, spliced and translated CDSs, FASTA errors with whole-file positions in
+strict and lenient mode, every chunk size, and gzip.
+
 ## Data tables
 
 Upstream tests for `Bio::NucleicAcid`, `Bio::AminoAcid`, and `Bio::CodonTable`, read at the

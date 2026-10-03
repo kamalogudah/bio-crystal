@@ -155,6 +155,15 @@ private SELECTIVE_PROGRAMS = {
     Bio::FlatFile.auto(IO::Memory.new(text), &.first.as(Bio::UniProtKB).aaseq)
     Bio::SwissProt.new(text).synonyms + Bio::TrEMBL.new(text).synonyms + Bio::SPTR.new(text).synonyms
     CRYSTAL
+  "bio-crystal/bio/db/gff3" => <<-'CRYSTAL',
+    text = "##gff-version 3\nc\t.\tCDS\t1\t3\t.\t+\t0\tID=x;Parent=m\nc\t.\tmRNA\t1\t3\t.\t+\t.\tID=m\n##FASTA\n>c\nATG\n"
+    reader = Bio::GFF3::Reader.new(IO::Memory.new(text))
+    reader.first.span.to_one_based
+    reader.sequence_regions + [Bio::GFF3::SequenceRegion.parse("##sequence-region c 1 3")]
+    Bio::GFF3::Reader.new(IO::Memory.new(text)).blocks.first.children(Bio::GFF3::Feature.new([Bio::GFF3::Record.new("c", "mRNA", Bio::Span.new(0, 3), attributes: [Bio::GFF3::Attribute.new("ID", "m")])]))
+    Bio::GFF3::Reader.new(IO::Memory.new(text)).annotated_sequences.first.features.first.locations
+    Bio::GFF3.unescape("a%3Bb") + Bio::GFF3::Target.parse("t 1 3 +").target_id + Bio::FormatDetector.default.detect(text)
+    CRYSTAL
   "bio-crystal/bio/db/fasta/defline" => <<-CRYSTAL,
     defline = Bio::FastaDefline.new(">gi|671595|emb|CAA85678.1| rubisco [Perovskia abrotanoides]")
     defline.get("emb")

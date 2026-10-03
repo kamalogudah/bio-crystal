@@ -110,6 +110,23 @@ module Bio::FlatFile
       true
     end
 
+    # Copies up to `slice.size` unread bytes into *slice* and consumes them.
+    # Returns how many were copied, `0` only at the end of the input.
+    # `#line_number` advances past every `\n` copied.
+    #
+    # A parser uses it to hand the rest of its input to another reader, as
+    # `Bio::GFF3::Reader` does with an embedded FASTA section.
+    def read(slice : Bytes) : Int32
+      return 0 if slice.empty? || !fill
+
+      count = Math.min(slice.size, @limit - @pos)
+      chunk = @buffer[@pos, count]
+      slice.copy_from(chunk.to_unsafe, count)
+      @line_number += chunk.count('\n'.ord.to_u8)
+      @pos += count
+      count
+    end
+
     # Consumes the next line without keeping it. Returns `false` at the end of
     # the input.
     def skip_line : Bool

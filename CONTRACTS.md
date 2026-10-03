@@ -87,8 +87,17 @@ Expected ',' or ')' after a location, found number 3 at column 11 of "join(1..2 
 Not supported: within-positions (`(102.110)`, `102.110`), `one-of(...)`, `gap(...)`,
 `bond(...)`, `group(...)`, and a `replace` sequence that is not letters only.
 
+### GFF3 coordinates
+
+`Bio::GFF3::Reader` converts the `start` and `end` columns with `Span.from_one_based` where it
+parses a line, and nowhere else: `chr1 . gene 1000 9000 . - .` is the span `999...9000` with
+strand `Reverse`. The strand column maps to `Bio::Strand` one to one, and `start` must not
+exceed `end`. `##sequence-region` and `Target` coordinates convert the same way. A zero-length
+feature (GFF3 writes an insertion site with `start == end`) reads as the base it names.
+
 Specs: [`coordinates_spec.cr`](spec/bio/coordinates_spec.cr),
-[`location_spec.cr`](spec/bio/location_spec.cr).
+[`location_spec.cr`](spec/bio/location_spec.cr),
+[GFF3 `reader_spec.cr`](spec/bio/db/gff3/reader_spec.cr).
 
 ## Features, qualifiers, and database links
 
@@ -124,6 +133,11 @@ database. Both are immutable values; their lists are read-only `Slice`s copied a
   splitting at the first `:`; `DBLink#to_db_xref` writes it back. `DBLink.parse_embl_dr_line`
   (secondary text kept as one field) and `.parse_uniprot_dr_line` (each `;` a new field) read
   `DR` lines.
+- **From GFF3**: `Bio::GFF3::Record#to_feature` and `Bio::GFF3::Feature#to_feature` use the
+  type as `feature`, write the span as INSDC text (`a..b`, a single base as `a`,
+  `complement(...)` on the reverse strand; the lines of a multi-line feature as one
+  `join(...)` in biological order), and add one quoted qualifier per attribute value, in
+  order. The source, score, phase, and a `.` or `?` strand stay on the GFF3 record.
 - **Through sequence transformations**: features are kept by changes that do not move residues
   (`copy_with`, case changes, `forward_complement`, one-character masks) and dropped by those
   that do (see `Bio::Sequence`). Mapping locations through slices and reverse complements is
@@ -171,7 +185,8 @@ feature-table writer, and both readers use one feature-table parser.
    `quoted?`) element by element, and `database`, `id`, and `secondary_ids` of each link.
 
 Specs: [`feature_spec.cr`](spec/bio/feature_spec.cr),
-[`dblink_spec.cr`](spec/bio/sequence/dblink_spec.cr).
+[`dblink_spec.cr`](spec/bio/sequence/dblink_spec.cr),
+[GFF3 `feature_spec.cr`](spec/bio/db/gff3/feature_spec.cr).
 
 ## Sequence ownership and lifetimes
 
@@ -224,6 +239,10 @@ is required. Detection never guesses:
   apart (`bp` or `rc` for GenBank, `aa` for GenPept), so they never both match.
 - `"EMBL"` and `"UniProtKB"` start with an `ID` line ending in the length; its unit tells them
   apart (`BP` for EMBL, `AA` for UniProtKB).
+- `"GFF3"` starts with `##gff-version 3` (or `3.x`); other versions, such as GFF2, do not match.
+  A GFF3 file is one annotation set rather than a stream of entries, so it has no
+  `Bio::FlatFile` entry class: `Bio::FlatFile.auto` raises `Bio::FormatDetectionError` naming
+  it, and `Bio::GFF3::Reader` reads it.
 
 ```crystal
 detector = Bio::FormatDetector.default
@@ -322,10 +341,12 @@ parser documents a strict/lenient table. For FASTA (`Bio::Fasta`, log source `bi
 | Invalid byte in a sequence line | raises | drops the byte; one warning per line |
 | Header that is not valid UTF-8 | raises | replaces invalid bytes with U+FFFD |
 
-`Bio::Fastq`, `Bio::GenBank`, `Bio::EMBL`, and `Bio::UniProtKB` document their own tables in the
-same form; GenBank's covers LOCUS lines, feature tables, references, DBLINK items, and sequence
+`Bio::Fastq`, `Bio::GenBank`, `Bio::EMBL`, `Bio::UniProtKB`, and `Bio::GFF3` document their own
+tables in the same form; GenBank's covers LOCUS lines, feature tables, references, DBLINK items, and sequence
 lines, and EMBL's the `ID`, `DT`, reference, `DR`, feature, `SQ`, and sequence lines, including
-residue counts and both declared lengths.
+residue counts and both declared lengths. GFF3's covers each column, attributes, `%` escapes,
+directives, multi-line features, and `Parent` links; its entry ID is the line's `ID`, and the
+embedded `##FASTA` section reports `Bio::Fasta` errors with positions in the whole file.
 
 Lenient mode never hides I/O errors and parses well-formed input exactly as strict mode does.
 
@@ -392,12 +413,19 @@ Through `Bio::FastaFormat` and `Bio::FastaNumericFormat`, a parse → `to_bioseq
 parse round trip gives back equal entries and equal records (header identifiers included),
 because the header is written back unchanged.
 
+GFF3 has no entry class and no writer yet. `Bio::GFF3::Reader#annotated_sequences` gives each
+record of the `##FASTA` section as `Bio::Fasta::Reader` reads it, with `features` set to the
+GFF3 features whose seqid is its `entry_id` (converted as in
+[Features](#features-qualifiers-and-database-links)), and `topology` `Circular` when one of them
+has `Is_circular=true`. Features of a seqid without a sequence are dropped.
+
 Specs: [`db_spec.cr`](spec/bio/db_spec.cr), [`writer_spec.cr`](spec/bio/db/fasta/writer_spec.cr),
 [GenBank `round_trip_spec.cr`](spec/bio/db/genbank/round_trip_spec.cr),
 [EMBL `round_trip_spec.cr`](spec/bio/db/embl/round_trip_spec.cr),
 [`round_trip_spec.cr`](spec/bio/db/fasta/round_trip_spec.cr),
 [`format_spec.cr`](spec/bio/db/fasta/format_spec.cr),
-[`qual_writer_spec.cr`](spec/bio/db/fasta/qual_writer_spec.cr).
+[`qual_writer_spec.cr`](spec/bio/db/fasta/qual_writer_spec.cr),
+[GFF3 `fasta_spec.cr`](spec/bio/db/gff3/fasta_spec.cr).
 
 ## Output formats and entry adapters
 

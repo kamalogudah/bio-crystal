@@ -80,4 +80,21 @@ describe Bio::FlatFile::Buffer do
     input.peek(10).should be_empty
     input.read_line(IO::Memory.new).should be_false
   end
+
+  it "reads the rest of the input as raw bytes after a line, counting line breaks" do
+    [1, 3, 100].each do |chunk|
+      input = buffer("head\nab\ncd\nef", chunk)
+      input.skip_line
+      rest = IO::Memory.new
+      slice = Bytes.new(3)
+      while (count = input.read(slice)) > 0
+        rest.write(slice[0, count])
+      end
+
+      rest.to_s.should eq("ab\ncd\nef")
+      {input.line_number, input.byte_offset}.should eq({4, 13})
+      input.read(slice).should eq(0)
+      input.read(Bytes.empty).should eq(0)
+    end
+  end
 end

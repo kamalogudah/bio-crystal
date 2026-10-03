@@ -21,6 +21,12 @@ behavior with observed outputs without using its implementation as a template.
 Review any BioJava-inspired contribution against this rule. A public database
 record found in a BioJava test still needs its own provenance and rights check.
 
+GFF3 (`Bio::GFF3`) imports nothing. BioRuby's `test/unit/bio/db/test_gff.rb` was read at
+the pinned commit only to inventory its cases; it builds its records from inline text, and the
+specs restate those cases with original records (see [`coverage.md`](coverage.md#gff3)). The
+format follows the Sequence Ontology GFF3 specification (version 1.26); no BioJava source was
+consulted.
+
 ## Imported files
 
 All checksums are SHA-256 of the exact upstream bytes. The selected BioRuby

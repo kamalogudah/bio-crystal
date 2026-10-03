@@ -23,7 +23,7 @@ roadmap is planned, not implemented.
 | Sequence record | `Bio::Sequence` (residues, identifiers, accessions, organism, features, references, database links, quality scores, topology; slicing, `subseq`, `window_search`, `composition`, `total`, `randomize`, `splice`, complements, translation) | available |
 | Coordinates | `Bio::Span`, `Bio::Strand`, `Bio::Topology` (zero-based, half-open; one-based conversion) | available |
 | Entry base class | `Bio::DB` (`entry_id`, `definition`, `to_biosequence`) | available |
-| Format detection | `Bio::FormatDetector` (FASTA, QUAL, FASTQ, GenBank, GenPept, EMBL, and UniProtKB registered) | available |
+| Format detection | `Bio::FormatDetector` (FASTA, QUAL, FASTQ, GenBank, GenPept, EMBL, UniProtKB, and GFF3 registered) | available |
 | FASTA read, transform, write | `Bio::Fasta::Reader` (strict or lenient), `Bio::Fasta::Writer`, `Bio::Sequence#to_fasta` | available |
 | FASTA headers and QUAL | `Bio::FastaDefline` (NCBI, EMBL/ENA, UniProtKB, and KEGG deflines), `Bio::FastaNumericFormat` (numeric QUAL), `Bio::Fasta::QualWriter`, `output(:qual)` | available |
 | Nucleotide, amino acid, and codon data | `Bio::NucleicAcid` (IUPAC codes, complements, weights, `to_re`), `Bio::AminoAcid` (1/3-letter codes, names, weights), `Bio::CodonTable` (all 27 NCBI genetic codes) | available |
@@ -38,6 +38,7 @@ roadmap is planned, not implemented.
 | GenBank read and write | `Bio::GenBank` and `Bio::GenPept` entries (LOCUS through ORIGIN, wrapped fields, feature tables with qualifiers, references, DBLINK; strict or lenient), `Bio::RefSeq` and `Bio::DDBJ` aliases, `Bio::GenBank::Writer`, `output(:genbank)` | available |
 | EMBL read and write | `Bio::EMBL` entries (both `ID` layouts, `DT` releases, wrapped fields, references with `RX`/`RG`, `DR`, feature tables; strict or lenient), `Bio::EMBL::Writer`, `output(:embl)` | available |
 | UniProtKB read | `Bio::UniProtKB` entries (`ID`, `DT`, structured `DE`, `GN`, `OX`, `OH`, references, `CC` topics, `DR`, `PE`, both `FT` layouts, `SQ`; evidence tags removed; strict or lenient), `Bio::SPTR`, `Bio::SwissProt`, `Bio::TrEMBL`, `Bio::UniProt` aliases; no UniProtKB writer | available |
+| GFF3 read | `Bio::GFF3::Reader` (streaming feature lines with one-based coordinates converted to `Bio::Span`, escaped attributes, strand and phase, directives, `Target`; strict or lenient), `Bio::GFF3::Block` (multi-line features, `Parent` and `Derives_from` resolved between `###`), conversion to `Bio::Feature`, the `##FASTA` section with features attached; GFF2, GTF, and a GFF3 writer not yet | available |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
@@ -221,6 +222,46 @@ recovered from with `lenient: true`. Writing a parsed EMBL record and reading it
 equal record, and GenBank records convert to EMBL and back. The `Bio::UniProtKB` docs list the
 BioRuby features not ported (structured readers for individual comment topics, evidence tags as
 values, the `HI` line, a UniProtKB writer).
+
+### GFF3
+
+`Bio::GFF3::Reader` streams the feature lines of a GFF3 file one at a time, holding only the
+current line. Coordinates become zero-based, half-open `Bio::Span`s with the strand column as
+their strand; attributes are unescaped, with repeated tags and comma-separated values kept in
+order.
+
+```crystal
+Bio::GFF3::Reader.open("annotation.gff3.gz") do |reader|
+  reader.each do |record|
+    record.span.to_one_based # => {1000, 9000}, as written in the file
+    record.span.to_range     # => 999...9000
+    record.parent_ids        # => ["mrna1"]
+  end
+  reader.sequence_regions # the ##sequence-region directives read so far
+end
+
+# Multi-line features and Parent links, resolved between ### directives.
+Bio::GFF3::Reader.open("annotation.gff3") do |reader|
+  reader.each_block do |block|
+    block.roots.each do |gene|
+      block.children(gene).each { |mrna| puts "#{gene.id} -> #{mrna.id}" }
+    end
+    block["cds1"].to_feature.position # => "complement(join(150..200,650..900))"
+  end
+end
+
+# The ##FASTA section, with each sequence's features attached.
+Bio::GFF3::Reader.open("genome.gff3") do |reader|
+  reader.annotated_sequences.each do |seq|
+    seq.features.each { |feature| puts seq.splice(feature).translate.seq if feature.feature == "CDS" }
+  end
+end
+```
+
+Malformed columns, attributes, escapes, and directives raise `Bio::ParseError` with their line,
+byte offset, and the line's `ID`, or are logged to `bio.gff3` and recovered from with
+`lenient: true`; the `Bio::GFF3` docs list each case. GFF2, GTF, and writing GFF3 are not
+supported yet.
 
 ### Coordinates and format detection
 

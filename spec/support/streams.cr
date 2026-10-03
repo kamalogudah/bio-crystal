@@ -234,3 +234,46 @@ class SyntheticEMBLIO < IO
     @record += 1
   end
 end
+
+# Read-only `IO` that generates a GFF3 file on demand without holding the
+# whole stream: the version line, then *records* exon lines on `chr1`, line
+# *n* being `exon<n>` at `10n + 1..10n + 9` with `Parent=mrna<n / 10>` and an
+# escaped `Note`. Pass `records: nil` for an endless stream.
+class SyntheticGFF3IO < IO
+  # Total bytes handed out by `read` so far.
+  getter bytes_produced = 0_i64
+
+  @pending = IO::Memory.new
+  @record = 0_i64
+  @header = true
+
+  def initialize(*, @records : Int64? = nil)
+  end
+
+  def read(slice : Bytes) : Int32
+    if @pending.pos == @pending.size
+      return 0 if (records = @records) && @record >= records
+      generate_line
+    end
+    count = @pending.read(slice)
+    @bytes_produced += count
+    count
+  end
+
+  def write(slice : Bytes) : NoReturn
+    raise IO::Error.new("SyntheticGFF3IO is read-only")
+  end
+
+  private def generate_line : Nil
+    @pending.clear
+    if @header
+      @pending << "##gff-version 3\n"
+      @header = false
+    end
+    start = @record * 10 + 1
+    @pending << "chr1\tsynthetic\texon\t" << start << '\t' << start + 8 << "\t.\t+\t.\tID=exon" << @record
+    @pending << ";Parent=mrna" << @record // 10 << ";Note=synthetic%20exon%3B" << @record << '\n'
+    @pending.rewind
+    @record += 1
+  end
+end
