@@ -398,6 +398,8 @@ crystal docs                           # API docs into ./docs (open docs/index.h
 BIO_NETWORK=1 crystal spec --tag network   # specs that contact remote services
 bench/fasta.sh                         # FASTA throughput and peak-memory benchmark
 bench/fastq.sh                         # FASTQ throughput and peak-memory benchmark
+bench/genbank.sh                       # GenBank throughput and peak-memory benchmark
+bench/compare.sh                       # all three formats against pinned BioRuby and Biopython
 ```
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the offline specs on Linux and

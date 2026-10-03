@@ -1,14 +1,10 @@
 #!/bin/sh
-# Builds the FASTQ benchmark, generates the small and large corpora, and runs
-# each mode in its own process. Usage: bench/fastq.sh [RESULTS_FILE]
+# Builds the FASTQ benchmark, generates and checks the small and large corpora,
+# and runs each mode in its own process. Usage: bench/fastq.sh [RESULTS_FILE]
 set -eu
 cd "$(dirname "$0")/.."
 
-mkdir -p bin bench/data
-crystal build --release bench/fastq.cr -o bin/bench_fastq
-
-[ -f bench/data/small.fq ] || bin/bench_fastq generate bench/data/small.fq 5000 50 300 42
-[ -f bench/data/large.fq ] || bin/bench_fastq generate bench/data/large.fq 250000 50 300 42
+bench/corpora.sh fastq
 
 {
   echo "command: bench/fastq.sh ($(date -u +%Y-%m-%dT%H:%M:%SZ))"

@@ -643,6 +643,18 @@ Contract: [`CONTRACTS.md`](../CONTRACTS.md#output-formats-and-entry-adapters).
 | BioRuby `NucFormatter`/`AminoFormatter` molecule-type lookup | Format choice by guessed molecule type | unsupported | The molecule type is never guessed (see [`sequence.cr`](../src/bio/sequence.cr) "Differences from BioRuby"); a formatter that cannot hold a record raises `ArgumentError`. |
 | `output_fasta(header, width)`, `Fasta_ncbi` formatter | FASTA header override and NCBI `lcl\|` headers | unsupported | A free header could not be read back unchanged; use `to_fasta(width)` or `Bio::Fasta::Formatter`. The `lcl\|` writer has no upstream test; headers written as read keep their NCBI IDs. |
 
+## Benchmarks
+
+Read at the pinned BioRuby commit and in the installed `bio` 2.0.6 gem and Biopython 1.88; no
+source copied. Neither project has a benchmark or performance test for FASTA, FASTQ, or GenBank,
+so nothing is adapted; [`bench/`](../bench/README.md) is original. The baselines run each
+library's public API ([`bioruby.rb`](../bench/bioruby.rb), [`biopython.py`](../bench/biopython.py)).
+
+| Upstream path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| BioRuby `sample/benchmark_clustalw_report.rb` | ClustalW report parsing speed | unsupported | ClustalW reports are not ported yet (Phase 5); not a FASTA/FASTQ/GenBank benchmark. |
+| BioRuby `test/`, Biopython `Tests/` | Unit tests only | no upstream test | [`corpus_spec.cr`](../spec/bench/corpus_spec.cr) regenerates the small FASTA, FASTQ, and GenBank corpora and checks them against [`bench/corpora.sha256`](../bench/corpora.sha256); checks that the GenBank corpus reads back strictly, with each CDS inside its gene and a `/translation` of one residue per codon less the stop; and checks that every corpus in `bench/corpora.sh` has a pinned checksum. |
+
 ## Crystal boundary specs
 
 [`reader_spec.cr`](../spec/bio/db/fasta/reader_spec.cr) covers empty and blank

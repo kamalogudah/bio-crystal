@@ -1,0 +1,4 @@
+# Biopython baseline for bench/biopython.py. Not a dependency of the shard.
+# requirements.txt pins it and its dependencies with hashes:
+#   uv pip compile --generate-hashes --python-version 3.13 bench/baselines/requirements.in -o bench/baselines/requirements.txt
+biopython==1.88
