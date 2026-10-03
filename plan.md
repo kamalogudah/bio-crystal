@@ -113,7 +113,8 @@ compile times low; `require "bio-crystal"` pulls in everything.
   Uses a pluggable **splitter** (delimiter-based, or format-specific for FASTQ/ABIF).
 - `Bio::Command` — safe external-program execution (argument arrays, never shell strings).
 
-Before expanding beyond FASTA, document and test these shared contracts:
+Before expanding beyond FASTA, document and test these shared contracts (settled in
+[`CONTRACTS.md`](CONTRACTS.md) and applied to the Phase 0 types):
 
 - **Coordinates**: use zero-based, half-open sequence ranges internally; convert explicitly
   at INSDC, GFF, BED, and other sequence-format boundaries. Model PDB residue numbering
@@ -175,10 +176,10 @@ the coverage backlog. File paths refer to BioRuby `lib/bio/`.
 - [ ] Rename module to `Bio`, add `src/bio.cr`, errors, version constant.
 - [x] Add `LICENSES/provenance.md`; pin upstream commits and record licenses before imports.
 - [x] Copy only the FASTA fixtures used by the first slice, with their notices.
-- [ ] CI pipeline, formatter, ameba, docs build.
-- [ ] Spec helpers: `fixture_path`, `fixture_io`, network tag.
-- [ ] README: scope, status table, contribution guide.
-- [ ] **First complete slice**: public sequence representation, `IO`-based FASTA reader,
+- [x] CI pipeline, formatter, ameba, docs build.
+- [x] Spec helpers: `fixture_path`, `fixture_io`, network tag.
+- [x] README: scope, status table, contribution guide.
+- [x] **First complete slice**: public sequence representation, `IO`-based FASTA reader,
       FASTA writer, structured parse errors, tests, and a reproducible benchmark. Test
       bounded memory across a multi-record file and parse → write → parse semantics.
 
@@ -226,11 +227,13 @@ subformats in the table can follow incrementally.
 | `db/embl/*` (embl, sptr, uniprotkb, swissprot, trembl, uniprot, common, format_embl) | `Bio::EMBL`, `Bio::UniProtKB` (aliases `SPTR`, `SwissProt`, `TrEMBL`) + writer |
 
 Additional deliverables:
-- [ ] Transparent gzip input (`Compress::Gzip`) detected by magic bytes.
-- [ ] `Bio::FlatFile.auto(path) { |entry| ... }` and `Bio::FlatFile.open(Bio::GenBank, path)`.
-- [ ] Round-trip specs: parse → `to_biosequence` → write → parse preserves each format's
+- [x] Transparent gzip input (`Compress::Gzip`) detected by magic bytes.
+- [x] `Bio::FlatFile.auto(path) { |file| ... }` (yields the reader, like `open`),
+      `Bio::FlatFile.foreach(path) { |entry| ... }`, and `Bio::FlatFile.open(Klass, path)`;
+      `Bio::GenBank` plugs in when it defines `flat_file_splitter` and `from_flat_file`.
+- [x] Round-trip specs: parse → `to_biosequence` → write → parse preserves each format's
       documented biological fields; test layout preservation only where supported.
-- [ ] Extend the Phase 0 benchmark to FASTQ and GenBank, then compare with pinned
+- [x] Extend the Phase 0 benchmark to FASTQ and GenBank, then compare with pinned
       BioRuby/Biopython versions using the `bench/` protocol.
 
 ### Phase 3 — Additional database parsers (0.4.0)

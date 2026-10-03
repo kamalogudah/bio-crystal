@@ -1,0 +1,510 @@
+command: bench/compare.sh (2026-10-03T16:33:57Z), 5 timed passes
+cpu: Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz
+os: Linux 7.0.0-34-generic x86_64
+governor: powersave
+
+$ bin/bench_fasta read bench/data/small.fa 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           read (Reader default buffer, Writer width 70)
+input:          small.fa 1095655 bytes, sha256 b4731afa66bd574586c2c206614af75219b738ec57e55fe3dd4d679ee12953d1
+records:        1000, residues 1048283
+timing:         1 warm-up + 5 timed passes; median 0.0048 s, min 0.0045 s
+throughput:     207550 records/s, 216.9 MiB/s
+peak RSS:       9.5 MiB
+
+$ bin/bench_fasta transform bench/data/small.fa 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           transform (Reader default buffer, Writer width 70)
+input:          small.fa 1095655 bytes, sha256 b4731afa66bd574586c2c206614af75219b738ec57e55fe3dd4d679ee12953d1
+records:        1000, residues 1048283
+timing:         1 warm-up + 5 timed passes; median 0.0085 s, min 0.0068 s
+throughput:     117860 records/s, 123.2 MiB/s
+peak RSS:       9.4 MiB
+
+$ bench/baselines.sh ruby fasta read bench/data/small.fa 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           read (Bio::FlatFile + Bio::FastaFormat, output width 70)
+input:          small.fa 1095655 bytes, sha256 b4731afa66bd574586c2c206614af75219b738ec57e55fe3dd4d679ee12953d1
+records:        1000, residues 1048283
+timing:         1 warm-up + 5 timed passes; median 0.032 s, min 0.0268 s
+throughput:     31255 records/s, 32.7 MiB/s
+peak RSS:       27.6 MiB
+
+$ bench/baselines.sh ruby fasta transform bench/data/small.fa 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           transform (Bio::FlatFile + Bio::FastaFormat, output width 70)
+input:          small.fa 1095655 bytes, sha256 b4731afa66bd574586c2c206614af75219b738ec57e55fe3dd4d679ee12953d1
+records:        1000, residues 1048283
+timing:         1 warm-up + 5 timed passes; median 0.1285 s, min 0.1171 s
+throughput:     7779 records/s, 8.1 MiB/s
+peak RSS:       30.1 MiB
+
+$ bench/baselines.sh python fasta read bench/data/small.fa 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           read (SeqIO.parse 'fasta')
+input:          small.fa 1095655 bytes, sha256 b4731afa66bd574586c2c206614af75219b738ec57e55fe3dd4d679ee12953d1
+records:        1000, residues 1048283
+timing:         1 warm-up + 5 timed passes; median 0.0098 s, min 0.0096 s
+throughput:     102157 records/s, 106.7 MiB/s
+peak RSS:       43.3 MiB
+
+$ bench/baselines.sh python fasta lowlevel bench/data/small.fa 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           lowlevel (SimpleFastaParser)
+input:          small.fa 1095655 bytes, sha256 b4731afa66bd574586c2c206614af75219b738ec57e55fe3dd4d679ee12953d1
+records:        1000, residues 1048283
+timing:         1 warm-up + 5 timed passes; median 0.0083 s, min 0.008 s
+throughput:     120916 records/s, 126.3 MiB/s
+peak RSS:       43.3 MiB
+
+$ bench/baselines.sh python fasta transform bench/data/small.fa 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           transform (SeqIO.parse 'fasta', FastaWriter wrap 70)
+input:          small.fa 1095655 bytes, sha256 b4731afa66bd574586c2c206614af75219b738ec57e55fe3dd4d679ee12953d1
+records:        1000, residues 1048283
+timing:         1 warm-up + 5 timed passes; median 0.0274 s, min 0.0242 s
+throughput:     36488 records/s, 38.1 MiB/s
+peak RSS:       43.3 MiB
+
+$ bin/bench_fasta read bench/data/large.fa 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           read (Reader default buffer, Writer width 70)
+input:          large.fa 110271574 bytes, sha256 5a71ceb9c49aa2cea475b07734fc270247c14c45099866e40fbe0c5c48587561
+records:        100000, residues 105325234
+timing:         1 warm-up + 5 timed passes; median 1.0232 s, min 0.802 s
+throughput:     97736 records/s, 102.8 MiB/s
+peak RSS:       9.6 MiB
+
+$ bin/bench_fasta transform bench/data/large.fa 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           transform (Reader default buffer, Writer width 70)
+input:          large.fa 110271574 bytes, sha256 5a71ceb9c49aa2cea475b07734fc270247c14c45099866e40fbe0c5c48587561
+records:        100000, residues 105325234
+timing:         1 warm-up + 5 timed passes; median 1.4143 s, min 1.3104 s
+throughput:     70705 records/s, 74.4 MiB/s
+peak RSS:       9.3 MiB
+
+$ bench/baselines.sh ruby fasta read bench/data/large.fa 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           read (Bio::FlatFile + Bio::FastaFormat, output width 70)
+input:          large.fa 110271574 bytes, sha256 5a71ceb9c49aa2cea475b07734fc270247c14c45099866e40fbe0c5c48587561
+records:        100000, residues 105325234
+timing:         1 warm-up + 5 timed passes; median 2.6631 s, min 2.5956 s
+throughput:     37551 records/s, 39.5 MiB/s
+peak RSS:       50.4 MiB
+
+$ bench/baselines.sh ruby fasta transform bench/data/large.fa 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           transform (Bio::FlatFile + Bio::FastaFormat, output width 70)
+input:          large.fa 110271574 bytes, sha256 5a71ceb9c49aa2cea475b07734fc270247c14c45099866e40fbe0c5c48587561
+records:        100000, residues 105325234
+timing:         1 warm-up + 5 timed passes; median 10.9731 s, min 10.1612 s
+throughput:     9113 records/s, 9.6 MiB/s
+peak RSS:       43.8 MiB
+
+$ bench/baselines.sh python fasta read bench/data/large.fa 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           read (SeqIO.parse 'fasta')
+input:          large.fa 110271574 bytes, sha256 5a71ceb9c49aa2cea475b07734fc270247c14c45099866e40fbe0c5c48587561
+records:        100000, residues 105325234
+timing:         1 warm-up + 5 timed passes; median 0.9095 s, min 0.8136 s
+throughput:     109949 records/s, 115.6 MiB/s
+peak RSS:       43.3 MiB
+
+$ bench/baselines.sh python fasta lowlevel bench/data/large.fa 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           lowlevel (SimpleFastaParser)
+input:          large.fa 110271574 bytes, sha256 5a71ceb9c49aa2cea475b07734fc270247c14c45099866e40fbe0c5c48587561
+records:        100000, residues 105325234
+timing:         1 warm-up + 5 timed passes; median 0.7001 s, min 0.6884 s
+throughput:     142841 records/s, 150.2 MiB/s
+peak RSS:       43.3 MiB
+
+$ bench/baselines.sh python fasta transform bench/data/large.fa 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           transform (SeqIO.parse 'fasta', FastaWriter wrap 70)
+input:          large.fa 110271574 bytes, sha256 5a71ceb9c49aa2cea475b07734fc270247c14c45099866e40fbe0c5c48587561
+records:        100000, residues 105325234
+timing:         1 warm-up + 5 timed passes; median 1.9841 s, min 1.9687 s
+throughput:     50401 records/s, 53.0 MiB/s
+peak RSS:       43.4 MiB
+
+$ bin/bench_fastq read bench/data/small.fq 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           read (Sanger input, default buffers, unwrapped output)
+input:          small.fq 1930176 bytes, sha256 9dcf6a68fdd3609c2b7bfbfe31e2be37384c3cb1bd3af844c86d70154d3aa9ec
+records:        5000, residues 878643
+timing:         1 warm-up + 5 timed passes; median 0.0138 s, min 0.0128 s
+throughput:     361913 records/s, 133.2 MiB/s
+peak RSS:       9.5 MiB
+
+$ bin/bench_fastq flatfile bench/data/small.fq 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           flatfile (Sanger input, default buffers, unwrapped output)
+input:          small.fq 1930176 bytes, sha256 9dcf6a68fdd3609c2b7bfbfe31e2be37384c3cb1bd3af844c86d70154d3aa9ec
+records:        5000, residues 878643
+timing:         1 warm-up + 5 timed passes; median 0.057 s, min 0.053 s
+throughput:     87795 records/s, 32.3 MiB/s
+peak RSS:       9.8 MiB
+
+$ bin/bench_fastq transform bench/data/small.fq 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           transform (Sanger input, default buffers, unwrapped output)
+input:          small.fq 1930176 bytes, sha256 9dcf6a68fdd3609c2b7bfbfe31e2be37384c3cb1bd3af844c86d70154d3aa9ec
+records:        5000, residues 878643
+timing:         1 warm-up + 5 timed passes; median 0.0884 s, min 0.085 s
+throughput:     56550 records/s, 20.8 MiB/s
+peak RSS:       9.2 MiB
+
+$ bench/baselines.sh ruby fastq read bench/data/small.fq 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           read (Bio::FlatFile + Bio::Fastq (Sanger), output :fastq_illumina)
+input:          small.fq 1930176 bytes, sha256 9dcf6a68fdd3609c2b7bfbfe31e2be37384c3cb1bd3af844c86d70154d3aa9ec
+records:        5000, residues 878643
+timing:         1 warm-up + 5 timed passes; median 0.2559 s, min 0.2436 s
+throughput:     19541 records/s, 7.2 MiB/s
+peak RSS:       28.5 MiB
+
+$ bench/baselines.sh ruby fastq transform bench/data/small.fq 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           transform (Bio::FlatFile + Bio::Fastq (Sanger), output :fastq_illumina)
+input:          small.fq 1930176 bytes, sha256 9dcf6a68fdd3609c2b7bfbfe31e2be37384c3cb1bd3af844c86d70154d3aa9ec
+records:        5000, residues 878643
+timing:         1 warm-up + 5 timed passes; median 1.2258 s, min 1.0592 s
+throughput:     4079 records/s, 1.5 MiB/s
+peak RSS:       33.3 MiB
+
+$ bench/baselines.sh python fastq read bench/data/small.fq 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           read (SeqIO.parse 'fastq' (Sanger))
+input:          small.fq 1930176 bytes, sha256 9dcf6a68fdd3609c2b7bfbfe31e2be37384c3cb1bd3af844c86d70154d3aa9ec
+records:        5000, residues 878643
+timing:         1 warm-up + 5 timed passes; median 0.0435 s, min 0.04 s
+throughput:     114851 records/s, 42.3 MiB/s
+peak RSS:       43.3 MiB
+
+$ bench/baselines.sh python fastq lowlevel bench/data/small.fq 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           lowlevel (FastqGeneralIterator, qualities not decoded)
+input:          small.fq 1930176 bytes, sha256 9dcf6a68fdd3609c2b7bfbfe31e2be37384c3cb1bd3af844c86d70154d3aa9ec
+records:        5000, residues 878643
+timing:         1 warm-up + 5 timed passes; median 0.0106 s, min 0.0104 s
+throughput:     473803 records/s, 174.4 MiB/s
+peak RSS:       43.3 MiB
+
+$ bench/baselines.sh python fastq transform bench/data/small.fq 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           transform (SeqIO.parse 'fastq', SeqIO.write 'fastq-illumina')
+input:          small.fq 1930176 bytes, sha256 9dcf6a68fdd3609c2b7bfbfe31e2be37384c3cb1bd3af844c86d70154d3aa9ec
+records:        5000, residues 878643
+timing:         1 warm-up + 5 timed passes; median 0.2779 s, min 0.2643 s
+throughput:     17990 records/s, 6.6 MiB/s
+peak RSS:       46.3 MiB
+
+$ bin/bench_fastq read bench/data/large.fq 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           read (Sanger input, default buffers, unwrapped output)
+input:          large.fq 96482061 bytes, sha256 39825463c4b45a408de247f8920a1930059b9554ff81424c7f43dc8bed11483e
+records:        250000, residues 43696515
+timing:         1 warm-up + 5 timed passes; median 1.1095 s, min 1.0209 s
+throughput:     225333 records/s, 82.9 MiB/s
+peak RSS:       9.2 MiB
+
+$ bin/bench_fastq flatfile bench/data/large.fq 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           flatfile (Sanger input, default buffers, unwrapped output)
+input:          large.fq 96482061 bytes, sha256 39825463c4b45a408de247f8920a1930059b9554ff81424c7f43dc8bed11483e
+records:        250000, residues 43696515
+timing:         1 warm-up + 5 timed passes; median 2.5846 s, min 2.2114 s
+throughput:     96727 records/s, 35.6 MiB/s
+peak RSS:       9.9 MiB
+
+$ bin/bench_fastq transform bench/data/large.fq 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           transform (Sanger input, default buffers, unwrapped output)
+input:          large.fq 96482061 bytes, sha256 39825463c4b45a408de247f8920a1930059b9554ff81424c7f43dc8bed11483e
+records:        250000, residues 43696515
+timing:         1 warm-up + 5 timed passes; median 3.8962 s, min 3.6703 s
+throughput:     64165 records/s, 23.6 MiB/s
+peak RSS:       9.3 MiB
+
+$ bench/baselines.sh ruby fastq read bench/data/large.fq 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           read (Bio::FlatFile + Bio::Fastq (Sanger), output :fastq_illumina)
+input:          large.fq 96482061 bytes, sha256 39825463c4b45a408de247f8920a1930059b9554ff81424c7f43dc8bed11483e
+records:        250000, residues 43696515
+timing:         1 warm-up + 5 timed passes; median 11.0148 s, min 10.5738 s
+throughput:     22697 records/s, 8.4 MiB/s
+peak RSS:       37.9 MiB
+
+$ bench/baselines.sh ruby fastq transform bench/data/large.fq 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           transform (Bio::FlatFile + Bio::Fastq (Sanger), output :fastq_illumina)
+input:          large.fq 96482061 bytes, sha256 39825463c4b45a408de247f8920a1930059b9554ff81424c7f43dc8bed11483e
+records:        250000, residues 43696515
+timing:         1 warm-up + 5 timed passes; median 55.716 s, min 54.2255 s
+throughput:     4487 records/s, 1.7 MiB/s
+peak RSS:       37.3 MiB
+
+$ bench/baselines.sh python fastq read bench/data/large.fq 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           read (SeqIO.parse 'fastq' (Sanger))
+input:          large.fq 96482061 bytes, sha256 39825463c4b45a408de247f8920a1930059b9554ff81424c7f43dc8bed11483e
+records:        250000, residues 43696515
+timing:         1 warm-up + 5 timed passes; median 2.2723 s, min 2.1825 s
+throughput:     110020 records/s, 40.5 MiB/s
+peak RSS:       43.4 MiB
+
+$ bench/baselines.sh python fastq lowlevel bench/data/large.fq 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           lowlevel (FastqGeneralIterator, qualities not decoded)
+input:          large.fq 96482061 bytes, sha256 39825463c4b45a408de247f8920a1930059b9554ff81424c7f43dc8bed11483e
+records:        250000, residues 43696515
+timing:         1 warm-up + 5 timed passes; median 0.5431 s, min 0.5091 s
+throughput:     460284 records/s, 169.4 MiB/s
+peak RSS:       43.3 MiB
+
+$ bench/baselines.sh python fastq transform bench/data/large.fq 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           transform (SeqIO.parse 'fastq', SeqIO.write 'fastq-illumina')
+input:          large.fq 96482061 bytes, sha256 39825463c4b45a408de247f8920a1930059b9554ff81424c7f43dc8bed11483e
+records:        250000, residues 43696515
+timing:         1 warm-up + 5 timed passes; median 15.0428 s, min 14.5624 s
+throughput:     16619 records/s, 6.1 MiB/s
+peak RSS:       46.2 MiB
+
+$ bin/bench_genbank read bench/data/small.gb 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           read (strict, FlatFile default buffer, Writer defaults)
+input:          small.gb 1129353 bytes, sha256 45780df9b48612cc828c170a9ecad57db30822be8e0be803c94f4337ad279021
+records:        50, residues 543384
+timing:         1 warm-up + 5 timed passes; median 0.0446 s, min 0.0331 s
+throughput:     1122 records/s, 24.2 MiB/s
+peak RSS:       10.2 MiB
+
+$ bin/bench_genbank convert bench/data/small.gb 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           convert (strict, FlatFile default buffer, Writer defaults)
+input:          small.gb 1129353 bytes, sha256 45780df9b48612cc828c170a9ecad57db30822be8e0be803c94f4337ad279021
+records:        50, residues 543384
+timing:         1 warm-up + 5 timed passes; median 0.0556 s, min 0.0525 s
+throughput:     900 records/s, 19.4 MiB/s
+peak RSS:       10.2 MiB
+
+$ bin/bench_genbank transform bench/data/small.gb 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           transform (strict, FlatFile default buffer, Writer defaults)
+input:          small.gb 1129353 bytes, sha256 45780df9b48612cc828c170a9ecad57db30822be8e0be803c94f4337ad279021
+records:        50, residues 543384
+timing:         1 warm-up + 5 timed passes; median 0.0769 s, min 0.0704 s
+throughput:     650 records/s, 14.0 MiB/s
+peak RSS:       10.3 MiB
+
+$ bench/baselines.sh ruby genbank read bench/data/small.gb 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           read (Bio::FlatFile + Bio::GenBank, output :genbank)
+input:          small.gb 1129353 bytes, sha256 45780df9b48612cc828c170a9ecad57db30822be8e0be803c94f4337ad279021
+records:        50, residues 543384
+timing:         1 warm-up + 5 timed passes; median 0.1002 s, min 0.0928 s
+throughput:     499 records/s, 10.7 MiB/s
+peak RSS:       25.2 MiB
+
+$ bench/baselines.sh ruby genbank convert bench/data/small.gb 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           convert (Bio::FlatFile + Bio::GenBank, output :genbank)
+input:          small.gb 1129353 bytes, sha256 45780df9b48612cc828c170a9ecad57db30822be8e0be803c94f4337ad279021
+records:        50, residues 543384
+timing:         1 warm-up + 5 timed passes; median 0.0903 s, min 0.0849 s
+throughput:     554 records/s, 11.9 MiB/s
+peak RSS:       28.2 MiB
+
+$ bench/baselines.sh ruby genbank transform bench/data/small.gb 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           transform (Bio::FlatFile + Bio::GenBank, output :genbank)
+input:          small.gb 1129353 bytes, sha256 45780df9b48612cc828c170a9ecad57db30822be8e0be803c94f4337ad279021
+records:        50, residues 543384
+timing:         1 warm-up + 5 timed passes; median 0.6045 s, min 0.587 s
+throughput:     83 records/s, 1.8 MiB/s
+peak RSS:       31.2 MiB
+
+$ bench/baselines.sh python genbank read bench/data/small.gb 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           read (SeqIO.parse 'genbank')
+input:          small.gb 1129353 bytes, sha256 45780df9b48612cc828c170a9ecad57db30822be8e0be803c94f4337ad279021
+records:        50, residues 543384
+timing:         1 warm-up + 5 timed passes; median 0.0544 s, min 0.0529 s
+throughput:     919 records/s, 19.8 MiB/s
+peak RSS:       43.6 MiB
+
+$ bench/baselines.sh python genbank transform bench/data/small.gb 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           transform (SeqIO.parse 'genbank', SeqIO.write 'genbank')
+input:          small.gb 1129353 bytes, sha256 45780df9b48612cc828c170a9ecad57db30822be8e0be803c94f4337ad279021
+records:        50, residues 543384
+timing:         1 warm-up + 5 timed passes; median 0.1133 s, min 0.1095 s
+throughput:     441 records/s, 9.5 MiB/s
+peak RSS:       45.6 MiB
+
+$ bin/bench_genbank read bench/data/large.gb 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           read (strict, FlatFile default buffer, Writer defaults)
+input:          large.gb 109020068 bytes, sha256 45169f9edda7b24735aa40a5ecf4b2a796a1d99bff900fd5cf4a4b012f68bee9
+records:        5000, residues 52207952
+timing:         1 warm-up + 5 timed passes; median 5.5137 s, min 5.0873 s
+throughput:     907 records/s, 18.9 MiB/s
+peak RSS:       10.4 MiB
+
+$ bin/bench_genbank convert bench/data/large.gb 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           convert (strict, FlatFile default buffer, Writer defaults)
+input:          large.gb 109020068 bytes, sha256 45169f9edda7b24735aa40a5ecf4b2a796a1d99bff900fd5cf4a4b012f68bee9
+records:        5000, residues 52207952
+timing:         1 warm-up + 5 timed passes; median 5.2111 s, min 4.9873 s
+throughput:     959 records/s, 20.0 MiB/s
+peak RSS:       10.3 MiB
+
+$ bin/bench_genbank transform bench/data/large.gb 5
+implementation: bio-crystal 0.1.0 (d2fe1bd-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           transform (strict, FlatFile default buffer, Writer defaults)
+input:          large.gb 109020068 bytes, sha256 45169f9edda7b24735aa40a5ecf4b2a796a1d99bff900fd5cf4a4b012f68bee9
+records:        5000, residues 52207952
+timing:         1 warm-up + 5 timed passes; median 7.8935 s, min 7.4123 s
+throughput:     633 records/s, 13.2 MiB/s
+peak RSS:       10.4 MiB
+
+$ bench/baselines.sh ruby genbank read bench/data/large.gb 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           read (Bio::FlatFile + Bio::GenBank, output :genbank)
+input:          large.gb 109020068 bytes, sha256 45169f9edda7b24735aa40a5ecf4b2a796a1d99bff900fd5cf4a4b012f68bee9
+records:        5000, residues 52207952
+timing:         1 warm-up + 5 timed passes; median 9.0055 s, min 8.8839 s
+throughput:     555 records/s, 11.5 MiB/s
+peak RSS:       36.0 MiB
+
+$ bench/baselines.sh ruby genbank convert bench/data/large.gb 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           convert (Bio::FlatFile + Bio::GenBank, output :genbank)
+input:          large.gb 109020068 bytes, sha256 45169f9edda7b24735aa40a5ecf4b2a796a1d99bff900fd5cf4a4b012f68bee9
+records:        5000, residues 52207952
+timing:         1 warm-up + 5 timed passes; median 9.1394 s, min 8.8535 s
+throughput:     547 records/s, 11.4 MiB/s
+peak RSS:       36.4 MiB
+
+$ bench/baselines.sh ruby genbank transform bench/data/large.gb 5
+implementation: BioRuby 2.0.6
+ruby:           ruby 4.0.0 (2025-12-25 revision 553f1675f3) +PRISM [x86_64-linux]
+platform:       x86_64-linux
+mode:           transform (Bio::FlatFile + Bio::GenBank, output :genbank)
+input:          large.gb 109020068 bytes, sha256 45169f9edda7b24735aa40a5ecf4b2a796a1d99bff900fd5cf4a4b012f68bee9
+records:        5000, residues 52207952
+timing:         1 warm-up + 5 timed passes; median 61.2614 s, min 60.8264 s
+throughput:     82 records/s, 1.7 MiB/s
+peak RSS:       35.8 MiB
+
+$ bench/baselines.sh python genbank read bench/data/large.gb 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           read (SeqIO.parse 'genbank')
+input:          large.gb 109020068 bytes, sha256 45169f9edda7b24735aa40a5ecf4b2a796a1d99bff900fd5cf4a4b012f68bee9
+records:        5000, residues 52207952
+timing:         1 warm-up + 5 timed passes; median 5.9337 s, min 5.7523 s
+throughput:     843 records/s, 17.5 MiB/s
+peak RSS:       43.5 MiB
+
+$ bench/baselines.sh python genbank transform bench/data/large.gb 5
+implementation: Biopython 1.88
+python:         CPython 3.13.7
+platform:       linux x86_64
+mode:           transform (SeqIO.parse 'genbank', SeqIO.write 'genbank')
+input:          large.gb 109020068 bytes, sha256 45169f9edda7b24735aa40a5ecf4b2a796a1d99bff900fd5cf4a4b012f68bee9
+records:        5000, residues 52207952
+timing:         1 warm-up + 5 timed passes; median 10.4655 s, min 10.4226 s
+throughput:     478 records/s, 9.9 MiB/s
+peak RSS:       48.0 MiB

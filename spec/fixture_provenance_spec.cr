@@ -3,7 +3,7 @@ require "./spec_helper"
 
 describe "BioRuby FASTA fixture provenance" do
   it "preserves the multi-record fixture's exact upstream bytes" do
-    path = File.expand_path("fixtures/fasta/example1.txt", __DIR__)
+    path = fixture_path("fasta", "example1.txt")
     bytes = File.read(path)
 
     Digest::SHA256.hexdigest(bytes).should eq("7b441d36bd74e2bb8662c58aee4fd9003efe79a59eb0449558f4855d839c3bf8")
@@ -12,12 +12,80 @@ describe "BioRuby FASTA fixture provenance" do
   end
 
   it "preserves the mixed-case fixture's exact upstream bytes" do
-    path = File.expand_path("fixtures/fasta/example2.txt", __DIR__)
+    path = fixture_path("fasta", "example2.txt")
     bytes = File.read(path)
 
     Digest::SHA256.hexdigest(bytes).should eq("228e65bbb2986163fae76f27c57f046d0b3bc3f76cabd0f9f8dc65e6ad31460a")
     bytes.starts_with?(">At1g11545.1 ").should be_true
     bytes.should contain("ATGGAGACG")
     bytes.should contain("actcacgga")
+  end
+end
+
+describe "NCBI genetic code fixture provenance" do
+  it "preserves the exact bytes of gc.prt version 4.6" do
+    bytes = File.read(fixture_path("ncbi", "gc.prt"))
+
+    Digest::SHA256.hexdigest(bytes).should eq("2aecbdd09ecc5e0d233c105090a593737298ef93d88f6bc0c1bef26df6051a04")
+    bytes.should contain("--  Version 4.6")
+  end
+end
+
+describe "Cock et al. FASTQ fixture provenance" do
+  it "matches every file to its row and checksum in LICENSES/provenance.md" do
+    manifest = File.read(File.expand_path("../LICENSES/provenance.md", __DIR__))
+    rows = manifest.scan(%r{^\| `test/data/fastq/([^`]+)` \|.*\| `spec/fixtures/fastq/\1` \| `([0-9a-f]{64})` \|$}m)
+      .to_h { |match| {match[1], match[2]} }
+    files = Dir.children(File.join(FIXTURES_ROOT, "fastq")).sort
+
+    files.size.should eq(51)
+    rows.keys.sort!.should eq(files)
+    files.each do |name|
+      Digest::SHA256.hexdigest(File.read(fixture_path("fastq", name))).should eq(rows[name])
+    end
+  end
+
+  it "keeps the README that grants permission to distribute the files" do
+    File.read(fixture_path("fastq", "README.txt")).should contain("Permission is granted to freely")
+  end
+end
+
+describe "GenBank fixture provenance" do
+  it "matches every file to its row and checksum in LICENSES/provenance.md" do
+    manifest = File.read(File.expand_path("../LICENSES/provenance.md", __DIR__))
+    rows = manifest.scan(%r{^\| `test/data/genbank/([^`]+)` \|.*\| `spec/fixtures/genbank/\1` \| `([0-9a-f]{64})` \|$}m)
+      .to_h { |match| {match[1], match[2]} }
+    files = Dir.children(File.join(FIXTURES_ROOT, "genbank")).sort
+
+    files.should eq(["CAA35997.gp", "SCU49845.gb"])
+    rows.keys.sort!.should eq(files)
+    files.each do |name|
+      Digest::SHA256.hexdigest(File.read(fixture_path("genbank", name))).should eq(rows[name])
+    end
+  end
+end
+
+describe "EMBL and UniProtKB fixture provenance" do
+  it "matches every file to its row and checksum in LICENSES/provenance.md" do
+    manifest = File.read(File.expand_path("../LICENSES/provenance.md", __DIR__))
+    {"embl"    => ["AB090716.embl", "AB090716.embl.rel89"],
+     "uniprot" => ["P03589.uniprot", "P28907.uniprot", "P49144.uniprot"]}.each do |directory, expected|
+      rows = manifest.scan(%r{^\| `test/data/#{directory}/([^`]+)` \|.*\| `spec/fixtures/#{directory}/\1` \| `([0-9a-f]{64})` \|$}m)
+        .to_h { |match| {match[1], match[2]} }
+      files = Dir.children(File.join(FIXTURES_ROOT, directory)).sort
+
+      files.should eq(expected)
+      rows.keys.sort!.should eq(files)
+      files.each do |name|
+        Digest::SHA256.hexdigest(File.read(fixture_path(directory, name))).should eq(rows[name])
+      end
+    end
+  end
+
+  it "keeps the CC BY 4.0 notice in each UniProtKB record and in NOTICE" do
+    Dir.children(File.join(FIXTURES_ROOT, "uniprot")).each do |name|
+      File.read(fixture_path("uniprot", name)).should contain("Creative Commons Attribution (CC BY 4.0) License")
+    end
+    File.read(File.expand_path("../NOTICE", __DIR__)).should contain("https://creativecommons.org/licenses/by/4.0/")
   end
 end

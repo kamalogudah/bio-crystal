@@ -9,8 +9,9 @@ every file or biological record in its tree has the same rights.
 
 | Project | Commit | Boundary and source of terms | Imported here |
 | --- | --- | --- | --- |
-| [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures and their license/notice files below. |
+| [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures, the 51 FASTQ example files of Cock et al. (2010), two GenBank/GenPept records, two EMBL records, three CC BY 4.0 UniProtKB records, and their license/notice files below. |
 | [Biopython](https://github.com/biopython/biopython) | `590285be7eaed8a21e5fc14290a66e591ea70ed8` | [`LICENSE.rst`](https://github.com/biopython/biopython/blob/590285be7eaed8a21e5fc14290a66e591ea70ed8/LICENSE.rst) says the Biopython License Agreement applies by default; some individual files explicitly offer BSD 3-Clause as an alternative. Inspect each header, fixture origin, and any bundled data terms before copying. | None. |
+| [NCBI genetic codes](https://ftp.ncbi.nlm.nih.gov/entrez/misc/data/gc.prt) | `gc.prt` Version 4.6 (`Last-Modified: Wed, 10 Jun 2020 17:12:15 GMT`), pinned by the SHA-256 below because the FTP file has no commit history | Data produced by NCBI, a U.S. Government agency, and not subject to copyright in the United States; the [NCBI policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) asks that NCBI be credited as the source. The file names its original contributors in its header comments, which are kept. | `gc.prt` and the codon tables transcribed from it (below). |
 | [BioJava](https://github.com/biojava/biojava) | `8f151db1d376ed0311979bd6bc2131f0eea11c1a` | [`LICENSE`](https://github.com/biojava/biojava/blob/8f151db1d376ed0311979bd6bc2131f0eea11c1a/LICENSE) is LGPL-2.1. Module or data files can have additional notices. | None. |
 
 The BioJava **clean-room rule** is: use its public feature list as a checklist
@@ -19,6 +20,12 @@ shard. Implement from independently published specifications and papers; compare
 behavior with observed outputs without using its implementation as a template.
 Review any BioJava-inspired contribution against this rule. A public database
 record found in a BioJava test still needs its own provenance and rights check.
+
+GFF3 (`Bio::GFF3`) imports nothing. BioRuby's `test/unit/bio/db/test_gff.rb` was read at
+the pinned commit only to inventory its cases; it builds its records from inline text, and the
+specs restate those cases with original records (see [`coverage.md`](coverage.md#gff3)). The
+format follows the Sequence Ontology GFF3 specification (version 1.26); no BioJava source was
+consulted.
 
 ## Imported files
 
@@ -36,10 +43,300 @@ must be checked again at release review.
 | `BSDL` | BioRuby's 2-clause BSDL text; preserve verbatim. | `LICENSES/BioRuby-BSDL` | `a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4` |
 | `LEGAL` | BioRuby's exception/copyright notices; preserve verbatim. | `LICENSES/BioRuby-LEGAL` | `d115520d3f27bf19f5dd8c941fde93c062b5d7188435decaaa497a5686e01618` |
 
+| NCBI `gc.prt` (Version 4.6) | U.S. Government work; credit NCBI via [`NOTICE`](../NOTICE). | `spec/fixtures/ncbi/gc.prt` | `2aecbdd09ecc5e0d233c105090a593737298ef93d88f6bc0c1bef26df6051a04` |
+
+| `test/data/fastq/error_diff_ids.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_diff_ids.fastq` | `fb28be12cda772adc2ca0d29c7b1159b439472ad8383406b2be512249bda347e` |
+| `test/data/fastq/error_double_qual.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_double_qual.fastq` | `bcd0f39312b6629a9bcbf5e260bd99f2edddd27ecb77df91bdeeda1bb7d351c0` |
+| `test/data/fastq/error_double_seq.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_double_seq.fastq` | `14b7fdfed604a3eb005d03cbe11d419cdccf81426bf6de1930fc06bf934dbd14` |
+| `test/data/fastq/error_long_qual.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_long_qual.fastq` | `4649efbe152fcc28e1c39b2721ce52f147252a7ee0b55ceb22d535dae1277d48` |
+| `test/data/fastq/error_no_qual.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_no_qual.fastq` | `28b8205b4b3ed0d76ff1e2aec7ffffb0ca506cb99f057b4270ba37f7a5a51129` |
+| `test/data/fastq/error_qual_del.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_qual_del.fastq` | `843acd2731c024662a481a9ff87349f4372cb407850fdd1e1b6d1c1dcc72de54` |
+| `test/data/fastq/error_qual_escape.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_qual_escape.fastq` | `12659079d3d9f9348990d3c540988d3dd21dd80a5abebbe9527b5a24eb2a3e2c` |
+| `test/data/fastq/error_qual_null.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_qual_null.fastq` | `72af9fe18e7f35688f717b685771f6da3fb1534d54f3af0437be97ecf4c617eb` |
+| `test/data/fastq/error_qual_space.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_qual_space.fastq` | `0156eb0603451e674f6c49416aa9842f6851d253f55a6765fb932960ce885f8f` |
+| `test/data/fastq/error_qual_tab.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_qual_tab.fastq` | `c2a85269fc0b2f6b0b8dc02d6026b583b82638fcc8e76f2888bbcef1da57f015` |
+| `test/data/fastq/error_qual_unit_sep.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_qual_unit_sep.fastq` | `a819e7f2a4d33695eb1916112d4ca95ab16bd58f7fcf1ef4798d854b59ceeae3` |
+| `test/data/fastq/error_qual_vtab.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_qual_vtab.fastq` | `24629e256f3ad949817c8e0c1f5e117c1d62fc64b96d74fa0b9ffb9a52b56274` |
+| `test/data/fastq/error_short_qual.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_short_qual.fastq` | `f92205c3a8e15c4cb233fd3de4876f2ef0d34ab5693db30a9da6149bcdebe0dd` |
+| `test/data/fastq/error_spaces.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_spaces.fastq` | `478e3f6c09d4f4ac82b68b3607c7d5860fb0c3192b7f04772694067301e6e767` |
+| `test/data/fastq/error_tabs.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_tabs.fastq` | `bcf82ae47fca310a4ab418438f6158d47e9e93d5a4b8d0258230c58f15674301` |
+| `test/data/fastq/error_trunc_at_plus.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_trunc_at_plus.fastq` | `785fe4189c44bb5503b51a9e26ac58127cfb8cdea2ebe244213d2bf5deae7b0d` |
+| `test/data/fastq/error_trunc_at_qual.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_trunc_at_qual.fastq` | `894945d96905c98e3e70d10b25e7ed702f151da44d4f4d56e7a479f30e844bd0` |
+| `test/data/fastq/error_trunc_at_seq.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_trunc_at_seq.fastq` | `445e7f307bb609c84a138a8b2e036aad4c9a8343029af9ac8ba3864aff7fe680` |
+| `test/data/fastq/error_trunc_in_plus.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_trunc_in_plus.fastq` | `c1993b571312617ae0acbc9226bcd616e3cee246c237e87be5c02148bf11ef29` |
+| `test/data/fastq/error_trunc_in_qual.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_trunc_in_qual.fastq` | `07e2bb6d586f5130181db31822e5c311413d99bdfca61aac376983b85144c953` |
+| `test/data/fastq/error_trunc_in_seq.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_trunc_in_seq.fastq` | `6e7bf90bde5e7b011d52b7b4c956734818b9a52fa04a34e978d3b405293b7fa0` |
+| `test/data/fastq/error_trunc_in_title.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/error_trunc_in_title.fastq` | `15592000903ec62f12a22835bd0194e85b1c40ead8732c70e6f95e265c74db33` |
+| `test/data/fastq/illumina_full_range_as_illumina.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/illumina_full_range_as_illumina.fastq` | `dc2cbaea780de049b285d2b13c0f9a7cb270f7e493a2233b9846060b56ca3e77` |
+| `test/data/fastq/illumina_full_range_as_sanger.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/illumina_full_range_as_sanger.fastq` | `4148a8f6ae111de3d10933e1055dadb932e6f93926f75cf3983d36646fe37e90` |
+| `test/data/fastq/illumina_full_range_as_solexa.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/illumina_full_range_as_solexa.fastq` | `8c7499a7f6dc5a0c6a2a8af7c5051e6c47dbc10bf106e721db50e40634925a5d` |
+| `test/data/fastq/illumina_full_range_original_illumina.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/illumina_full_range_original_illumina.fastq` | `dc2cbaea780de049b285d2b13c0f9a7cb270f7e493a2233b9846060b56ca3e77` |
+| `test/data/fastq/longreads_as_illumina.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/longreads_as_illumina.fastq` | `3be788dd8a50564cb7b2bdddd3005c41dc85ec866242f8979d1223b97f370447` |
+| `test/data/fastq/longreads_as_sanger.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/longreads_as_sanger.fastq` | `9b1f6ac49d2a2bfc60170ac1edf5a772a3bfa1dd9d731d4f36524f6c7f9321f6` |
+| `test/data/fastq/longreads_as_solexa.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/longreads_as_solexa.fastq` | `a922d878e416ecc7df755f0e263dfe31078bebf298f1c85e6a5c980a6cc38bf5` |
+| `test/data/fastq/longreads_original_sanger.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/longreads_original_sanger.fastq` | `09b5f250b24d2744fdcfb49d5372ed92666e4d6d3e694a466509e2f179880261` |
+| `test/data/fastq/misc_dna_as_illumina.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/misc_dna_as_illumina.fastq` | `8c059e0f208320e2443ff5ae1f5c6c2be741a38f48caaf967c269ae264b35a28` |
+| `test/data/fastq/misc_dna_as_sanger.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/misc_dna_as_sanger.fastq` | `56d7fb3045c6f0ef3e2a4e35c4e4ccca79674c4a561e4e5f70a164e0d2393f51` |
+| `test/data/fastq/misc_dna_as_solexa.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/misc_dna_as_solexa.fastq` | `5323e24d25cf1ca763dd002553a80424c4e4e2011bd677eb60ba05ea3d7c410d` |
+| `test/data/fastq/misc_dna_original_sanger.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/misc_dna_original_sanger.fastq` | `56d7fb3045c6f0ef3e2a4e35c4e4ccca79674c4a561e4e5f70a164e0d2393f51` |
+| `test/data/fastq/misc_rna_as_illumina.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/misc_rna_as_illumina.fastq` | `8c421caeb94ff3a46da42307e67f8ad21ef02763793f2a695872651e2b203635` |
+| `test/data/fastq/misc_rna_as_sanger.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/misc_rna_as_sanger.fastq` | `b50686397fc812ecf7c726901acc1f127be1d29dcb6039bf35970e378ba51893` |
+| `test/data/fastq/misc_rna_as_solexa.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/misc_rna_as_solexa.fastq` | `073dd9509de2be068bae20cae68c546727c8043de53298a3093afbffa9dda3f2` |
+| `test/data/fastq/misc_rna_original_sanger.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/misc_rna_original_sanger.fastq` | `b50686397fc812ecf7c726901acc1f127be1d29dcb6039bf35970e378ba51893` |
+| `test/data/fastq/README.txt` | Permission notice of Cock et al. (2010) in this file; preserve verbatim and cite the paper via [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/README.txt` | `aca3f26a1c8d8bab7dca1e1cf8ba73d14d3ae34575f8d348b2ab5eb4d365d5d8` |
+| `test/data/fastq/sanger_full_range_as_illumina.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/sanger_full_range_as_illumina.fastq` | `dfd416a2f4bfe648e968c915f322e98123eaf13cc7c3bd4344323471cf01ddde` |
+| `test/data/fastq/sanger_full_range_as_sanger.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/sanger_full_range_as_sanger.fastq` | `daa8500ee0d0b8242c65991f4965b1ec445cf9f57565b838d3ba760e5313cb00` |
+| `test/data/fastq/sanger_full_range_as_solexa.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/sanger_full_range_as_solexa.fastq` | `a7ce416a53df877a08592025830be338b345330c61064ce2499532f6a2497d40` |
+| `test/data/fastq/sanger_full_range_original_sanger.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/sanger_full_range_original_sanger.fastq` | `daa8500ee0d0b8242c65991f4965b1ec445cf9f57565b838d3ba760e5313cb00` |
+| `test/data/fastq/solexa_full_range_as_illumina.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/solexa_full_range_as_illumina.fastq` | `cea9449b8602d7a29b6eaa45a0ecb2edd3e25cb3273f1476e05ffd3766da7cbb` |
+| `test/data/fastq/solexa_full_range_as_sanger.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/solexa_full_range_as_sanger.fastq` | `10b0c1a68a40b726229f23f0989637e6479513965bb9c450ac81eee1ce796808` |
+| `test/data/fastq/solexa_full_range_as_solexa.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/solexa_full_range_as_solexa.fastq` | `e6c95762306bf1cbfd7bb952215fc20751caf2448c083f6fdf4414dc8f96e8c1` |
+| `test/data/fastq/solexa_full_range_original_solexa.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/solexa_full_range_original_solexa.fastq` | `e6c95762306bf1cbfd7bb952215fc20751caf2448c083f6fdf4414dc8f96e8c1` |
+| `test/data/fastq/wrapping_as_illumina.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/wrapping_as_illumina.fastq` | `cceaae4b9273ceabe155ab40724f96d56c725b920fa94ddeb0a0c21f9fc8e0ae` |
+| `test/data/fastq/wrapping_as_sanger.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/wrapping_as_sanger.fastq` | `f8272a035e8908a7939f525de403563f726b577e37bae419aae8de55bc4502c0` |
+| `test/data/fastq/wrapping_as_solexa.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/wrapping_as_solexa.fastq` | `73211e22ce6ce16d579f3ee1a2dc0eec913e20799185655305bbbd7670364811` |
+| `test/data/fastq/wrapping_original_sanger.fastq` | Cock et al. (2010) FASTQ example data; "permission is granted to freely distribute and modify" per `test/data/fastq/README.txt`. Keep that README and the citation in [`NOTICE`](../NOTICE). | `spec/fixtures/fastq/wrapping_original_sanger.fastq` | `6f692d81aad84c258e0dc42c6ca8dcf7b7da694c177a3e948820dd1ffb6e017a` |
+
+| `test/data/genbank/SCU49845.gb` | BioRuby BSDL option for the file; the record is GenBank U49845.1 (NCBI), on which NCBI places no restrictions of use or distribution (see below). Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/genbank/SCU49845.gb` | `e9a1e1626188afc7168680a9c0039be85f1298f140165d6cb67c707b0b6fd660` |
+| `test/data/genbank/CAA35997.gp` | BioRuby BSDL option for the file; the record is GenPept CAA35997.1 (NCBI, derived from EMBL X51700.1), under the same NCBI terms (see below). Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/genbank/CAA35997.gp` | `b4b7f655fe65d35ea050d4d0d8fba18caa5bd156db50438f6be0b3c480ad95a2` |
+
+| `test/data/embl/AB090716.embl` | BioRuby BSDL option for the file; the record is ENA/EMBL AB090716.1 (pre-release-87 layout), INSDC data without use restrictions (see below). Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/embl/AB090716.embl` | `0cf0a12b44f6472a021abcf4dc38f2f8a64d6dd4049463056057968e2ce0f0f4` |
+| `test/data/embl/AB090716.embl.rel89` | BioRuby BSDL option for the file; the same record in the release-87+ layout, same INSDC terms. Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/embl/AB090716.embl.rel89` | `ac5f6d55a30fc5f050f0d8ab1f50fb206707385e7b8434daf02dd7ed623f55a0` |
+
+| `test/data/uniprot/P03589.uniprot` | UniProtKB/Swiss-Prot P03589 (entry version 78), CC BY 4.0 per BioRuby's `LEGAL` and the record's own `CC` notice; attribute the UniProt Consortium and link the license via [`NOTICE`](../NOTICE). Unmodified. | `spec/fixtures/uniprot/P03589.uniprot` | `d7ee59f00a3925284eeca7b526a402c9df32e9db47ea77d7e32bedbec9fd5729` |
+| `test/data/uniprot/P28907.uniprot` | UniProtKB/Swiss-Prot P28907 (entry version 213), CC BY 4.0 as above. Unmodified. | `spec/fixtures/uniprot/P28907.uniprot` | `23fb46703635e35499c4f6aee93fb5e221394f176ec4ee2753ea7f591d116604` |
+| `test/data/uniprot/P49144.uniprot` | UniProtKB/Swiss-Prot P49144 (entry version 127), CC BY 4.0 as above. Unmodified. | `spec/fixtures/uniprot/P49144.uniprot` | `2ea799f5c09ad8a8a532776fc157aa60101bfe3b5dd9e73ad312cda4f2af8b9e` |
+
 `example1.txt` supplies a multi-record, wrapped FASTA sample with spaces in
 sequence lines; `example2.txt` supplies a single record with mixed case. They
-are reserved for the first FASTA reader/writer slice. No other upstream fixture
-has been imported.
+are reserved for the first FASTA reader/writer slice. `gc.prt` is the
+source of every built-in `Bio::CodonTable`;
+[`codon_table_spec.cr`](../spec/bio/data/codon_table_spec.cr) parses it and
+checks each table against the compiled data.
+
+The `spec/fixtures/fastq/` files are the example set published with P.J.A. Cock,
+C.J. Fields, N. Goto, M.L. Heuer and P.M. Rice, "The Sanger FASTQ file format for
+sequences with quality scores, and the Solexa/Illumina FASTQ variants", *Nucleic
+Acids Research* 38(6):1767-1771 (2010), doi:10.1093/nar/gkp1137, as BioRuby
+vendors them at the pinned commit (they also ship with Biopython and BioPerl). Their
+`README.txt`, copied with them, grants permission to freely distribute and modify
+them and asks that the README be kept and the paper cited; both are done, and the
+files are unmodified as it requests. They are not listed in BioRuby's `LEGAL`. The
+`longreads` and `wrapping` reads derive from public Roche 454 and NCBI Short Read
+Archive runs; the other records are artificial. The FASTQ specs
+([`spec/bio/db/fastq/`](../spec/bio/db/fastq)) read every file. No other upstream
+fixture has been imported, except the GenBank, EMBL, and UniProtKB records below.
+
+`spec/fixtures/genbank/SCU49845.gb` (GenBank U49845.1, *Saccharomyces cerevisiae*
+TCP1-beta, AXL2, and REV7) and `CAA35997.gp` (GenPept CAA35997.1, bovine bone Gla
+protein) are the records BioRuby's `test_genbank.rb` and `test_genpept.rb` read,
+copied byte for byte. They are not listed in BioRuby's `LEGAL`, so the BSDL option
+of its `COPYING` applies to the files. The data are NCBI GenBank records; the
+[GenBank release notes](https://ftp.ncbi.nlm.nih.gov/genbank/gbrel.txt) state that
+"NCBI places no restrictions on the use or distribution of the GenBank data", while
+noting that submitters may claim rights in what they submitted. Both records are
+published research sequences (Roemer et al., *Genes Dev.* 10:777-793, 1996; Kiefer
+et al., EMBL X51700) with no such claim in the record; recheck at release review.
+The GenBank specs ([`spec/bio/db/genbank/`](../spec/bio/db/genbank)) read both.
+
+`spec/fixtures/embl/AB090716.embl` and `AB090716.embl.rel89` (ENA AB090716.1, a
+*Haplochromis* LWS opsin gene, in the layouts before and after EMBL release 87) are the
+records BioRuby's `test_embl.rb`, `test_embl_rel89.rb`, and `test_embl_to_bioseq.rb` read,
+copied byte for byte. They are not listed in BioRuby's `LEGAL`, so the BSDL option of its
+`COPYING` applies to the files. The data are INSDC records, which the
+[INSDC policy](https://www.insdc.org/policy/) makes available without restriction on use or
+distribution; the submitter's published contact details in the first reference are part of
+the public record. Recheck at release review.
+
+`spec/fixtures/uniprot/P03589.uniprot`, `P28907.uniprot`, and `P49144.uniprot` are the
+UniProtKB/Swiss-Prot entries BioRuby's `test_uniprotkb_P03589.rb`, `test_uniprotkb_P28907.rb`,
+and `test_uniprotkb_P49144.rb` read, copied byte for byte. BioRuby's `LEGAL` lists them as
+"Copyrighted by the UniProt Consortium ... Distributed under the Creative Commons Attribution
+(CC BY 4.0) License", as each record's own `CC` lines state; the attribution and license link
+are in [`NOTICE`](../NOTICE), and the files are unmodified. BioRuby's
+`test/data/uniprot/p53_human.uniprot` is **not** imported: its notice permits use only "as long
+as its content is in no way modified", a condition this MIT shard does not take on for a test
+fixture. The cases that read it are restated with original text (see
+[`coverage.md`](coverage.md#uniprotkb)). The EMBL and UniProtKB specs
+([`spec/bio/db/embl/`](../spec/bio/db/embl)) read all five files.
+
+## Transcribed data
+
+These values were typed into Crystal source from the files below; no upstream
+code was copied. Checksums are of the upstream file at the pinned commit.
+
+| Upstream file | Values taken | Original source (as cited upstream) | Destination | SHA-256 of upstream file |
+| --- | --- | --- | --- | --- |
+| BioRuby `lib/bio/data/na.rb` (BSDL option) | Nucleotide weights for a, c, g, t, u; deoxyribose/ribose phosphate, hydrogen, and water weights; the IUPAC ambiguity code sets | Weights calculated with BioPerl's `Bio::Tools::SeqStats`; codes from Faisst and Meyer, Nucleic Acids Res. 20:3-26 (1992), and the INSDC feature table | `src/bio/data/na.cr` | `850ef4c7403ac98b365d1988c407c61b9a3dd4b5b6762baec2b037bb5066553e` |
+| BioRuby `lib/bio/data/aa.rb` (BSDL option) | One- and three-letter codes, names, and residue weights | IUPAC-IUBMB nomenclature; weights from AAindex FASG760101 (Fasman, *Handbook of Biochemistry and Molecular Biology*, 3rd ed., 1976) | `src/bio/data/aa.cr` | `bf576ddcba497d15cd6c5f8afe632c6b9cf38de7251f9071c252b0ba93f2054b` |
+| NCBI `gc.prt` (above) | `id`, first `name`, `ncbieaa`, and `sncbieaa` of all 27 genetic codes | NCBI Taxonomy genetic codes | `src/bio/data/codon_table.cr` | `2aecbdd09ecc5e0d233c105090a593737298ef93d88f6bc0c1bef26df6051a04` |
+| BioRuby `lib/bio/db/fasta/defline.rb` (BSDL option; not a `LEGAL` exception) | The `NSIDs` table of database codes and their fields, the `KillWords` list, and the defline parsing rules (identifier, colon, and word patterns; EC number and bracket scanning; word splitting and trimming) | NCBI `formatdb` documentation and WU-BLAST identifier FAQ, as cited upstream | `src/bio/db/fasta/defline.cr` | `fcdfd55ef2a8d8cd372434d71e0eb3b0ccbf401c9975a167925082ee9ea7068e` |
+
+BioRuby's `lib/bio/data/codontable.rb` (SHA-256
+`46669654ec3aaabc3ee528abea9e34b869d2046f8d199f1919b12203236d4b8c`) was read
+for its API only. Its tables are an older NCBI snapshot (17 codes, ending at
+23), so the data comes from `gc.prt` instead.
+
+BioRuby's `lib/bio/sequence/quality_score.rb` (SHA-256
+`c2d70f1176a0963fa87abac2a9e66d5e06e36bb81a2bd273f17eb95b0901efe7`) and
+`lib/bio/sequence/sequence_masker.rb` (SHA-256
+`abc2025635a695ff52d0f746c035e16a2369da9c08c064ea5dbeab9df9e37d22`) were read
+for their API and for the published Phred and Solexa formulas only;
+`src/bio/sequence/quality_score.cr` and `src/bio/sequence/masker.cr` are
+independent implementations, and no upstream code or fixture was copied.
+
+BioRuby's `lib/bio/feature.rb` (SHA-256
+`c81e5b88bd493dd28a434d6b7c90381bf1bbe1eadaeba28d826bc1d615e6dd91`),
+`lib/bio/sequence/dblink.rb` (SHA-256
+`7b7700570bfd70021b052ab7b62c95ff2313c1c39a181387d101f56e31446c58`), and
+`lib/bio/sequence/format.rb` (SHA-256
+`53b39789a0a9a69f55ec1c2e22db861b38a827f6625ce17f2cda5e9ab1a14412`) were read
+for their API and feature-table layout only. `src/bio/feature.cr` and
+`src/bio/sequence/dblink.cr` are independent implementations; the list of
+unquoted qualifiers comes from the value formats in the INSDC Feature Table
+Definition Document, not from BioRuby (which quotes any value with a
+non-digit). No upstream code or fixture was copied.
+
+BioRuby's `lib/bio/io/flatfile.rb` (SHA-256
+`84792c667f395994d596ffed28458790133c913524acbe3f9e65d70cbd023d5b`),
+`lib/bio/io/flatfile/buffer.rb` (SHA-256
+`4e0e8b0a29a36f3a258fde71bf198c067ad34dbdaced2e8929183f8d692bcbf1`),
+`lib/bio/io/flatfile/splitter.rb` (SHA-256
+`53fa09ff87513a6284c2a54ed8c2079a5cbb32fb13d34e34b9fbd07da7a11326`),
+`lib/bio/io/flatfile/autodetection.rb` (SHA-256
+`66225091db1d345efa5bd726f73be3759c8c25c0e50700bb202c0d234f8cfe2e`), and
+`lib/bio/db.rb` (SHA-256
+`c6dd11c7ae74dd0a91d17dbcf7b2137638bca7698215bbfe7039658f15d69b2d`) were read
+at the pinned commit for their API (`open`, `auto`, `foreach`, entry
+positions, splitter roles, and the `NCBIDB`/`EMBLDB` tag rules) only.
+`src/bio/io/flat_file.cr`, `src/bio/io/flat_file/*.cr`, and
+`src/bio/db/tagged.cr` are independent implementations; no upstream code,
+test, or fixture was copied. The tokenizer and FlatFile specs use original
+test text. No BioJava source was consulted.
+
+`src/bio/db/fasta/defline.cr` is a Crystal port of BioRuby's `defline.rb` under its BSDL
+option, recorded above, so that `Bio::FastaDefline` gives the same results; the `ENA` code,
+versioned-accession and UniProtKB field parsing, and duplicate-free `accessions` are additions
+written from NCBI, ENA, and UniProt header documentation. BioRuby's `lib/bio/db/fasta.rb`
+(SHA-256 `3274262b991fb8e18cf467f750aa077dbe0458262af5f5094d03b0fa82bfb804`),
+`lib/bio/db/fasta/qual.rb` (SHA-256
+`50c95a33c14d14fc0f93f7fd1858ce8a547d648b297e952d1de56bc791f9adf6`),
+`lib/bio/db/fasta/format_qual.rb` (SHA-256
+`11435edd1f11ef00ae7a83405555d774386902a62d886d3261cf13ef77ed86e3`),
+`lib/bio/db/fasta/fasta_to_biosequence.rb` (SHA-256
+`be1fbf4bc481f11772ca1961afb6187ee7a40073254fefad0010a42d88a6d731`), and
+`lib/bio/db/fasta/qual_to_biosequence.rb` (SHA-256
+`7f3997bde56110f67c646884ace71637ef925f58a3fa4edf625aefe6e165a7ce`) were read for their API,
+QUAL line layout, and field mapping only; `src/bio/db/fasta/format.cr`, `qual.cr`, and
+`qual_writer.cr` are independent implementations. The defline, QUAL, and FASTA conversion
+specs use original headers and scores. Their expected defline and accession values were
+produced by running BioRuby at the pinned commit on those original headers, outside this
+repository; no BioRuby test source, test data, or output file is included. No BioJava source
+was consulted.
+
+BioRuby's `lib/bio/db/fastq.rb` (SHA-256
+`082b7159dff931a6352ae96be4cc829b3cea70e694f5e13219fe43e15bc9b0bd`),
+`lib/bio/db/fastq/format_fastq.rb` (SHA-256
+`f166e399a02954c34ae024c23d6147c40c553937d41c933c045e42a9f21eac4c`),
+`lib/bio/db/fastq/fastq_to_biosequence.rb` (SHA-256
+`d54dd813f68f84101914ab4790e19d16df526a577d33f2f34e273d8c5ddf9696`), and
+`test/unit/bio/db/test_fastq.rb` (SHA-256
+`53c6e4e1622ce5a770147413587ab3a82a4063aae1bfaeed4243d1a8e3d8ca53`) were read at the
+pinned commit for their API, option names, and the test inventory in
+[`coverage.md`](coverage.md) only. `src/bio/db/fastq.cr` and `src/bio/db/fastq/*.cr`
+are independent implementations of the format as Cock et al. (2010) describe it; no
+upstream code or test source was copied. Expected scores in the FASTQ specs are
+computed from the published offsets, not taken from BioRuby. No Biopython or BioJava
+source was consulted.
+
+BioRuby's `lib/bio/db/genbank/common.rb` (SHA-256
+`a2c4f07a9a4c3f340485b9567605a012c92627086331d23d77e38c7b30281370`), `genbank.rb` (SHA-256
+`882fb7d27ca272b81e2853139510a58c41ac3ad44ae497790dbd8caa751590d1`), `genpept.rb` (SHA-256
+`8317e99c04999c216d5234034ecbfad0c679ca42d5e8793aab551fc8cfba2f7b`), `refseq.rb` (SHA-256
+`e45d2dc1df5df3693183c8786bb346884cdf99580ae14adeca9ba7c23219aacc`), `ddbj.rb` (SHA-256
+`e6feabd45f3ffbb79d7158a4e3b784b504680e282a63cf29429f6c41fe29f6b4`),
+`genbank_to_biosequence.rb` (SHA-256
+`f09815c7600e410e67356fddcf4ccc7f7c1894b1903a942a5c86cebaf1d36413`), and
+`format_genbank.rb` (SHA-256
+`05eef2f3b2a247b9715a8b68f921386486b1e3929e290e6a62b9d435e81af02d`), and the tests
+`test/unit/bio/db/genbank/test_common.rb` (SHA-256
+`ff5c4eddecc9de4f3a6fe4e4a0ec36c7c28b8b0d29c4b77e56b211f98ad50a9e`), `test_genbank.rb`
+(SHA-256 `7758deb804360a033a3fb0130853d1a2be7e3af3e5ccbb12aa10daede4973325`), and
+`test_genpept.rb` (SHA-256
+`707d17ada4c43302132b895214d82c61f19287602fc4d85cabfa4d42d1812fb9`) were read at the pinned
+commit for their API, field mapping, and the test inventory in [`coverage.md`](coverage.md).
+`src/bio/db/genbank.cr` and `src/bio/db/genbank/*.cr` are independent implementations of the
+format as NCBI's GenBank release notes and the INSDC Feature Table Definition describe it. To
+give the same results, three small rules follow BioRuby under its BSDL option: the `JOURNAL`
+pattern that splits volume, issue, pages, and year; the author-name conversion (`Roemer,T.` to
+`Roemer, T.` and back); and the writer's molecule-type fallback pattern
+(`DNA|(t|r|m|u|sn|sno)?RNA`). No upstream test source was copied; the GenBank specs use the two
+imported records and original text. No Biopython or BioJava source was consulted.
+
+BioRuby's `lib/bio/db/embl/common.rb` (SHA-256
+`3a5df476c3fe893c6510c7fae5c09ee773d7eb8995ccc9aad90e1d686e29071e`), `embl.rb` (SHA-256
+`54848d40b35c342e371326bc03f51dca70efa0df2a2495a32321cfa570a0d3ea`), `embl_to_biosequence.rb`
+(SHA-256 `68591ecd39e1f856e9c55abd8b471514f64db35b8e14ef39eb3a1470c1e91096`), `format_embl.rb`
+(SHA-256 `acfe0de3fae62f716606ebe369128dd9a3d43723907c55692218d41b74579353`), `uniprotkb.rb`
+(SHA-256 `cff5bbdf87498edd3686abc95850cdce27355133beb5833c8f24c7d2d1463745`), `sptr.rb` (SHA-256
+`e79684fdfa252015db904b6d2c71e964a3f76cd9c2e543b81b8e76e3fcafac24`), `swissprot.rb` (SHA-256
+`6342f1da2cc42dc0f4a86b5f3d5cbf732df92cd99423016b590dcb4345142ddf`), `trembl.rb` (SHA-256
+`22624086c24b46fed4ff3b4783465c0bfd3918a6e90cf1bba14c0b3dfcb3a300`), and `uniprot.rb` (SHA-256
+`bfb2a60218b048128f33bbaba9539a5c5b0b76851d9b1bd9281b9e32c8c5ff54`), and the tests under
+`test/unit/bio/db/embl/`: `test_common.rb` (SHA-256
+`25b89a6ad10234092d1b185f793615badd0852f45f8212880cdaca8cd2bc118d`), `test_embl.rb` (SHA-256
+`00373329215e125590b7d78b448a7ebcf7b8b9dcfaa852c8b84a211f924bd7a2`), `test_embl_rel89.rb`
+(SHA-256 `b61e043f574f6e8b1efecac178dee46a019bdfb362fe05a9b8ff1f865f354f2d`),
+`test_embl_new_part.rb` (SHA-256
+`8a9f2464aeef4047ffcb8a91f1182e58f5547a6c37af726173f21462cf4d955e`), `test_embl_to_bioseq.rb`
+(SHA-256 `f3e236895dc067947e8ac84decccd32cff2393f4f5822c8d03a248abda0f45ba`),
+`test_uniprotkb.rb` (SHA-256 `ebb6dc67ea7ce9188d93872ae5b2e80fa47ffe18a168c2b6c08430dc22815320`),
+`test_uniprotkb_new_part.rb` (SHA-256
+`b1ad7000ad05ff407993be11fc33ebd6fcb52188c8633d1145070d38a01287ca`),
+`test_uniprotkb_2023_format.rb` (SHA-256
+`3f6f8da9b853d9aea5831f366df63ea3cffd8c2cbed98a29907cfbe9288002ff`),
+`test_uniprotkb_P03589.rb` (SHA-256
+`ddb9b51a68425201fc027beb21fc7461f307f74485d87c74d2b1a3f6158e611c`),
+`test_uniprotkb_P28907.rb` (SHA-256
+`8e2f18282dd4010ebcf6e8e2832c88fb95adcd91290df480cea4272a900c0e7c`),
+`test_uniprotkb_P49144.rb` (SHA-256
+`d814de0e108993b90dfc80663d955191395f3ae938404881d8d037897349cbcb`), and `test_uniprot.rb`
+(SHA-256 `0f9be67b087294507889dd6b19f990fa644d34a66b7d3e71e3b5ffd61a28b30e`) were read at the
+pinned commit for their API, field mapping, and the test inventory in
+[`coverage.md`](coverage.md). `src/bio/db/embl.cr`, `src/bio/db/embl/*.cr`,
+`src/bio/db/uniprotkb.cr`, and `src/bio/db/insdc/*.cr` are independent implementations of the
+formats as the ENA (EMBL) user manual, the UniProtKB user manual, and the INSDC Feature Table
+Definition describe them. To give the same results, these small rules follow BioRuby under its
+BSDL option: the shape of the `RL` pattern that splits journal, volume, issue, pages, and year;
+the author conversion (`Terai Y.` to `Terai, Y.`, a comma before the last word) and `RG`
+consortia appended to the authors; and, for UniProtKB, the `synonyms` rules (`EC` numbers as
+`"EC n"`, `Allergen=` and `CD_antigen=` prefixes, names inside `Includes`/`Contains` left out)
+and the old-layout `DE` rules (the name before the first `(` or `[`, `" (Fragment)"` added). No
+upstream test source was copied; the specs use the five imported records and original text. No
+Biopython or BioJava source was consulted.
+
+## Benchmark baselines (installed, not imported)
+
+[`bench/`](../bench/README.md) compares bio-crystal with BioRuby and Biopython.
+`bench/baselines.sh setup` installs them from their package registries into
+git-ignored directories under `bench/baselines/`. No source, test, or data file
+of either is copied into this repository or distributed with the shard, and
+neither is a dependency of the shard. The lock files pin the exact packages:
+
+| Package | Version | Pinned by | License (package metadata) |
+| --- | --- | --- | --- |
+| [`bio`](https://rubygems.org/gems/bio/versions/2.0.6) (BioRuby) | 2.0.6 | [`Gemfile.lock`](../bench/baselines/Gemfile.lock), `sha256=e2c39b0c30967457b9b636ede3e567b00ec06ca1752b7d27135b7b2762df05f1` | Ruby (`COPYING` also offers BSDL, as above) |
+| [`biopython`](https://pypi.org/project/biopython/1.88/) | 1.88 | [`requirements.txt`](../bench/baselines/requirements.txt), hashes of every wheel and the sdist | `LicenseRef-Biopython-License-Agreement` |
+| [`numpy`](https://pypi.org/project/numpy/2.5.3/) (Biopython dependency) | 2.5.3 | same | `BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0` |
+
+The released `bio` 2.0.6 gem is a different snapshot from the BioRuby commit
+pinned above for fixtures; results name the gem version. The benchmark
+scripts [`bioruby.rb`](../bench/bioruby.rb) and
+[`biopython.py`](../bench/biopython.py) are original code that calls each
+library's public API. The benchmark corpora are synthetic: generated by
+[`bench/support.cr`](../bench/support.cr) from a fixed seed, pinned by
+[`bench/corpora.sha256`](../bench/corpora.sha256), and derived from no
+upstream record.
 
 ## Procedure for each future import
 
@@ -59,7 +356,7 @@ has been imported.
    lines, edit headers, or strip trailing whitespace. Preserve required license
    and copyright text in `NOTICE` and `LICENSES/`, and link it from the row.
 5. Verify each destination against its recorded checksum (`sha256sum
-   spec/fixtures/fasta/*` for the current set). Add the upstream test case to
+   spec/fixtures/fasta/* spec/fixtures/ncbi/* spec/fixtures/fastq/* spec/fixtures/genbank/* spec/fixtures/embl/* spec/fixtures/uniprot/*` for the current set). Add the upstream test case to
    the [coverage table](coverage.md) with `passed`, `adapted`,
    `unsupported`, or `deferred` and a reason. Add Crystal boundary specs as the
    relevant parser or writer is implemented. Keep network specs tagged

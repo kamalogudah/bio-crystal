@@ -4,6 +4,17 @@ module Bio
   end
 
   # Invalid or unsupported content in a known input format.
+  #
+  # Parsers fill in every context field they know: `format` always, the
+  # 1-based `line_number` and 0-based `byte_offset` of the offending byte for
+  # line-oriented text, and the `entry_id` of the record being parsed once its
+  # header has been read. Fields that do not apply or are not yet known are
+  # `nil`. `message` repeats the known fields.
+  #
+  # Parsers are strict by default and raise this error at the first malformed
+  # field. A parser that offers `lenient: true` instead logs the same error as
+  # a warning (with the error attached to the `Log` entry) and recovers in the
+  # way its documentation lists.
   class ParseError < Error
     getter format : String?
     getter line_number : Int64?
@@ -22,12 +33,36 @@ module Bio
   end
 
   # Input could not be assigned to exactly one registered format.
+  # See `Bio::FormatDetector`.
   class FormatDetectionError < Error
+    # The formats that matched: empty when the format is unknown, two or more
+    # when it is ambiguous.
     getter candidates : Array(String)
 
     def initialize(message : String, *, candidates : Enumerable(String) = [] of String)
       @candidates = candidates.to_a
       super(@candidates.empty? ? message : "#{message} (candidates: #{@candidates.join(", ")})")
+    end
+
+    # Returns `true` if more than one format matched.
+    def ambiguous? : Bool
+      @candidates.size > 1
+    end
+  end
+
+  # No output format is registered under the requested name.
+  # See `Bio::Sequence::Format`.
+  class UnknownFormatError < Error
+    # The requested format name.
+    getter name : String
+
+    # The names that were registered when the lookup failed.
+    getter known : Array(String)
+
+    def initialize(@name : String, known : Enumerable(String) = [] of String)
+      @known = known.to_a
+      registered = @known.empty? ? "none registered" : "known: #{@known.join(", ")}"
+      super("Unknown output format #{@name.inspect} (#{registered})")
     end
   end
 
@@ -56,7 +91,9 @@ module Bio
       details = [] of String
       details << "command #{@command.join(" ")}" unless @command.empty?
       details << "exit status #{@exit_status}" if @exit_status
-      details << "stderr: #{@stderr}" if @stderr && !@stderr.not_nil!.empty?
+      if (stderr = @stderr) && !stderr.empty?
+        details << "stderr: #{stderr}"
+      end
       super(details.empty? ? message : "#{message} (#{details.join(", ")})")
     end
   end

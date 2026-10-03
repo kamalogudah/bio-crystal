@@ -17,5 +17,57 @@ disclaimer, and LEGAL exceptions are preserved in:
   LICENSES/BioRuby-BSDL
   LICENSES/BioRuby-LEGAL
 
+Nucleotide and amino acid names and weights in src/bio/data/na.cr and
+src/bio/data/aa.cr are transcribed from BioRuby's lib/bio/data/na.rb and
+lib/bio/data/aa.rb at the same commit, under the same BSDL option.
+
+The FASTA definition line parser in src/bio/db/fasta/defline.cr is ported
+from BioRuby's lib/bio/db/fasta/defline.rb (Copyright (C) 2001, 2002 GOTO
+Naohisa and Toshiaki Katayama) at the same commit, under the same BSDL
+option, including its table of NCBI database codes and its list of ignored
+words.
+
+The genetic codes in src/bio/data/codon_table.cr are transcribed from the
+NCBI genetic code table, gc.prt version 4.6, copied byte-for-byte to:
+
+  spec/fixtures/ncbi/gc.prt
+
+Source: National Center for Biotechnology Information (NCBI),
+https://ftp.ncbi.nlm.nih.gov/entrez/misc/data/gc.prt. As a work of the U.S.
+Government it is not subject to copyright in the United States.
+
+The FASTQ example files in spec/fixtures/fastq/ (including its README.txt,
+kept as its authors request) are copied byte-for-byte from BioRuby at the same
+commit. They were published with:
+
+  P.J.A. Cock, C.J. Fields, N. Goto, M.L. Heuer and P.M. Rice (2010). The
+  Sanger FASTQ file format for sequences with quality scores, and the
+  Solexa/Illumina FASTQ variants. Nucleic Acids Research 38(6):1767-1771.
+  doi:10.1093/nar/gkp1137
+
+Their README grants permission to freely distribute and modify the files.
+
+The GenBank and GenPept records in spec/fixtures/genbank/ (SCU49845.gb and
+CAA35997.gp) are copied byte-for-byte from BioRuby at the same commit, under
+the same BSDL option. They are NCBI GenBank records (GenBank U49845.1 and
+GenPept CAA35997.1). Source: National Center for Biotechnology Information
+(NCBI), which places no restrictions on the use or distribution of GenBank
+data.
+
+The EMBL records in spec/fixtures/embl/ (AB090716.embl and
+AB090716.embl.rel89) are copied byte-for-byte from BioRuby at the same
+commit, under the same BSDL option. They are ENA/INSDC record AB090716.1.
+Source: European Nucleotide Archive (EMBL-EBI), https://www.ebi.ac.uk/ena;
+INSDC data are available without restriction on use or distribution.
+
+The UniProtKB records in spec/fixtures/uniprot/ (P03589.uniprot,
+P28907.uniprot, and P49144.uniprot) are copied byte-for-byte, unmodified,
+from BioRuby at the same commit. They are copyrighted by the UniProt
+Consortium (https://www.uniprot.org/terms) and distributed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/); see
+https://www.uniprot.org/help/license. Source: UniProtKB/Swiss-Prot,
+https://www.uniprot.org/uniprotkb/P03589, .../P28907, and .../P49144.
+
 See LICENSES/provenance.md for source links, exact per-file checksums, and
 the release review requirement for the underlying sequence data.

@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spec:
+    name: spec (${{ matrix.os }}, Crystal ${{ matrix.crystal }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        # Keep the minimum in sync with `crystal:` in shard.yml.
+        crystal: [latest, "1.21.1"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ matrix.crystal }}
+      # The core shard has no runtime dependencies, so specs need no `shards install`.
+      - name: Run offline specs
+        run: crystal spec --tag '~network'
+      - name: Build example and benchmark
+        run: |
+          mkdir -p bin
+          crystal build examples/fasta_transform.cr -o bin/fasta_transform
+          crystal build --no-codegen bench/fasta.cr
+          crystal build --no-codegen bench/fastq.cr
+          crystal build --no-codegen bench/genbank.cr
+          crystal build --no-codegen bench/summarize.cr
+      - name: Run example (read, transform, write, then parse the output)
+        run: bin/fasta_transform spec/fixtures/fasta/example1.txt 500 | bin/fasta_transform > /dev/null
+
+  lint:
+    name: format and ameba
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: crystal-lang/install-crystal@v1
+        id: crystal
+        with:
+          crystal: latest
+      - name: Check formatting
+        run: crystal tool format --check
+      - name: Install development dependencies
+        run: shards install
+      - name: Cache ameba binary
+        id: ameba-cache
+        uses: actions/cache@v6
+        with:
+          path: bin/ameba
+          key: ameba-${{ runner.os }}-crystal-${{ steps.crystal.outputs.crystal }}-${{ hashFiles('shard.lock') }}
+      - name: Build ameba
+        if: steps.ameba-cache.outputs.cache-hit != 'true'
+        run: mkdir -p bin && crystal build -o bin/ameba lib/ameba/bin/ameba.cr
+      - name: Run ameba
+        run: bin/ameba
+
+  docs:
+    name: API docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: latest
+      - name: Build API docs
+        run: crystal docs --source-refname=${{ github.sha }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: api-docs
+          path: docs/
+          if-no-files-found: error

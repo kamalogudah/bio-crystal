@@ -1,0 +1,6 @@
+# BioRuby baseline for bench/bioruby.rb. Not a dependency of the shard.
+# Install with bench/baselines.sh, or:
+#   BUNDLE_GEMFILE=bench/baselines/Gemfile BUNDLE_PATH=bench/baselines/vendor bundle install
+source "https://rubygems.org"
+
+gem "bio", "2.0.6"

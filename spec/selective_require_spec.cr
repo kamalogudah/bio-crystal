@@ -1,0 +1,235 @@
+require "./spec_helper"
+
+# Each program requires one data module by its shard path and calls the lookups
+# its API docs show, so a missing `require` between modules fails to compile.
+private SELECTIVE_PROGRAMS = {
+  "bio-crystal/bio/data/na" => <<-CRYSTAL,
+    Bio::NucleicAcid.name('r')
+    Bio::NucleicAcid.bases('N')
+    Bio::NucleicAcid.ambiguity_code("ct")
+    Bio::NucleicAcid.complement('R')
+    Bio::NucleicAcid.to_re("tgyca") =~ "TGCCA"
+    Bio::NucleicAcid.weight('a') + Bio::NucleicAcid.weight("acgu", rna: true)
+    CRYSTAL
+  "bio-crystal/bio/data/aa" => <<-CRYSTAL,
+    Bio::AminoAcid.to_3('W')
+    Bio::AminoAcid.to_1("tryptophan")
+    Bio::AminoAcid.name("Trp")
+    Bio::AminoAcid.weight('W') + Bio::AminoAcid.weight("MKV")
+    Bio::AminoAcid.to_re("BX") =~ "NK"
+    CRYSTAL
+  "bio-crystal/bio/data/codon_table" => <<-CRYSTAL,
+    standard = Bio::CodonTable[1]
+    standard.translate("ATG")
+    standard["tar"]?
+    standard.stop_codons
+    standard.reverse_translate('W')
+    Bio::CodonTable[2].stop_codon?("aga")
+    standard.with("tga", 'U').translate("tga")
+    Bio::CodonTable.from_codons(standard.to_h, starts: ["atg"])
+    CRYSTAL
+  "bio-crystal/bio/location" => <<-CRYSTAL,
+    cds = Bio::Locations.parse("complement(join(AB1.1:<1..3,7^8))")
+    cds.spans.map(&.to_range)
+    cds.strand
+    cds.bounds
+    Bio::Locations.parse("9..2", topology: :circular, sequence_length: 10).to_s
+    CRYSTAL
+  "bio-crystal/bio/feature" => <<-CRYSTAL,
+    cds = Bio::Feature.new("CDS", "complement(join(<1..3,7..9))",
+      [Bio::Feature::Qualifier.new("db_xref", "taxon:9606"), Bio::Feature::Qualifier.new("pseudo")])
+    cds.locations.spans.map(&.to_range)
+    cds.with_qualifier("note", "x").values("note")
+    cds.db_xrefs.first.to_db_xref
+    cds.to_h
+    cds.qualifiers.first.to_s
+    CRYSTAL
+  "bio-crystal/bio/sequence/dblink" => <<-CRYSTAL,
+    Bio::Sequence::DBLink.parse_embl_dr_line("DR   EPD; EP07077; HS_HBG1.").secondary_ids
+    Bio::Sequence::DBLink.parse_uniprot_dr_line("DR   EMBL; Z14088; CAA78466.1; -; mRNA.").id
+    Bio::Sequence::DBLink.from_db_xref("taxon:3702").to_db_xref
+    CRYSTAL
+  "bio-crystal/bio/sequence/na" => <<-CRYSTAL,
+    na = Bio::Sequence::NA.new("ATGCAT GCAAAA")
+    na.reverse_complement.translate(4, 11).codes
+    na.gc_percent + na.gc_skew + na.molecular_weight
+    na.splice([Bio::Span.from_one_based(1, 4)]).rna.to_re
+    na.window_search(3, 3) { |codon| codon.names }
+    Bio::Sequence::NA.randomize({'a' => 2, 'u' => 1}, Random.new(1)).composition
+    CRYSTAL
+  "bio-crystal/bio/sequence/aa" => <<-'CRYSTAL',
+    aa = Bio::Sequence::AA.new("mkv\nlaa")
+    aa.codes + aa.names
+    aa.molecular_weight + aa.total({'M' => 1})
+    aa.subseq(2, 4).to_re
+    CRYSTAL
+  "bio-crystal/bio/sequence" => <<-CRYSTAL,
+    seq = Bio::Sequence.new("ATGAAATGA", entry_id: "g1", quality_scores: [30] * 9,
+      dblinks: [Bio::Sequence::DBLink.new("PDB", "1ABC")],
+      features: [Bio::Feature.new("CDS", "1..9")], references: [Bio::Reference.new(year: 2001)])
+    seq.reverse_complement.translate.seq
+    seq.na.gc_percent
+    seq.subseq(1, 3).quality_scores
+    seq.splice(seq.features.first).translate.seq
+    seq.locations_of(seq.features.first).length
+    CRYSTAL
+  "bio-crystal/bio/sequence/quality_score" => <<-CRYSTAL,
+    Bio::Sequence::QualityScore::Phred.error_probability(20)
+    Bio::Sequence::QualityScore::Phred.from_error_probability(0.01)
+    Bio::Sequence::QualityScore::Phred.to_solexa(10) + Bio::Sequence::QualityScore::Solexa.to_phred(-5)
+    Bio::Sequence::QualityScore.convert([0, 10, 40], from: :phred, to: :solexa)
+    Bio::Sequence::QualityScore.error_probabilities([10], Bio::Sequence::QualityScoreType::Solexa)
+    CRYSTAL
+  "bio-crystal/bio/sequence/masker" => <<-CRYSTAL,
+    read = Bio::Sequence.new("ACGTACGT", quality_scores: [10, 30, 40, 5, 30, 30, 20, 40],
+      quality_score_type: :phred)
+    read.mask_with_quality_score(20, 'N').seq
+    read.mask_with_error_probability(0.01, 'N').seq
+    read.mask_with_enumerator(0...read.size, '-', &.even?).seq
+    read.convert_quality_scores(:solexa).error_probabilities
+    CRYSTAL
+  "bio-crystal/bio/sequence/format" => <<-CRYSTAL,
+    seq = Bio::Sequence.new("ACGT", entry_id: "s1")
+    seq.output(:raw) + Bio::Sequence::Format.names.join
+    Bio::Sequence::Format[:raw]?.try(&.format(seq))
+    begin
+      seq.output(:fasta)
+    rescue error : Bio::UnknownFormatError
+      error.known
+    end
+    CRYSTAL
+  "bio-crystal/bio/sequence/adapter" => <<-CRYSTAL,
+    class Entry
+      include Bio::Sequence::Adapter
+
+      def entry_id : String?
+        "e1"
+      end
+
+      def_to_biosequence :entry_id, seq: "acgt", features: nil, topology: Bio::Topology::Circular
+    end
+    Entry.new.to_biosequence.output(:raw)
+    CRYSTAL
+  "bio-crystal/bio/db/fasta" => <<-CRYSTAL,
+    seq = Bio::Sequence.new("ACGT", entry_id: "s1")
+    seq.output(:fasta) == seq.output(Bio::Fasta::Formatter.new(width: 2))
+    Bio::Fasta::Reader.new(IO::Memory.new(seq.output(:fasta))).first
+    Bio::FlatFile.open(Bio::FastaFormat, IO::Memory.new(">a\nAC\n"), &.first.to_biosequence)
+    Bio::FlatFile.auto(IO::Memory.new(">a\nAC\n"), &.first.entry_id)
+    Bio::FastaFormat.new(">gi|1|gb|AB000001.1| x\nAC\n").to_biosequence.primary_accession
+    Bio::FastaNumericFormat.new(">a\n10 20\n").apply_to(seq[0, 2], :phred).to_qual
+    seq.copy_with(quality_scores: [1, 2, 3, 4]).output(:qual)
+    CRYSTAL
+  "bio-crystal/bio/db/fastq" => <<-CRYSTAL,
+    read = Bio::Fastq::Reader.new(IO::Memory.new("@r1\nACGT\n+\nII5#\n"), encoding: :sanger).first
+    read.output(:fastq_solexa) + read.to_fastq(:illumina13, width: 2, repeat_title: true)
+    Bio::Fastq.open(IO::Memory.new("@r\nA\n+\nI\n"), encoding: :sanger, &.first.quality_scores)
+    Bio::FlatFile.auto(IO::Memory.new("@r\nA\n+\nI\n"), &.first.as(Bio::Fastq).with_encoding(:sanger).to_biosequence)
+    String.build { |io| Bio::Fastq::Writer.new(io, encoding: :sanger) << Bio::Fastq.new("@r\nA\n+\nI\n", encoding: :sanger) }
+    CRYSTAL
+  "bio-crystal/bio/db/genbank" => <<-'CRYSTAL',
+    text = "LOCUS       X1                         4 bp    DNA     linear   SYN 01-OCT-2026\n" \
+           "FEATURES             Location/Qualifiers\n     gene            1..4\n                     /gene=\"x\"\n" \
+           "ORIGIN\n        1 acgt\n//\n"
+    entry = Bio::GenBank.new(text)
+    entry.features.first["gene"] + entry.locus.natype.to_s + entry.to_biosequence.output(:genbank)
+    Bio::FlatFile.auto(IO::Memory.new(text), &.first.as(Bio::GenBank).each_cds { })
+    Bio::FlatFile.open(Bio::GenPept, IO::Memory.new(text.sub(" bp ", " aa ")), &.first.dbsource)
+    String.build { |io| Bio::GenBank::Writer.new(io) << entry }
+    Bio::RefSeq.new(text).to_biosequence.to_genbank
+    CRYSTAL
+  "bio-crystal/bio/db/embl" => <<-'CRYSTAL',
+    text = "ID   X1; SV 1; linear; mRNA; STD; SYN; 4 BP.\nXX\nFH   Key             Location/Qualifiers\nFH\n" \
+           "FT   gene            1..4\nFT                   /gene=\"x\"\nXX\n" \
+           "SQ   Sequence 4 BP; 1 A; 1 C; 1 G; 1 T; 0 other;\n     acgt                                                                       4\n//\n"
+    entry = Bio::EMBL.new(text)
+    entry.features.first["gene"] + entry.id_line.molecule_type.to_s + entry.to_biosequence.output(:embl)
+    Bio::FlatFile.auto(IO::Memory.new(text), &.first.as(Bio::EMBL).each_cds { })
+    String.build { |io| Bio::EMBL::Writer.new(io) << entry }
+    entry.to_biosequence.to_embl
+    CRYSTAL
+  "bio-crystal/bio/db/uniprotkb" => <<-'CRYSTAL',
+    text = "ID   X_HUMAN   Reviewed;   4 AA.\nDE   RecName: Full=X;\nGN   Name=X1;\nSQ   SEQUENCE   4 AA;  1 MW;  0 CRC64;\n     MKVL\n//\n"
+    entry = Bio::UniProtKB.new(text)
+    entry.protein_name.to_s + entry.gene_name.to_s + entry.to_biosequence.output(:fasta)
+    Bio::FlatFile.auto(IO::Memory.new(text), &.first.as(Bio::UniProtKB).aaseq)
+    Bio::SwissProt.new(text).synonyms + Bio::TrEMBL.new(text).synonyms + Bio::SPTR.new(text).synonyms
+    CRYSTAL
+  "bio-crystal/bio/db/gff3" => <<-'CRYSTAL',
+    text = "##gff-version 3\nc\t.\tCDS\t1\t3\t.\t+\t0\tID=x;Parent=m\nc\t.\tmRNA\t1\t3\t.\t+\t.\tID=m\n##FASTA\n>c\nATG\n"
+    reader = Bio::GFF3::Reader.new(IO::Memory.new(text))
+    reader.first.span.to_one_based
+    reader.sequence_regions + [Bio::GFF3::SequenceRegion.parse("##sequence-region c 1 3")]
+    Bio::GFF3::Reader.new(IO::Memory.new(text)).blocks.first.children(Bio::GFF3::Feature.new([Bio::GFF3::Record.new("c", "mRNA", Bio::Span.new(0, 3), attributes: [Bio::GFF3::Attribute.new("ID", "m")])]))
+    Bio::GFF3::Reader.new(IO::Memory.new(text)).annotated_sequences.first.features.first.locations
+    Bio::GFF3.unescape("a%3Bb") + Bio::GFF3::Target.parse("t 1 3 +").target_id + Bio::FormatDetector.default.detect(text)
+    CRYSTAL
+  "bio-crystal/bio/db/fasta/defline" => <<-CRYSTAL,
+    defline = Bio::FastaDefline.new(">gi|671595|emb|CAA85678.1| rubisco [Perovskia abrotanoides]")
+    defline.get("emb")
+    defline.accessions + defline.id_strings + defline.words
+    Bio::FastaDefline.new("sp|P1|X_HUMAN name OS=Homo sapiens").uniprot.try(&.organism)
+    CRYSTAL
+  "bio-crystal/bio/io/flat_file" => <<-CRYSTAL,
+    splitter = Bio::FlatFile::Delimited.new("demo", header: ">", terminator: "//", max_entry_size: 1024)
+    reader = Bio::FlatFile::Reader(String).new(IO::Memory.new(">a\n//\n"), splitter) { |raw, _| raw.to_s }
+    reader.to_a
+    Bio::FlatFile.uncompressed(IO::Memory.new("x")).gets_to_end
+    Bio::FlatFile::AutoDetect.default.names
+    CRYSTAL
+  "bio-crystal/bio/db/tagged" => <<-CRYSTAL,
+    class Demo < Bio::EMBLDB
+      def initialize(text : String)
+        super(text, 5)
+      end
+
+      def entry_id : String?
+        fetch("ID")
+      end
+
+      def definition : String?
+        get("DE")
+      end
+
+      def to_biosequence : Bio::Sequence
+        Bio::Sequence.new("")
+      end
+    end
+
+    class Locus < Bio::KEGGDB
+      def entry_id : String?
+        field_lines("ENTRY").first?
+      end
+
+      def definition : String?
+        subfields(fields("NAME").first).first?
+      end
+
+      def to_biosequence : Bio::Sequence
+        Bio::Sequence.new("")
+      end
+    end
+    Demo.new("ID   X\n//\n").tags
+    Locus.new("ENTRY       X\n").exists?("ENTRY")
+    CRYSTAL
+}
+
+describe "selective requires" do
+  src = File.expand_path("../src", __DIR__)
+  crystal = ENV["CRYSTAL"]? || "crystal"
+
+  SELECTIVE_PROGRAMS.each do |path, body|
+    it "compiles the documented #{path} lookups on their own" do
+      default_path = `#{crystal} env CRYSTAL_PATH`.strip
+      File.tempfile("selective", ".cr") do |file|
+        file.puts %(require "#{path}")
+        file.puts body
+        file.flush
+        error = IO::Memory.new
+        status = Process.run(crystal, ["build", "--no-codegen", "--no-color", file.path],
+          env: {"CRYSTAL_PATH" => "#{src}#{Process::PATH_DELIMITER}#{default_path}"}, error: error)
+        fail "#{path} did not compile alone:\n#{error}" unless status.success?
+      end
+    end
+  end
+end
