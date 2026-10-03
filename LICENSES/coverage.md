@@ -214,6 +214,103 @@ preserved field, both fixtures (stable bytes on rewriting), feature tables eleme
 locations after a round trip, multi-record files, rewrapped input, and bounded heap growth over
 a 32 MiB stream read through `Bio::FlatFile` and written back.
 
+## EMBL and UniProtKB
+
+Read at the pinned BioRuby commit; no test source copied. The two EMBL records and the three CC
+BY 4.0 UniProtKB records the upstream tests read are imported byte for byte (see
+[`provenance.md`](provenance.md)); expected values are restated from the records themselves.
+`p53_human.uniprot` is not imported (its notice forbids modification), so the cases that read it
+are restated with an original entry in the same layout.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/db/embl/test_embl.rb` | `Bio::EMBL`, layout before release 87 | adapted | [`embl_spec.cr`](../spec/bio/db/embl/embl_spec.cr) "BioRuby test_embl.rb"; per-case status below. |
+| `test/unit/bio/db/embl/test_embl_rel89.rb` | `Bio::EMBL`, current layout | adapted | [`embl_spec.cr`](../spec/bio/db/embl/embl_spec.cr) "BioRuby test_embl_rel89.rb"; as `test_embl.rb`. |
+| `test/unit/bio/db/embl/test_embl_new_part.rb` | `PR`, `CO`, `RG` lines | adapted | [`embl_spec.cr`](../spec/bio/db/embl/embl_spec.cr) "BioRuby test_embl_new_part.rb", restated with original text. An absent `CO` is `nil` (BioRuby `""`). |
+| `test/unit/bio/db/embl/test_embl_to_bioseq.rb` | Conversion and `output(:embl)` round trip | adapted | [`embl_spec.cr`](../spec/bio/db/embl/embl_spec.cr) "BioRuby test_embl_to_bioseq.rb"; per-case status below. |
+| `test/unit/bio/db/embl/test_common.rb` | `Bio::EMBLDB::Common` methods | adapted | `TestEMBLCommon` checks that methods exist, which compilation does; `TestEMBLAPI#test_ac`/`test_accessions` in "BioRuby test_common.rb", restated. |
+| `test/unit/bio/db/embl/test_uniprotkb_P03589.rb`, `test_uniprotkb_P28907.rb`, `test_uniprotkb_P49144.rb` | `Bio::UniProtKB` on current records | adapted (partial) | [`uniprotkb_spec.cr`](../spec/bio/db/embl/uniprotkb_spec.cr); per-case status below. |
+| `test/unit/bio/db/embl/test_uniprotkb.rb` | `Bio::UniProtKB` on `p53_human.uniprot` (old layout), comment topics, release-specific line formats | adapted (partial) | Restated with an original old-layout entry ("BioRuby test_uniprotkb.rb and test_uniprot.rb (old layout, restated)"); per-case status below. |
+| `test/unit/bio/db/embl/test_uniprotkb_new_part.rb` | `ID` since release 9.0, `DE` since release 14.0, `WEB RESOURCE` | adapted (partial) | Restated with original text; `cc_web_resource` is unsupported (below). |
+| `test/unit/bio/db/embl/test_uniprotkb_2023_format.rb` | Evidence tags, multi-token `RC`, new comment topics | adapted (partial) | Restated: evidence tags are removed from `GN`, `OX`, `RN`, and `DE` values; the tags as separate values and the parsed `RC` tokens are unsupported (below). Renamed topics read by name. |
+| `test/unit/bio/db/embl/test_uniprot.rb` | `Bio::UniProt#gene_name` on `p53_human.uniprot` | adapted | Restated with the original old-layout entry; `Bio::UniProt` is an alias. |
+| `lib/bio/db/embl/sptr.rb`, `swissprot.rb`, `trembl.rb`, `uniprot.rb` | Deprecated classes and aliases | adapted | `Bio::SPTR`, `Bio::SwissProt`, `Bio::TrEMBL`, and `Bio::UniProt` are aliases of `Bio::UniProtKB` ("aliases"); no deprecation warnings. |
+| `lib/bio/db/embl/format_embl.rb` | EMBL writer | no upstream test | Exercised through `test_embl_to_bioseq.rb`; [`writer_spec.cr`](../spec/bio/db/embl/writer_spec.cr) and [`round_trip_spec.cr`](../spec/bio/db/embl/round_trip_spec.cr). |
+| `test/network/bio/io/test_togows.rb` (EMBL and UniProt via TogoWS) | Remote fetch | deferred | TogoWS client is Phase 6; network specs stay tagged `network`. |
+
+### `test_embl.rb` and `test_embl_rel89.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_id_line`, `test_id_line_*` | adapted | `#id_line` is a `Bio::EMBL::IdLine` struct, so the key form (`id_line('DIVISION')`) and its iterator are getters. `sequence_version` is an `Int32` (BioRuby `"1"`). |
+| `test_entry`, `test_molecule`, `test_division`, `test_sequence_length` | adapted | Same aliases (`entry`, `entry_name`, `molecule`, `seqlen`). |
+| `test_ac`, `test_accession`, `test_sv`, `test_version` | adapted | |
+| `test_dt`, `test_dt_iterator`, `test_dt_created`, `test_dt_updated` | adapted | `#dt` is a `Hash`; dates and releases are also parsed (`date_created`, `release_modified`, `entry_version`). |
+| `test_de`, `test_kw`, `test_oc` | adapted | |
+| `test_os` | adapted | `#os` is one `Organism` (name and parenthesized names) instead of a list of hashes; an `OS` without parentheses has no common names. |
+| `test_og` | adapted | `#organelle` is `nil` for no `OG` line (BioRuby `og` gives `[]`). |
+| `test_ref`, `test_references` | adapted | References are `Bio::Reference`s, checked field by field. The raw `ref` hashes are not ported. |
+| `test_dr` | adapted | `#dr` is an empty `Hash`. |
+| `test_fh`, `test_ft`, `test_ft_iterator`, `test_ft_accessor`, `test_each_cds`, `test_each_gene` | adapted | Features are `Bio::Feature`s with every qualifier; `/translation` is joined and checked by translating the CDS. |
+| `test_cc` | adapted | `#cc` is `nil` without `CC` lines (BioRuby `""`). |
+| `test_sq`, `test_sq_get`, `test_seq` | adapted | `#sq` counts are `Int64`; `#seq` is a `String` and `#naseq`/`#ntseq` the `Bio::Sequence::NA`. |
+
+### `test_embl_to_bioseq.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestEMBLToBioSequence` (all) | adapted | Every field, plus `data_class` and `id_namespace`. The upstream setup overwrites `@data['OS']`; here the record is read as is. `topology` is `Bio::Topology::Linear` (BioRuby `"linear"`); dates stay text (BioRuby `Date`); `entry_version` is an `Int32`. |
+| `TestEMBLToBioSequenceRoundTrip` (all) | adapted | The converted record written with `output(:embl)` reads back equal in every field, and both fixtures write stably byte for byte ([`round_trip_spec.cr`](../spec/bio/db/embl/round_trip_spec.cr)). |
+
+### UniProtKB records
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_id_line`, `test_id_line_*`, `test_entry`, `test_molecule`, `test_sequence_length` | adapted | `#id_line` is a `Bio::UniProtKB::IdLine`; the molecule type is `nil` after release 9.0. |
+| `test_ac`, `test_accession` | adapted | |
+| `test_dt`, `test_dt_created`, `test_dt_sequence`, `test_dt_annotation` | adapted | Same keys and text; the dates, versions, and (old layout) releases are also parsed. |
+| `test_de`, `test_protein_name`, `test_synonyms`, `*_after_calling_de` | adapted | `#de` gives `ProteinName`s (category, `name=value` pairs, section) instead of nested arrays, and is empty for the old layout, whose `#definition` is the text. `protein_name` and `synonyms` give BioRuby's values. |
+| `test_gn`, `test_gene_names`, `test_gene_name` | adapted | `#gn` gives `Gene` records. Old-layout `GN` (`A OR B AND C`) gives one gene per `AND` part, named by its first alternative (BioRuby: nested arrays). |
+| `test_gn_uniprot_parser`, `test_gn_old_parser` | unsupported | Private upstream methods; `#gn` chooses the layout. |
+| `test_os`, `test_os_access`, `test_os_access2` | adapted | `#os` is one `Organism`; names lose their parentheses (`"Human"`, BioRuby `"(Human)"`). `#species` is the whole text. |
+| `test_og_1` ... `test_og_6` | adapted (partial) | `#organelle` keeps the `OG` text without its final `.`; BioRuby's split into a list of organelles and plasmids is not ported. |
+| `test_oc`, `test_ox`, `test_kw` | adapted | |
+| `test_oh` | adapted | `#oh` gives `Host` records (taxonomy ID, name). |
+| `test_ref` | adapted | References are `Bio::Reference`s; `RP` is the `sequence_position` and `RC` the single comment. The raw `ref` hashes are not ported. |
+| `test_dr`, `test_dr_with_key`, `test_dr_with_key_empty` | adapted | `#dr` groups `[id, secondary, ...]` by database; the keyed hashes (`'Accession'`, `'Version'`, ...) are not ported. |
+| `test_cc` | adapted | `#cc` gives each topic's blocks, without the copyright notice. |
+| `test_cc_database`, `test_cc_alternative_products`, `test_cc_mass_spectrometry`, `TestUniProtKB_CC` (all topics), `test_cc_web_resource`, `test_cc_catalytic_activity`, `test_cc_sequence_caution_*`, `test_CC_*` | unsupported | Structured readers of individual topics are not ported; `#cc(topic)` gives each block's text. Documented in `Bio::UniProtKB` "Not supported". |
+| `test_ft` | adapted | Both `FT` layouts give `Bio::Feature`s; `ft(key)` hashes and `diff` are not ported. |
+| `test_sq`, `test_sq_crc64`, `test_sq_mw`, `test_sq_len`, `test_seq` | adapted | `#sq_length`, `#molecular_weight`, `#crc64`; `#seq` is a `String` and `#aaseq` the `Bio::Sequence::AA`. |
+| `TestUniProtKB_Ref` (`test_RN` ... `test_RL`), `test_multiple_RP_lines`, `test_RC_lines`, `test_RL_lines`, `test_DOI_in_RX_line`, `test_RG_line`, `test_RP_line`, `test_RL_line` | adapted (partial) | Restated in "old layout, restated": numbers, multi-line `RP`, `RX` with `MEDLINE`, `PubMed`, and `DOI`, two-line `RT`, `RG`. `RC` tokens as hashes are unsupported. |
+| `test_GN_line`, `test_DR_PDB` | adapted | Restated with original text, including genes separated by `GN   and` and several `RG` lines. |
+| `test_entry_name_format` | no upstream assertions | Empty upstream. |
+| `test_alternative_products_with_ft`, `test_CC_interaction*`, `test_CC_rna_editing`, `test_CC_allergen`, `test_CC_biophysiochemical_properties` | unsupported | Structured topic readers (above). |
+| Evidence tags as separate values (`RN_Evidence`, `NCBI_TaxID_Evidence`, `:evidence`, third `DE` item) | unsupported | Tags are removed from values; the text accessors keep them. |
+| `hi` | unsupported | The `HI` line has no upstream test and is kept as text. |
+
+### EMBL and UniProtKB boundary specs
+
+[`reader_spec.cr`](../spec/bio/db/embl/reader_spec.cr) covers every field wrapped over several
+lines (AC, DE, KW, OS, OC, RC, RT, RA, RL, locations, quoted values, `/translation`), `CC` empty
+and indented lines, `DR` secondary text, `DT` releases and versions, both `ID` layouts with
+`circular`, `XXX` placeholders, and lengths past `Int32`; each malformed `ID`, `DT`, reference,
+`DR`, feature, `SQ`, and sequence line with its line, byte offset, and entry ID; wrong and
+missing residue counts, invalid residues, both length mismatches, `CON` entries without `SQ`;
+CRLF offsets; every lenient recovery; boundary coordinates; multi-record streaming with
+positions in the whole input, every chunk size, gzip, a missing terminator, `max_entry_size`, and
+detection. [`uniprotkb_spec.cr`](../spec/bio/db/embl/uniprotkb_spec.cr) covers both `ID`, `DT`,
+`DE`, and `FT` layouts, `Includes`/`Contains`/`Flags`, evidence tags, multi-line `GN`, `OH`,
+`RP`, and `RT`, repeated topics and the copyright notice, each malformed line in strict and
+lenient mode, `ID`/`SQ` length mismatches, numbered sequence lines, and multi-record streaming.
+[`writer_spec.cr`](../spec/bio/db/embl/writer_spec.cr) covers the full layout byte for byte,
+`XXX` placeholders, base counts, `DT` variants, 80-column wrapping, `RG` consortia, and every
+record that raises before writing. [`round_trip_spec.cr`](../spec/bio/db/embl/round_trip_spec.cr)
+covers a record holding every preserved field, both fixtures (stable bytes on rewriting),
+feature tables element by element, the documented lossy joins, GenBank → EMBL → GenBank,
+multi-record files, rewrapped input, and bounded heap growth over a 32 MiB stream read through
+`Bio::FlatFile` and written back.
+
 ## Data tables
 
 Upstream tests for `Bio::NucleicAcid`, `Bio::AminoAcid`, and `Bio::CodonTable`, read at the
@@ -279,7 +376,7 @@ Other deliberate differences are listed per case.
 | `test/unit/bio/sequence/test_na.rb` | NA construction, complement, translation, metrics | adapted | [`na_spec.cr`](../spec/bio/sequence/na_spec.cr) "BioRuby test_na.rb and test_sequence.rb" and "translation frames"; per-case status below. |
 | `test/unit/bio/sequence/test_aa.rb` | AA construction, weight, regex, codes, names | adapted | [`aa_spec.cr`](../spec/bio/sequence/aa_spec.cr) "BioRuby test_aa.rb and test_sequence.rb". |
 | `test/unit/bio/test_sequence.rb` | NA/AA behavior through `Bio::Sequence` | adapted | Same specs; per-case status below. |
-| `test/unit/bio/sequence/test_dblink.rb` | `DBLink` fields and EMBL/UniProt `DR` line parsing | adapted (partial) | [`annotations_spec.cr`](../spec/bio/annotations_spec.cr). `secondary_ids` is a read-only `Slice`. `parse_embl_DR_line`/`parse_uniprot_DR_line` are deferred to the feature and DBLink work (#10) and the EMBL reader. |
+| `test/unit/bio/sequence/test_dblink.rb` | `DBLink` fields and EMBL/UniProt `DR` line parsing | adapted (partial) | [`annotations_spec.cr`](../spec/bio/annotations_spec.cr). `secondary_ids` is a read-only `Slice`. `parse_embl_DR_line`/`parse_uniprot_DR_line` are adapted in [`dblink_spec.cr`](../spec/bio/sequence/dblink_spec.cr), and `Bio::EMBL`/`Bio::UniProtKB` read `DR` lines with them ([EMBL and UniProtKB](#embl-and-uniprotkb)). |
 | `test/unit/bio/sequence/test_compat.rb` | `to_s`, obsolete `to_fasta` | adapted (partial) | `to_s` returns the residues. `to_fasta` is obsolete in BioRuby; use `Bio::Fasta::Writer`. |
 | `test/unit/bio/sequence/test_ruby3.rb` | `String` methods returning the subclass on Ruby 3 | unsupported | `NA`/`AA` are not `String` subclasses; call `String` methods on `#seq` and construct a new value. |
 | `test/unit/bio/test_feature.rb` | `Bio::Feature`, qualifiers, `Bio::Features` | deferred | `Bio::Feature` holds its key, location text, and qualifiers ([`annotations_spec.cr`](../spec/bio/annotations_spec.cr)); locations, qualifier conversion, and the rest of the API come with #9 and #10. |
@@ -394,7 +491,7 @@ here, so BioRuby's setters and in-place `append` become copies. Contract:
 | `test/unit/bio/test_feature.rb` | `Bio::Feature`, `Feature::Qualifier`, `Bio::Features` | adapted (partial) | [`feature_spec.cr`](../spec/bio/feature_spec.cr) "BioRuby test_feature.rb"; per-case status below. |
 | `test/unit/bio/sequence/test_dblink.rb` | `Bio::Sequence::DBLink` and `DR` line parsing | adapted | [`dblink_spec.cr`](../spec/bio/sequence/dblink_spec.cr) "BioRuby test_dblink.rb"; per-case status below. |
 | `test/unit/bio/sequence/test_compat.rb` | Deprecated `Bio::Sequence` compatibility methods | unsupported | Deprecated in BioRuby; not ported. |
-| `test/unit/bio/db/genbank/*`, `test/unit/bio/db/embl/*` feature and `DR` cases | Features and links read from records | deferred | GenBank and EMBL readers are Phase 2; the writer requirements are recorded in [`CONTRACTS.md`](../CONTRACTS.md#requirements-for-the-genbank-and-embl-writers-030). |
+| `test/unit/bio/db/genbank/*`, `test/unit/bio/db/embl/*` feature and `DR` cases | Features and links read from records | adapted | See [GenBank](#genbank) and [EMBL and UniProtKB](#embl-and-uniprotkb); both writers meet the requirements in [`CONTRACTS.md`](../CONTRACTS.md#requirements-for-the-genbank-and-embl-writers-030). |
 
 ### `test_feature.rb`
 
@@ -460,7 +557,9 @@ accessions, unsupported operators, non-ASCII text, long-text excerpts, and nesti
 | `test_fastanumericformat` | adapted | Numeric text is detected as `"QUAL"`, not FASTA, and `.auto` reads it with `Bio::FastaNumericFormat` ([`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr), [`qual_spec.cr`](../spec/bio/db/fasta/qual_spec.cr)). |
 | `test_fastq` | adapted | Every Cock et al. FASTQ file, valid or not, is detected as `"FASTQ"`; SAM headers and lines not followed by residues or `+` are not ([`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr) "FASTQ"). No encoding is detected. |
 | `test_genbank`, `test_genpept` | adapted | Original `LOCUS` text and both fixtures detect as `"GenBank"` (unit `bp` or `rc`) or `"GenPept"` (`aa`), and `.auto` reads them with `Bio::GenBank` or `Bio::GenPept` ([`reader_spec.cr`](../spec/bio/db/genbank/reader_spec.cr) "detection"). BioRuby's rule also requires a molecule type for GenBank; here the unit alone decides, so a `LOCUS` line without one is still detected. |
-| All other formats (`test_embl`, `test_blast`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
+| `test_embl_oldrelease`, `test_embl` | adapted | Both EMBL fixtures detect as `"EMBL"` (an `ID` line ending in `BP.`) and `.auto` reads them with `Bio::EMBL` ([`reader_spec.cr`](../spec/bio/db/embl/reader_spec.cr) "detection"). |
+| `test_sptr` | adapted | Reads `p53_human.uniprot`, which is not imported (see [`provenance.md`](provenance.md)); an original entry in the same old layout and the three imported UniProtKB records detect as `"UniProtKB"` (`AA.`), and `.auto` gives a `Bio::SPTR` (= `Bio::UniProtKB`) ([`uniprotkb_spec.cr`](../spec/bio/db/embl/uniprotkb_spec.cr) "streaming and detection"). |
+| All other formats (`test_blast`, `test_prosite`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
 | `FlatFile.autodetect_file`, `autodetect_io`, `autodetect` | adapted | `Bio::FlatFile.detect(path_or_io)` and `.auto`, which read the head from their own buffer, so pipes and gzip input need no `peek`; unknown, ambiguous, and class-less formats raise `Bio::FormatDetectionError` ([`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr) "detection errors"). |
 
 ### `test_common.rb`
@@ -538,8 +637,8 @@ Contract: [`CONTRACTS.md`](../CONTRACTS.md#output-formats-and-entry-adapters).
 | `test/unit/bio/db/fasta/test_fasta_to_biosequence.rb` | FASTA adapter | adapted (partial) | See [above](#test_fasta_to_biosequencerb). `Bio::FastaFormat#to_biosequence` adds header accessions to the reader's record. |
 | `test/unit/bio/db/fasta/test_format_qual.rb` (`output(:fasta_numeric)`, `output(:qual)`) | QUAL output formats | adapted (partial) | Registered by `bio/db/fasta`; see [above](#test_format_qualrb). |
 | `test/unit/bio/db/test_fastq.rb` (`test_to_biosequence`, `test_to_biosequence_and_output`, `test_roundtrip`) | FASTQ adapter and `output(:fastq_*)` | adapted | See [FASTQ](#fastq). `output(:fastq)`, `:fastq_sanger`, `:fastq_solexa`, `:fastq_illumina`; `repeat_title` and `width` are typed `Bio::Fastq::Formatter` arguments. |
-| `test/unit/bio/db/genbank/test_genbank.rb` (`test_to_biosequence`) | GenBank adapter | deferred | GenBank reader is Phase 2; it maps fields with `def_to_biosequence`. |
-| `test/unit/bio/db/embl/test_embl_to_bioseq.rb` | EMBL adapter and `output(:embl)` round trip | deferred | EMBL reader and writer are Phase 2. |
+| `test/unit/bio/db/genbank/test_genbank.rb` (`test_to_biosequence`) | GenBank adapter | adapted | See [GenBank](#genbank); `Bio::GenBank` maps fields with `def_to_biosequence`. |
+| `test/unit/bio/db/embl/test_embl_to_bioseq.rb` | EMBL adapter and `output(:embl)` round trip | adapted | See [EMBL and UniProtKB](#embl-and-uniprotkb); `Bio::EMBL` maps fields with `def_to_biosequence`, and `output(:embl)` is `Bio::EMBL::Writer`. |
 | `test/unit/bio/db/sanger_chromatogram/test_abif.rb`, `test_scf.rb` (`test_to_biosequence`) | Chromatogram adapters | deferred | Chromatogram readers are a later phase. |
 | BioRuby `NucFormatter`/`AminoFormatter` molecule-type lookup | Format choice by guessed molecule type | unsupported | The molecule type is never guessed (see [`sequence.cr`](../src/bio/sequence.cr) "Differences from BioRuby"); a formatter that cannot hold a record raises `ArgumentError`. |
 | `output_fasta(header, width)`, `Fasta_ncbi` formatter | FASTA header override and NCBI `lcl\|` headers | unsupported | A free header could not be read back unchanged; use `to_fasta(width)` or `Bio::Fasta::Formatter`. The `lcl\|` writer has no upstream test; headers written as read keep their NCBI IDs. |

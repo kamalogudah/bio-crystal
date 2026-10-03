@@ -54,5 +54,20 @@ GenPept CAA35997.1). Source: National Center for Biotechnology Information
 (NCBI), which places no restrictions on the use or distribution of GenBank
 data.
 
+The EMBL records in spec/fixtures/embl/ (AB090716.embl and
+AB090716.embl.rel89) are copied byte-for-byte from BioRuby at the same
+commit, under the same BSDL option. They are ENA/INSDC record AB090716.1.
+Source: European Nucleotide Archive (EMBL-EBI), https://www.ebi.ac.uk/ena;
+INSDC data are available without restriction on use or distribution.
+
+The UniProtKB records in spec/fixtures/uniprot/ (P03589.uniprot,
+P28907.uniprot, and P49144.uniprot) are copied byte-for-byte, unmodified,
+from BioRuby at the same commit. They are copyrighted by the UniProt
+Consortium (https://www.uniprot.org/terms) and distributed under the
+Creative Commons Attribution 4.0 International License (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/); see
+https://www.uniprot.org/help/license. Source: UniProtKB/Swiss-Prot,
+https://www.uniprot.org/uniprotkb/P03589, .../P28907, and .../P49144.
+
 See LICENSES/provenance.md for source links, exact per-file checksums, and
 the release review requirement for the underlying sequence data.

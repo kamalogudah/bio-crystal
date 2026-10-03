@@ -465,7 +465,7 @@ module Bio
           recover parse_error(message, line_number, byte_offset), action
         end
         each_field_at("FEATURES") do |text, line_number, byte_offset, crlf|
-          features.concat(GenBank::FeatureTableParser.new(report).parse(text, line_number, byte_offset, crlf))
+          features.concat(INSDC::FeatureTableParser.new(report).parse(text, line_number, byte_offset, crlf))
         end
         features
       end

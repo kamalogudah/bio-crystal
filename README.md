@@ -23,7 +23,7 @@ roadmap is planned, not implemented.
 | Sequence record | `Bio::Sequence` (residues, identifiers, accessions, organism, features, references, database links, quality scores, topology; slicing, `subseq`, `window_search`, `composition`, `total`, `randomize`, `splice`, complements, translation) | available |
 | Coordinates | `Bio::Span`, `Bio::Strand`, `Bio::Topology` (zero-based, half-open; one-based conversion) | available |
 | Entry base class | `Bio::DB` (`entry_id`, `definition`, `to_biosequence`) | available |
-| Format detection | `Bio::FormatDetector` (FASTA, QUAL, FASTQ, GenBank, and GenPept registered) | available |
+| Format detection | `Bio::FormatDetector` (FASTA, QUAL, FASTQ, GenBank, GenPept, EMBL, and UniProtKB registered) | available |
 | FASTA read, transform, write | `Bio::Fasta::Reader` (strict or lenient), `Bio::Fasta::Writer`, `Bio::Sequence#to_fasta` | available |
 | FASTA headers and QUAL | `Bio::FastaDefline` (NCBI, EMBL/ENA, UniProtKB, and KEGG deflines), `Bio::FastaNumericFormat` (numeric QUAL), `Bio::Fasta::QualWriter`, `output(:qual)` | available |
 | Nucleotide, amino acid, and codon data | `Bio::NucleicAcid` (IUPAC codes, complements, weights, `to_re`), `Bio::AminoAcid` (1/3-letter codes, names, weights), `Bio::CodonTable` (all 27 NCBI genetic codes) | available |
@@ -36,7 +36,8 @@ roadmap is planned, not implemented.
 | Tagged entry bases | `Bio::NCBIDB`, `Bio::KEGGDB`, `Bio::EMBLDB` (`tags`, `get`, `fetch`, `field_lines`, `subfields`) | available |
 | FASTQ read and write | `Bio::Fastq::Reader` and `Bio::Fastq::Writer` (Sanger, Solexa, Illumina 1.3+ as an explicit `Bio::Fastq::Encoding`; wrapped records; strict or lenient), `Bio::Fastq` entries for `Bio::FlatFile`, `output(:fastq_*)` | available |
 | GenBank read and write | `Bio::GenBank` and `Bio::GenPept` entries (LOCUS through ORIGIN, wrapped fields, feature tables with qualifiers, references, DBLINK; strict or lenient), `Bio::RefSeq` and `Bio::DDBJ` aliases, `Bio::GenBank::Writer`, `output(:genbank)` | available |
-| EMBL | — | planned for 0.3.0 |
+| EMBL read and write | `Bio::EMBL` entries (both `ID` layouts, `DT` releases, wrapped fields, references with `RX`/`RG`, `DR`, feature tables; strict or lenient), `Bio::EMBL::Writer`, `output(:embl)` | available |
+| UniProtKB read | `Bio::UniProtKB` entries (`ID`, `DT`, structured `DE`, `GN`, `OX`, `OH`, references, `CC` topics, `DR`, `PE`, both `FT` layouts, `SQ`; evidence tags removed; strict or lenient), `Bio::SPTR`, `Bio::SwissProt`, `Bio::TrEMBL`, `Bio::UniProt` aliases; no UniProtKB writer | available |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
@@ -187,6 +188,39 @@ location, an unclosed quote), references, DBLINK items, and sequence lines raise
 reading it back gives an equal record. The `SOURCE` common name, `CONTIG`, and reference
 `CONSRTM` have no `Bio::Sequence` field and are not written; the `Bio::GenBank::Writer` docs list
 everything a round trip keeps and drops.
+
+### EMBL and UniProtKB
+
+`Bio::EMBL` reads ENA's EMBL entries, in the current `ID` layout and the one before release 87,
+and `Bio::EMBL::Writer` writes them; `Bio::UniProtKB` reads Swiss-Prot and TrEMBL entries, which
+share EMBL's two-letter line codes. Both are built on `Bio::EMBLDB` and read the feature table
+with the same rules as GenBank.
+
+```crystal
+Bio::FlatFile.open(Bio::EMBL, "records.embl.gz") do |file|
+  file.each do |entry|
+    entry.accession               # => "AB090716"
+    entry.molecule_type           # => "genomic DNA"
+    entry.date_modified           # => "14-NOV-2006"
+    entry.to_biosequence.to_embl  # writes it back
+  end
+end
+
+Bio::FlatFile.foreach(Bio::UniProtKB, "uniprot_sprot.dat.gz") do |entry|
+  entry.protein_name # => "Replication protein 1a"
+  entry.gene_names   # from GN
+  entry.ox           # => {"NCBI_TaxID" => ["12322"]}
+  entry.cc("FUNCTION")
+end
+```
+
+Each sequence line must end with the right residue count, and the residues must match the
+`ID` and `SQ` lengths; malformed `ID`, `DT`, reference, `DR`, feature, and sequence lines raise
+`Bio::ParseError` with their position, or are logged to `bio.embl` (`bio.uniprotkb`) and
+recovered from with `lenient: true`. Writing a parsed EMBL record and reading it back gives an
+equal record, and GenBank records convert to EMBL and back. The `Bio::UniProtKB` docs list the
+BioRuby features not ported (structured readers for individual comment topics, evidence tags as
+values, the `HI` line, a UniProtKB writer).
 
 ### Coordinates and format detection
 

@@ -1,5 +1,9 @@
 module Bio
-  class GenBank < NCBIDB
+  # :nodoc:
+  #
+  # Feature-table reading and writing shared by the INSDC formats
+  # (`Bio::GenBank`, `Bio::EMBL`) and `Bio::UniProtKB`.
+  module INSDC
     # :nodoc:
     #
     # Reads the lines of an INSDC feature table, after the `FEATURES` header,
@@ -7,6 +11,9 @@ module Bio
     # (message, line number, byte offset, lenient recovery), which raises in
     # strict mode; when it returns, the parser recovers as the recovery says.
     # See "Feature table" in `Bio::GenBank` for the rules.
+    #
+    # Its errors name the columns of the GenBank layout, which EMBL and
+    # UniProtKB `FT` lines share once their line code is blanked.
     class FeatureTableParser
       # Columns before a feature key and before a location or qualifier.
       KEY_INDENT       =  5
@@ -36,11 +43,13 @@ module Bio
       def initialize(@report : Report)
       end
 
-      # Parses the text of a `FEATURES` field whose first line is at
-      # *line_number* and *byte_offset*, skipping that header line.
-      def parse(text : String, line_number : Int64, byte_offset : Int64, crlf : Bool) : Array(Feature)
+      # Parses the text of a feature table whose first line is at
+      # *line_number* and *byte_offset*. With *header* (GenBank's `FEATURES`
+      # line) the first line is skipped. EMBL passes its `FT` lines with the
+      # line code blanked, which leaves the same columns.
+      def parse(text : String, line_number : Int64, byte_offset : Int64, crlf : Bool,
+                header : Bool = true) : Array(Feature)
         ending = crlf ? 2 : 1
-        header = true
         text.each_line(chomp: true) do |line|
           feed(line, line_number, byte_offset) unless header
           header = false

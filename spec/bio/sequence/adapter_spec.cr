@@ -148,7 +148,8 @@ describe Bio::Sequence::Adapter do
     io = IO::Memory.new
     entry.output(io, :fasta)
     io.to_s.should eq(entry.output)
-    expect_raises(Bio::UnknownFormatError) { entry.output(:embl) }
+    entry.output(:embl).should start_with("ID   E1; XXX; linear;")
+    expect_raises(Bio::UnknownFormatError) { entry.output(:nexus) }
   end
 
   describe "compile-time checks" do

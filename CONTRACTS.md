@@ -132,8 +132,11 @@ database. Both are immutable values; their lists are read-only `Slice`s copied a
 ### Requirements for the GenBank and EMBL writers (0.3.0)
 
 Recorded here so the Phase 2 writers meet them; each is a writer spec. `Bio::GenBank::Writer`
-meets them ([`writer_spec.cr`](spec/bio/db/genbank/writer_spec.cr),
-[`round_trip_spec.cr`](spec/bio/db/genbank/round_trip_spec.cr)); the EMBL writer is to follow.
+([`writer_spec.cr`](spec/bio/db/genbank/writer_spec.cr),
+[`round_trip_spec.cr`](spec/bio/db/genbank/round_trip_spec.cr)) and `Bio::EMBL::Writer`
+([`writer_spec.cr`](spec/bio/db/embl/writer_spec.cr),
+[`round_trip_spec.cr`](spec/bio/db/embl/round_trip_spec.cr)) meet them through one shared
+feature-table writer, and both readers use one feature-table parser.
 
 1. **Layout.** GenBank feature lines start the key at column 6 and the location and qualifiers
    at column 22; EMBL prefixes every line with `FT   ` and uses the same columns after it.
@@ -219,6 +222,8 @@ is required. Detection never guesses:
   SAM headers (`@HD`, then another `@` line) do not match.
 - `"GenBank"` and `"GenPept"` start with a `LOCUS` line; the unit after its length tells them
   apart (`bp` or `rc` for GenBank, `aa` for GenPept), so they never both match.
+- `"EMBL"` and `"UniProtKB"` start with an `ID` line ending in the length; its unit tells them
+  apart (`BP` for EMBL, `AA` for UniProtKB).
 
 ```crystal
 detector = Bio::FormatDetector.default
@@ -286,7 +291,9 @@ NCBI `subfields`. Repeated tags are kept in order. The `//` terminator and blank
 no field; EMBL `XX` lines end a field and reference codes (`RN`, `RA`, ...) count as `R`. Text
 that belongs to no field raises `Bio::ParseError` at its position. Formats built on them
 (`Bio::GenBank`, `Bio::GenPept`) find where each field starts in the input, so their errors
-inside a field carry its line and byte offset too.
+inside a field carry its line and byte offset too. `Bio::EMBL` and `Bio::UniProtKB` do the same
+on `Bio::EMBLDB`; since UniProtKB writes no `XX` lines, consecutive references share one `R`
+field and are split at each `RN` line.
 
 Specs: [`flat_file_spec.cr`](spec/bio/io/flat_file_spec.cr),
 [`splitter_spec.cr`](spec/bio/io/flat_file/splitter_spec.cr),
@@ -315,8 +322,10 @@ parser documents a strict/lenient table. For FASTA (`Bio::Fasta`, log source `bi
 | Invalid byte in a sequence line | raises | drops the byte; one warning per line |
 | Header that is not valid UTF-8 | raises | replaces invalid bytes with U+FFFD |
 
-`Bio::Fastq` and `Bio::GenBank` document their own tables in the same form; GenBank's covers
-LOCUS lines, feature tables, references, DBLINK items, and sequence lines.
+`Bio::Fastq`, `Bio::GenBank`, `Bio::EMBL`, and `Bio::UniProtKB` document their own tables in the
+same form; GenBank's covers LOCUS lines, feature tables, references, DBLINK items, and sequence
+lines, and EMBL's the `ID`, `DT`, reference, `DR`, feature, `SQ`, and sequence lines, including
+residue counts and both declared lengths.
 
 Lenient mode never hides I/O errors and parses well-formed input exactly as strict mode does.
 
@@ -370,6 +379,14 @@ trip gives back an equal record.
 | `Bio::Fasta::QualWriter`, `"fasta_numeric"` output format | the header as for FASTA, `quality_scores` | `seq`, `quality_score_type`, layout | stable once written with the same width |
 | `"qual"` output format | as `"fasta_numeric"`, with scores converted to Phred when their scale is known | as `"fasta_numeric"` | as `"fasta_numeric"` |
 | `Bio::GenBank::Writer`, `"genbank"` output format | `seq`, `entry_id`, `definition`, `topology`, `strandedness`, `division`, `date_modified`, accessions, `sequence_version`, the GI number in `other_seqids`, `keywords`, `species`, `classification`, `comments`, `molecule_type` (a `LOCUS` word or `"protein"`, which writes GenPept), features, `database` and `id` of `dblinks`, and every reference field GenBank has a line for | quality scores, `date_created`, `data_class`, releases, `entry_version`, `organelle`, other `other_seqids`, `secondary_ids`, reference `doi`/`abstract`/`url`/`mesh`/`affiliations`; empty comment lines; whitespace runs in text fields | stable once written; not the original file, whose `SOURCE` common name and other fields are not written |
+| `Bio::EMBL::Writer`, `"embl"` output format | `seq`, `entry_id`, `definition`, `topology`, `molecule_type`, `data_class`, `division`, both dates and releases, `entry_version`, `sequence_version`, accessions, `keywords`, `species`, `classification`, `organelle`, `comments` (empty lines too), features, `database` and `id` of `dblinks` and one secondary identifier, and every reference field EMBL has a line for (`doi` included) | quality scores, `strandedness`, `other_seqids`, reference `abstract`/`url`/`mesh`/`affiliations`; several `secondary_ids` or reference `comments` are joined into one; whitespace runs in text fields; `XXX` reads back as `nil` | stable once written; not the original file, whose `PR`, `CO`, and other lines without a `Bio::Sequence` field are not written |
+
+`Bio::EMBL#to_biosequence` fills every `Bio::Sequence` field an EMBL entry holds; `PR`, `CO`, and
+the `SQ` base counts stay on the entry. Through `Bio::EMBL::Writer` a parse → `to_biosequence`
+→ write → parse round trip gives back an equal record. `Bio::UniProtKB#to_biosequence` gives a
+`"protein"` record with the same fields (the `DE` text without evidence tags as `definition`);
+UniProtKB has no writer, and its parsed `GN`, `OX`, `OH`, `PE`, and comment topics stay on the
+entry.
 
 Through `Bio::FastaFormat` and `Bio::FastaNumericFormat`, a parse → `to_biosequence` → write →
 parse round trip gives back equal entries and equal records (header identifiers included),
@@ -377,6 +394,7 @@ because the header is written back unchanged.
 
 Specs: [`db_spec.cr`](spec/bio/db_spec.cr), [`writer_spec.cr`](spec/bio/db/fasta/writer_spec.cr),
 [GenBank `round_trip_spec.cr`](spec/bio/db/genbank/round_trip_spec.cr),
+[EMBL `round_trip_spec.cr`](spec/bio/db/embl/round_trip_spec.cr),
 [`round_trip_spec.cr`](spec/bio/db/fasta/round_trip_spec.cr),
 [`format_spec.cr`](spec/bio/db/fasta/format_spec.cr),
 [`qual_writer_spec.cr`](spec/bio/db/fasta/qual_writer_spec.cr).

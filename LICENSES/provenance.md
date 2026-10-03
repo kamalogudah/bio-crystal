@@ -9,7 +9,7 @@ every file or biological record in its tree has the same rights.
 
 | Project | Commit | Boundary and source of terms | Imported here |
 | --- | --- | --- | --- |
-| [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures, the 51 FASTQ example files of Cock et al. (2010), two GenBank/GenPept records, and their license/notice files below. |
+| [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures, the 51 FASTQ example files of Cock et al. (2010), two GenBank/GenPept records, two EMBL records, three CC BY 4.0 UniProtKB records, and their license/notice files below. |
 | [Biopython](https://github.com/biopython/biopython) | `590285be7eaed8a21e5fc14290a66e591ea70ed8` | [`LICENSE.rst`](https://github.com/biopython/biopython/blob/590285be7eaed8a21e5fc14290a66e591ea70ed8/LICENSE.rst) says the Biopython License Agreement applies by default; some individual files explicitly offer BSD 3-Clause as an alternative. Inspect each header, fixture origin, and any bundled data terms before copying. | None. |
 | [NCBI genetic codes](https://ftp.ncbi.nlm.nih.gov/entrez/misc/data/gc.prt) | `gc.prt` Version 4.6 (`Last-Modified: Wed, 10 Jun 2020 17:12:15 GMT`), pinned by the SHA-256 below because the FTP file has no commit history | Data produced by NCBI, a U.S. Government agency, and not subject to copyright in the United States; the [NCBI policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) asks that NCBI be credited as the source. The file names its original contributors in its header comments, which are kept. | `gc.prt` and the codon tables transcribed from it (below). |
 | [BioJava](https://github.com/biojava/biojava) | `8f151db1d376ed0311979bd6bc2131f0eea11c1a` | [`LICENSE`](https://github.com/biojava/biojava/blob/8f151db1d376ed0311979bd6bc2131f0eea11c1a/LICENSE) is LGPL-2.1. Module or data files can have additional notices. | None. |
@@ -94,6 +94,13 @@ must be checked again at release review.
 | `test/data/genbank/SCU49845.gb` | BioRuby BSDL option for the file; the record is GenBank U49845.1 (NCBI), on which NCBI places no restrictions of use or distribution (see below). Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/genbank/SCU49845.gb` | `e9a1e1626188afc7168680a9c0039be85f1298f140165d6cb67c707b0b6fd660` |
 | `test/data/genbank/CAA35997.gp` | BioRuby BSDL option for the file; the record is GenPept CAA35997.1 (NCBI, derived from EMBL X51700.1), under the same NCBI terms (see below). Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/genbank/CAA35997.gp` | `b4b7f655fe65d35ea050d4d0d8fba18caa5bd156db50438f6be0b3c480ad95a2` |
 
+| `test/data/embl/AB090716.embl` | BioRuby BSDL option for the file; the record is ENA/EMBL AB090716.1 (pre-release-87 layout), INSDC data without use restrictions (see below). Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/embl/AB090716.embl` | `0cf0a12b44f6472a021abcf4dc38f2f8a64d6dd4049463056057968e2ce0f0f4` |
+| `test/data/embl/AB090716.embl.rel89` | BioRuby BSDL option for the file; the same record in the release-87+ layout, same INSDC terms. Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/embl/AB090716.embl.rel89` | `ac5f6d55a30fc5f050f0d8ab1f50fb206707385e7b8434daf02dd7ed623f55a0` |
+
+| `test/data/uniprot/P03589.uniprot` | UniProtKB/Swiss-Prot P03589 (entry version 78), CC BY 4.0 per BioRuby's `LEGAL` and the record's own `CC` notice; attribute the UniProt Consortium and link the license via [`NOTICE`](../NOTICE). Unmodified. | `spec/fixtures/uniprot/P03589.uniprot` | `d7ee59f00a3925284eeca7b526a402c9df32e9db47ea77d7e32bedbec9fd5729` |
+| `test/data/uniprot/P28907.uniprot` | UniProtKB/Swiss-Prot P28907 (entry version 213), CC BY 4.0 as above. Unmodified. | `spec/fixtures/uniprot/P28907.uniprot` | `23fb46703635e35499c4f6aee93fb5e221394f176ec4ee2753ea7f591d116604` |
+| `test/data/uniprot/P49144.uniprot` | UniProtKB/Swiss-Prot P49144 (entry version 127), CC BY 4.0 as above. Unmodified. | `spec/fixtures/uniprot/P49144.uniprot` | `2ea799f5c09ad8a8a532776fc157aa60101bfe3b5dd9e73ad312cda4f2af8b9e` |
+
 `example1.txt` supplies a multi-record, wrapped FASTA sample with spaces in
 sequence lines; `example2.txt` supplies a single record with mixed case. They
 are reserved for the first FASTA reader/writer slice. `gc.prt` is the
@@ -112,7 +119,7 @@ files are unmodified as it requests. They are not listed in BioRuby's `LEGAL`. T
 `longreads` and `wrapping` reads derive from public Roche 454 and NCBI Short Read
 Archive runs; the other records are artificial. The FASTQ specs
 ([`spec/bio/db/fastq/`](../spec/bio/db/fastq)) read every file. No other upstream
-fixture has been imported, except the two GenBank records below.
+fixture has been imported, except the GenBank, EMBL, and UniProtKB records below.
 
 `spec/fixtures/genbank/SCU49845.gb` (GenBank U49845.1, *Saccharomyces cerevisiae*
 TCP1-beta, AXL2, and REV7) and `CAA35997.gp` (GenPept CAA35997.1, bovine bone Gla
@@ -125,6 +132,27 @@ noting that submitters may claim rights in what they submitted. Both records are
 published research sequences (Roemer et al., *Genes Dev.* 10:777-793, 1996; Kiefer
 et al., EMBL X51700) with no such claim in the record; recheck at release review.
 The GenBank specs ([`spec/bio/db/genbank/`](../spec/bio/db/genbank)) read both.
+
+`spec/fixtures/embl/AB090716.embl` and `AB090716.embl.rel89` (ENA AB090716.1, a
+*Haplochromis* LWS opsin gene, in the layouts before and after EMBL release 87) are the
+records BioRuby's `test_embl.rb`, `test_embl_rel89.rb`, and `test_embl_to_bioseq.rb` read,
+copied byte for byte. They are not listed in BioRuby's `LEGAL`, so the BSDL option of its
+`COPYING` applies to the files. The data are INSDC records, which the
+[INSDC policy](https://www.insdc.org/policy/) makes available without restriction on use or
+distribution; the submitter's published contact details in the first reference are part of
+the public record. Recheck at release review.
+
+`spec/fixtures/uniprot/P03589.uniprot`, `P28907.uniprot`, and `P49144.uniprot` are the
+UniProtKB/Swiss-Prot entries BioRuby's `test_uniprotkb_P03589.rb`, `test_uniprotkb_P28907.rb`,
+and `test_uniprotkb_P49144.rb` read, copied byte for byte. BioRuby's `LEGAL` lists them as
+"Copyrighted by the UniProt Consortium ... Distributed under the Creative Commons Attribution
+(CC BY 4.0) License", as each record's own `CC` lines state; the attribution and license link
+are in [`NOTICE`](../NOTICE), and the files are unmodified. BioRuby's
+`test/data/uniprot/p53_human.uniprot` is **not** imported: its notice permits use only "as long
+as its content is in no way modified", a condition this MIT shard does not take on for a test
+fixture. The cases that read it are restated with original text (see
+[`coverage.md`](coverage.md#uniprotkb)). The EMBL and UniProtKB specs
+([`spec/bio/db/embl/`](../spec/bio/db/embl)) read all five files.
 
 ## Transcribed data
 
@@ -239,6 +267,48 @@ pattern that splits volume, issue, pages, and year; the author-name conversion (
 (`DNA|(t|r|m|u|sn|sno)?RNA`). No upstream test source was copied; the GenBank specs use the two
 imported records and original text. No Biopython or BioJava source was consulted.
 
+BioRuby's `lib/bio/db/embl/common.rb` (SHA-256
+`3a5df476c3fe893c6510c7fae5c09ee773d7eb8995ccc9aad90e1d686e29071e`), `embl.rb` (SHA-256
+`54848d40b35c342e371326bc03f51dca70efa0df2a2495a32321cfa570a0d3ea`), `embl_to_biosequence.rb`
+(SHA-256 `68591ecd39e1f856e9c55abd8b471514f64db35b8e14ef39eb3a1470c1e91096`), `format_embl.rb`
+(SHA-256 `acfe0de3fae62f716606ebe369128dd9a3d43723907c55692218d41b74579353`), `uniprotkb.rb`
+(SHA-256 `cff5bbdf87498edd3686abc95850cdce27355133beb5833c8f24c7d2d1463745`), `sptr.rb` (SHA-256
+`e79684fdfa252015db904b6d2c71e964a3f76cd9c2e543b81b8e76e3fcafac24`), `swissprot.rb` (SHA-256
+`6342f1da2cc42dc0f4a86b5f3d5cbf732df92cd99423016b590dcb4345142ddf`), `trembl.rb` (SHA-256
+`22624086c24b46fed4ff3b4783465c0bfd3918a6e90cf1bba14c0b3dfcb3a300`), and `uniprot.rb` (SHA-256
+`bfb2a60218b048128f33bbaba9539a5c5b0b76851d9b1bd9281b9e32c8c5ff54`), and the tests under
+`test/unit/bio/db/embl/`: `test_common.rb` (SHA-256
+`25b89a6ad10234092d1b185f793615badd0852f45f8212880cdaca8cd2bc118d`), `test_embl.rb` (SHA-256
+`00373329215e125590b7d78b448a7ebcf7b8b9dcfaa852c8b84a211f924bd7a2`), `test_embl_rel89.rb`
+(SHA-256 `b61e043f574f6e8b1efecac178dee46a019bdfb362fe05a9b8ff1f865f354f2d`),
+`test_embl_new_part.rb` (SHA-256
+`8a9f2464aeef4047ffcb8a91f1182e58f5547a6c37af726173f21462cf4d955e`), `test_embl_to_bioseq.rb`
+(SHA-256 `f3e236895dc067947e8ac84decccd32cff2393f4f5822c8d03a248abda0f45ba`),
+`test_uniprotkb.rb` (SHA-256 `ebb6dc67ea7ce9188d93872ae5b2e80fa47ffe18a168c2b6c08430dc22815320`),
+`test_uniprotkb_new_part.rb` (SHA-256
+`b1ad7000ad05ff407993be11fc33ebd6fcb52188c8633d1145070d38a01287ca`),
+`test_uniprotkb_2023_format.rb` (SHA-256
+`3f6f8da9b853d9aea5831f366df63ea3cffd8c2cbed98a29907cfbe9288002ff`),
+`test_uniprotkb_P03589.rb` (SHA-256
+`ddb9b51a68425201fc027beb21fc7461f307f74485d87c74d2b1a3f6158e611c`),
+`test_uniprotkb_P28907.rb` (SHA-256
+`8e2f18282dd4010ebcf6e8e2832c88fb95adcd91290df480cea4272a900c0e7c`),
+`test_uniprotkb_P49144.rb` (SHA-256
+`d814de0e108993b90dfc80663d955191395f3ae938404881d8d037897349cbcb`), and `test_uniprot.rb`
+(SHA-256 `0f9be67b087294507889dd6b19f990fa644d34a66b7d3e71e3b5ffd61a28b30e`) were read at the
+pinned commit for their API, field mapping, and the test inventory in
+[`coverage.md`](coverage.md). `src/bio/db/embl.cr`, `src/bio/db/embl/*.cr`,
+`src/bio/db/uniprotkb.cr`, and `src/bio/db/insdc/*.cr` are independent implementations of the
+formats as the ENA (EMBL) user manual, the UniProtKB user manual, and the INSDC Feature Table
+Definition describe them. To give the same results, these small rules follow BioRuby under its
+BSDL option: the shape of the `RL` pattern that splits journal, volume, issue, pages, and year;
+the author conversion (`Terai Y.` to `Terai, Y.`, a comma before the last word) and `RG`
+consortia appended to the authors; and, for UniProtKB, the `synonyms` rules (`EC` numbers as
+`"EC n"`, `Allergen=` and `CD_antigen=` prefixes, names inside `Includes`/`Contains` left out)
+and the old-layout `DE` rules (the name before the first `(` or `[`, `" (Fragment)"` added). No
+upstream test source was copied; the specs use the five imported records and original text. No
+Biopython or BioJava source was consulted.
+
 ## Procedure for each future import
 
 1. Select the smallest set of files a supported feature or test actually uses.
@@ -257,7 +327,7 @@ imported records and original text. No Biopython or BioJava source was consulted
    lines, edit headers, or strip trailing whitespace. Preserve required license
    and copyright text in `NOTICE` and `LICENSES/`, and link it from the row.
 5. Verify each destination against its recorded checksum (`sha256sum
-   spec/fixtures/fasta/* spec/fixtures/ncbi/* spec/fixtures/fastq/* spec/fixtures/genbank/*` for the current set). Add the upstream test case to
+   spec/fixtures/fasta/* spec/fixtures/ncbi/* spec/fixtures/fastq/* spec/fixtures/genbank/* spec/fixtures/embl/* spec/fixtures/uniprot/*` for the current set). Add the upstream test case to
    the [coverage table](coverage.md) with `passed`, `adapted`,
    `unsupported`, or `deferred` and a reason. Add Crystal boundary specs as the
    relevant parser or writer is implemented. Keep network specs tagged

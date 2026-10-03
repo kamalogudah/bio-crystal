@@ -7,7 +7,8 @@ require "../sequence"
 require "./tagged"
 require "./fasta"
 require "./genbank/locus"
-require "./genbank/feature_table"
+require "./insdc/feature_table"
+require "./insdc/feature_table_writer"
 require "./genbank/common"
 
 module Bio

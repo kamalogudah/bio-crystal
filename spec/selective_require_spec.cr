@@ -138,6 +138,23 @@ private SELECTIVE_PROGRAMS = {
     String.build { |io| Bio::GenBank::Writer.new(io) << entry }
     Bio::RefSeq.new(text).to_biosequence.to_genbank
     CRYSTAL
+  "bio-crystal/bio/db/embl" => <<-'CRYSTAL',
+    text = "ID   X1; SV 1; linear; mRNA; STD; SYN; 4 BP.\nXX\nFH   Key             Location/Qualifiers\nFH\n" \
+           "FT   gene            1..4\nFT                   /gene=\"x\"\nXX\n" \
+           "SQ   Sequence 4 BP; 1 A; 1 C; 1 G; 1 T; 0 other;\n     acgt                                                                       4\n//\n"
+    entry = Bio::EMBL.new(text)
+    entry.features.first["gene"] + entry.id_line.molecule_type.to_s + entry.to_biosequence.output(:embl)
+    Bio::FlatFile.auto(IO::Memory.new(text), &.first.as(Bio::EMBL).each_cds { })
+    String.build { |io| Bio::EMBL::Writer.new(io) << entry }
+    entry.to_biosequence.to_embl
+    CRYSTAL
+  "bio-crystal/bio/db/uniprotkb" => <<-'CRYSTAL',
+    text = "ID   X_HUMAN   Reviewed;   4 AA.\nDE   RecName: Full=X;\nGN   Name=X1;\nSQ   SEQUENCE   4 AA;  1 MW;  0 CRC64;\n     MKVL\n//\n"
+    entry = Bio::UniProtKB.new(text)
+    entry.protein_name.to_s + entry.gene_name.to_s + entry.to_biosequence.output(:fasta)
+    Bio::FlatFile.auto(IO::Memory.new(text), &.first.as(Bio::UniProtKB).aaseq)
+    Bio::SwissProt.new(text).synonyms + Bio::TrEMBL.new(text).synonyms + Bio::SPTR.new(text).synonyms
+    CRYSTAL
   "bio-crystal/bio/db/fasta/defline" => <<-CRYSTAL,
     defline = Bio::FastaDefline.new(">gi|671595|emb|CAA85678.1| rubisco [Perovskia abrotanoides]")
     defline.get("emb")

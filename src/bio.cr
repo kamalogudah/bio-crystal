@@ -12,6 +12,8 @@ require "./bio/db/tagged"
 require "./bio/db/fasta"
 require "./bio/db/fastq"
 require "./bio/db/genbank"
+require "./bio/db/embl"
+require "./bio/db/uniprotkb"
 
 # Public namespace for bio-crystal.
 module Bio

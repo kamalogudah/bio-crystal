@@ -85,14 +85,11 @@ class Bio::GenBank < Bio::NCBIDB
     # Maximum line width.
     LINE_WIDTH = 79
 
-    # Width of the tag column, and of the columns before a feature location.
-    TAG_WIDTH     = 12
-    FEATURE_WIDTH = 21
+    # Width of the tag column.
+    TAG_WIDTH = 12
 
     # :nodoc:
     INDENT = " " * TAG_WIDTH
-    # :nodoc:
-    FEATURE_INDENT = " " * FEATURE_WIDTH
 
     def initialize(@io : IO)
     end
@@ -144,7 +141,8 @@ class Bio::GenBank < Bio::NCBIDB
           @record.references.each_with_index { |reference, index| write_reference(io, reference, index, protein) }
           write_comment(io)
           io << "FEATURES             Location/Qualifiers\n"
-          @record.features.each { |feature| write_feature(io, feature) }
+          features = Bio::INSDC::FeatureTableWriter.new(" " * 5, LINE_WIDTH, ->(message : String) { fail message })
+          @record.features.each { |feature| features.write(io, feature) }
           write_origin(io)
           io << "//\n"
         end
@@ -348,109 +346,6 @@ class Bio::GenBank < Bio::NCBIDB
           end
           tag = ""
         end
-      end
-
-      private def write_feature(io : IO, feature : Bio::Feature) : Nil
-        key = feature.feature
-        if key.empty? || key.size > 15 || key.each_char.any?(&.ascii_whitespace?)
-          fail "feature key #{key.inspect} is empty, longer than 15 characters, or contains whitespace"
-        end
-        position = feature.position
-        if position.blank? || position.each_char.any? { |char| char.ascii_whitespace? && char != ' ' }
-          fail "feature #{key} has a location #{position.inspect} that is empty or contains a line break or tab"
-        end
-        location = position.delete(' ')
-        lines = wrap_location(location)
-        io << "     " << key.ljust(15) << ' ' << lines.first << '\n'
-        lines.skip(1).each { |line| io << FEATURE_INDENT << line << '\n' }
-        feature.qualifiers.each do |qualifier|
-          check_qualifier(key, qualifier)
-          wrap_qualifier(qualifier).each { |line| io << FEATURE_INDENT << line << '\n' }
-        end
-      end
-
-      private def check_qualifier(key : String, qualifier : Bio::Feature::Qualifier) : Nil
-        name = qualifier.qualifier
-        if name.empty? || name.each_char.any? { |char| char.ascii_whitespace? || char == '=' || char == '/' }
-          fail "feature #{key} has a qualifier name #{name.inspect} that is empty or contains whitespace, '=', or '/'"
-        end
-        qualifier.value.try { |value| check_value(key, qualifier, value) }
-      end
-
-      private def check_value(key : String, qualifier : Bio::Feature::Qualifier, value : String) : Nil
-        name = qualifier.qualifier
-        if value.each_char.any?(&.control?)
-          fail "qualifier /#{name} of feature #{key} contains a line break or control character"
-        end
-        if !qualifier.quoted? && value.each_char.any? { |char| char.ascii_whitespace? || char == '"' }
-          fail "unquoted qualifier /#{name} of feature #{key} contains whitespace or '\"'"
-        end
-        if name == "translation" && value.each_char.any? { |char| char.ascii_whitespace? || char == '"' }
-          fail "qualifier /translation of feature #{key} contains whitespace or '\"'"
-        end
-      end
-
-      # Breaks after a `,` where one fits, otherwise at the width; a reader
-      # joins location lines without whitespace.
-      private def wrap_location(text : String) : Array(String)
-        width = LINE_WIDTH - FEATURE_WIDTH
-        hard_wrap(text, width, 0) { |index| text[index - 1] == ',' }
-      end
-
-      private def wrap_qualifier(qualifier : Bio::Feature::Qualifier) : Array(String)
-        text = qualifier.to_s
-        width = LINE_WIDTH - FEATURE_WIDTH
-        return [text] if text.size <= width
-
-        # Breaks must fall after the `=` (and opening quote), so the name
-        # stays on the first line.
-        minimum = qualifier.qualifier.size + (qualifier.quoted? ? 3 : 2)
-        if qualifier.quoted? && qualifier.qualifier != "translation"
-          word_wrap(text, width, minimum)
-        elsif qualifier.quoted?
-          hard_wrap(text, width, minimum) { false }
-        else
-          hard_wrap(text, width, minimum) { |index| text[index - 1] == ',' }
-        end
-      end
-
-      # Cuts *text* into lines of at most *width* characters, preferring a
-      # cut where the block returns `true` (it gets the index the next line
-      # would start at). No line starts with `/`, which would read as a new
-      # qualifier, and no cut comes before *minimum*.
-      private def hard_wrap(text : String, width : Int32, minimum : Int32, & : Int32 -> Bool) : Array(String)
-        lines = [] of String
-        start = 0
-        while text.size - start > width
-          limit = start + width
-          cut = (Math.max(start + 1, minimum)..limit).reverse_each.find { |index| text[index] != '/' && yield index }
-          cut ||= (Math.max(start + 1, minimum)..limit).reverse_each.find { |index| text[index] != '/' }
-          break unless cut
-          lines << text[start...cut]
-          start = cut
-        end
-        lines << text[start..]
-        lines
-      end
-
-      # Breaks at single spaces only, dropping the space: a reader joins the
-      # lines with one space. A word longer than *width* stays whole.
-      private def word_wrap(text : String, width : Int32, minimum : Int32) : Array(String)
-        breaks = [] of Int32
-        (minimum...text.size - 1).each do |index|
-          breaks << index if text[index] == ' ' && text[index - 1] != ' ' && text[index + 1] != ' '
-        end
-        lines = [] of String
-        start = 0
-        while text.size - start > width
-          fitting = breaks.select { |index| start < index <= start + width }
-          cut = fitting.last? || breaks.find { |index| index > start }
-          break unless cut
-          lines << text[start...cut]
-          start = cut + 1
-        end
-        lines << text[start..]
-        lines
       end
 
       private def write_origin(io : IO) : Nil

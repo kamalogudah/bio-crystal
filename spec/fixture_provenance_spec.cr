@@ -64,3 +64,28 @@ describe "GenBank fixture provenance" do
     end
   end
 end
+
+describe "EMBL and UniProtKB fixture provenance" do
+  it "matches every file to its row and checksum in LICENSES/provenance.md" do
+    manifest = File.read(File.expand_path("../LICENSES/provenance.md", __DIR__))
+    {"embl"    => ["AB090716.embl", "AB090716.embl.rel89"],
+     "uniprot" => ["P03589.uniprot", "P28907.uniprot", "P49144.uniprot"]}.each do |directory, expected|
+      rows = manifest.scan(%r{^\| `test/data/#{directory}/([^`]+)` \|.*\| `spec/fixtures/#{directory}/\1` \| `([0-9a-f]{64})` \|$}m)
+        .to_h { |match| {match[1], match[2]} }
+      files = Dir.children(File.join(FIXTURES_ROOT, directory)).sort
+
+      files.should eq(expected)
+      rows.keys.sort!.should eq(files)
+      files.each do |name|
+        Digest::SHA256.hexdigest(File.read(fixture_path(directory, name))).should eq(rows[name])
+      end
+    end
+  end
+
+  it "keeps the CC BY 4.0 notice in each UniProtKB record and in NOTICE" do
+    Dir.children(File.join(FIXTURES_ROOT, "uniprot")).each do |name|
+      File.read(fixture_path("uniprot", name)).should contain("Creative Commons Attribution (CC BY 4.0) License")
+    end
+    File.read(File.expand_path("../NOTICE", __DIR__)).should contain("https://creativecommons.org/licenses/by/4.0/")
+  end
+end

@@ -179,3 +179,58 @@ class SyntheticGenBankIO < IO
     @record += 1
   end
 end
+
+# Read-only `IO` that generates EMBL entries on demand without holding the
+# whole stream. Entry *n* is `SYN<n>` with *length* residues (as
+# `SyntheticFastaIO.residues`, lower case), a source and a CDS feature with a
+# wrapped `/note`, and a reference. Pass `records: nil` for an endless stream.
+class SyntheticEMBLIO < IO
+  # Total bytes handed out by `read` so far.
+  getter bytes_produced = 0_i64
+
+  @pending = IO::Memory.new
+  @record = 0_i64
+
+  def initialize(*, @records : Int64? = nil, @length : Int32 = 1_000)
+  end
+
+  def read(slice : Bytes) : Int32
+    if @pending.pos == @pending.size
+      return 0 if (records = @records) && @record >= records
+      generate_record
+    end
+    count = @pending.read(slice)
+    @bytes_produced += count
+    count
+  end
+
+  def write(slice : Bytes) : NoReturn
+    raise IO::Error.new("SyntheticEMBLIO is read-only")
+  end
+
+  private def generate_record : Nil
+    @pending.clear
+    name = SyntheticGenBankIO.name(@record)
+    residues = SyntheticFastaIO.residues(@record, @length).downcase
+    @pending << "ID   " << name << "; SV 1; linear; genomic DNA; STD; SYN; " << @length << " BP.\nXX\n"
+    @pending << "AC   " << name << ";\nXX\nDE   Synthetic entry " << @record << ".\nXX\nKW   .\nXX\n"
+    @pending << "OS   synthetic construct\nOC   other sequences; artificial sequences.\nXX\n"
+    @pending << "RN   [1]\nRP   1-" << @length << "\nRA   Doe J.;\nRT   \"Synthetic\";\nRL   Unpublished.\nXX\n"
+    @pending << "FH   Key             Location/Qualifiers\nFH\n"
+    @pending << "FT   source          1.." << @length << "\nFT                   /organism=\"synthetic construct\"\n"
+    @pending << "FT   CDS             1.." << @length << "\nFT                   /note=\"entry " << @record
+    @pending << " with a note that wraps onto\nFT                   a second line\"\nXX\n"
+    @pending << "SQ   Sequence " << @length << " BP; 0 A; 0 C; 0 G; 0 T; 0 other;\n"
+    0.step(to: residues.size - 1, by: 60) do |start|
+      stop = Math.min(start + 60, residues.size)
+      line = String.build do |text|
+        text << "    "
+        start.step(to: stop - 1, by: 10) { |block| text << ' ' << residues[block, Math.min(10, stop - block)] }
+      end
+      @pending << line.ljust(70) << stop.to_s.rjust(10) << '\n'
+    end
+    @pending << "//\n"
+    @pending.rewind
+    @record += 1
+  end
+end
