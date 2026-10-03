@@ -23,7 +23,7 @@ roadmap is planned, not implemented.
 | Sequence record | `Bio::Sequence` (residues, identifiers, accessions, organism, features, references, database links, quality scores, topology; slicing, `subseq`, `window_search`, `composition`, `total`, `randomize`, `splice`, complements, translation) | available |
 | Coordinates | `Bio::Span`, `Bio::Strand`, `Bio::Topology` (zero-based, half-open; one-based conversion) | available |
 | Entry base class | `Bio::DB` (`entry_id`, `definition`, `to_biosequence`) | available |
-| Format detection | `Bio::FormatDetector` (FASTA and QUAL registered) | available |
+| Format detection | `Bio::FormatDetector` (FASTA, QUAL, and FASTQ registered) | available |
 | FASTA read, transform, write | `Bio::Fasta::Reader` (strict or lenient), `Bio::Fasta::Writer`, `Bio::Sequence#to_fasta` | available |
 | FASTA headers and QUAL | `Bio::FastaDefline` (NCBI, EMBL/ENA, UniProtKB, and KEGG deflines), `Bio::FastaNumericFormat` (numeric QUAL), `Bio::Fasta::QualWriter`, `output(:qual)` | available |
 | Nucleotide, amino acid, and codon data | `Bio::NucleicAcid` (IUPAC codes, complements, weights, `to_re`), `Bio::AminoAcid` (1/3-letter codes, names, weights), `Bio::CodonTable` (all 27 NCBI genetic codes) | available |
@@ -34,7 +34,8 @@ roadmap is planned, not implemented.
 | Locations | `Bio::Locations.parse` (INSDC `join`, `order`, `complement`, `replace`, fuzzy `<`/`>` ends, remote accessions, sites, circular origin crossing), `Bio::Location`, `Bio::LocationError` | available |
 | Streaming flat files | `Bio::FlatFile` (`open(Klass, path_or_io)`, `auto`, `foreach`, `detect`; transparent gzip by magic bytes), `Bio::FlatFile::Delimited` and custom splitters, `Bio::FlatFile::AutoDetect`, `Bio::FastaFormat` | available |
 | Tagged entry bases | `Bio::NCBIDB`, `Bio::KEGGDB`, `Bio::EMBLDB` (`tags`, `get`, `fetch`, `field_lines`, `subfields`) | available |
-| FASTQ, GenBank, EMBL | — | planned for 0.3.0 |
+| FASTQ read and write | `Bio::Fastq::Reader` and `Bio::Fastq::Writer` (Sanger, Solexa, Illumina 1.3+ as an explicit `Bio::Fastq::Encoding`; wrapped records; strict or lenient), `Bio::Fastq` entries for `Bio::FlatFile`, `output(:fastq_*)` | available |
+| GenBank, EMBL | — | planned for 0.3.0 |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
@@ -115,6 +116,43 @@ read = scores.apply_to(Bio::Sequence.new("ACGT", entry_id: "r1"), :phred)
 read.mask_with_quality_score(20, 'N').seq # => "ACGN"
 read.to_qual                              # => ">r1\n40 40 30 12\n"
 ```
+
+### FASTQ
+
+`Bio::Fastq::Reader` streams FASTQ records as `Bio::Sequence`, with the quality characters
+decoded to scores. The quality encoding is a required option: `:sanger` (Phred + 33, also
+Illumina 1.8+), `:solexa` (Solexa + 64), or `:illumina13` (Phred + 64, Illumina 1.3 to 1.7).
+It is never guessed, because a file whose characters all lie between `@` and `~` is valid in
+all three. `Bio::Fastq::Writer` writes records in any encoding, converting between the Phred
+and Solexa scales and clamping to the encoding's range.
+
+```crystal
+File.open("reads.fastq") do |input|
+  writer = Bio::Fastq::Writer.new(STDOUT, encoding: :sanger)
+  Bio::Fastq::Reader.new(input, encoding: :illumina13).each do |read|
+    writer << read.mask_with_quality_score(20, 'N')
+  end
+end
+
+read = Bio::Fastq::Reader.new(IO::Memory.new("@r1 demo\nACGT\n+\nII5#\n"), encoding: :sanger).first
+read.entry_id                     # => "r1"
+read.quality_scores.try(&.to_a)   # => [40, 40, 20, 2]
+read.to_fastq(:solexa)            # => "@r1 demo\nACGT\n+\nhhT>\n"
+read.output(:fastq_illumina)      # => "@r1 demo\nACGT\n+\nhhTB\n"
+```
+
+Sequence and quality lines may wrap, and wrapped quality lines may start with `@` or `+`: the
+reader counts quality characters instead of recognizing lines. A missing `+` line, a quality
+field longer or shorter than the sequence, whitespace or other invalid bytes, and quality
+characters outside the encoding's range raise `Bio::ParseError` with the line number, byte
+offset, and entry ID. `lenient: true` recovers only where the record's length stays known (stray
+lines between records, a different title on the `+` line, characters below the encoding's
+range); the `Bio::Fastq` API docs list each case. Through `Bio::FlatFile`, entries keep their
+quality characters as read: `Bio::Fastq.open(path, encoding: :sanger)` decodes them, and entries
+from `Bio::FlatFile.auto` have no encoding until `#with_encoding` gives them one.
+
+The specs read every example file of Cock et al. (2010), the reference set for FASTQ parsers:
+each valid file in each variant, each conversion byte for byte, and each malformed file.
 
 ### Coordinates and format detection
 
@@ -216,7 +254,7 @@ slicing also slices the quality scores, and anything that moves residues drops t
 A record's `quality_scores` are decoded integers on the scale its `quality_score_type` names
 (`Phred` or `Solexa`), not FASTQ characters. The scale is never guessed from the values; the
 API docs of `Bio::Sequence::QualityScore` list how each FASTQ variant (Sanger, Solexa,
-Illumina 1.3+) maps scores to ASCII, which the FASTQ reader will take as an explicit option.
+Illumina 1.3+) maps scores to ASCII, which the FASTQ reader and writer take as an explicit option.
 
 ```crystal
 Bio::Sequence::QualityScore::Phred.error_probability(20)        # => 0.01
@@ -291,6 +329,7 @@ bin/ameba                              # lint
 crystal docs                           # API docs into ./docs (open docs/index.html)
 BIO_NETWORK=1 crystal spec --tag network   # specs that contact remote services
 bench/fasta.sh                         # FASTA throughput and peak-memory benchmark
+bench/fastq.sh                         # FASTQ throughput and peak-memory benchmark
 ```
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the offline specs on Linux and

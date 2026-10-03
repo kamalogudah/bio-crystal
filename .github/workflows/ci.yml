@@ -36,6 +36,7 @@ jobs:
           mkdir -p bin
           crystal build examples/fasta_transform.cr -o bin/fasta_transform
           crystal build --no-codegen bench/fasta.cr
+          crystal build --no-codegen bench/fastq.cr
       - name: Run example (read, transform, write, then parse the output)
         run: bin/fasta_transform spec/fixtures/fasta/example1.txt 500 | bin/fasta_transform > /dev/null
 

@@ -89,6 +89,56 @@ uncontrolled IDs, and a locus. Their expected values were produced by running Bi
 | `test_output_from_error_probabilities` and the probability cases | unsupported | Records hold scores, not settable error probabilities. |
 | "Modifying the sequence does not affect the output" | adapted | Records are immutable. |
 
+## FASTQ
+
+Read at the pinned BioRuby commit; no test source copied. The 51 example files of Cock et al.
+(2010) that the upstream test reads are imported byte for byte (see
+[`provenance.md`](provenance.md)); expected scores are computed from the published offsets, not
+copied from the test.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/db/test_fastq.rb` | `Bio::Fastq` parsing, variants, validation, conversion, output, masking | adapted | [`reference_files_spec.cr`](../spec/bio/db/fastq/reference_files_spec.cr) reads every file; per-case status below. |
+| `test/unit/bio/db/fastq/test_fastq_to_biosequence.rb`, `test_format_fastq.rb` | — | no upstream test | Not present at the pinned commit; the adapter and writer are exercised through `test_fastq.rb` and [`writer_spec.cr`](../spec/bio/db/fastq/writer_spec.cr). |
+
+### `test_fastq.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestFastq_longreads_original_sanger#test_definition`, `test_entry_id`, `test_sequence_string`, `test_seq`, `test_quality_string` | adapted | `Bio::Fastq#definition`, `#entry_id`, `#seq`, `#quality_string`; the reader gives the same fields as `Bio::Sequence`. Wrapped lines are joined; titles over 80 characters and mixed case are kept. |
+| `test_naseq`, `test_nalen` | adapted | `to_biosequence.na` and `#size`; residues are never typed by guessing. |
+| `test_quality_scores`, `test_error_probabilities` | adapted | Decoded with the encoding passed to the reader, checked against `char - 33` for every record of `longreads_as_sanger` and against `Bio::Sequence::QualityScore.error_probabilities`. |
+| `test_to_s` | adapted | `Bio::Fastq#to_s` writes the four-line form with a bare `+` and the quality characters as read. |
+| `test_to_biosequence` | adapted | `entry_id`, `definition`, `seq`, `quality_scores`, and `quality_score_type` (`Phred`). Entries read without an encoding raise `ArgumentError` instead of defaulting to Sanger. |
+| `test_to_biosequence_and_output` | adapted | Writing each original in each variant gives the matching `*_as_*.fastq` file byte for byte (21 conversions, unwrapped, bare `+`). |
+| `test_roundtrip` | adapted | `to_fastq(:sanger, width: 80, repeat_title: true)` reproduces each raw `longreads` entry byte for byte and parses back to an equal entry. |
+| `test_validate_format`, `test_validate_format_with_array` (valid files) | adapted | There is no separate validation pass: parsing validates, so every valid file reads without error in its own variant. |
+| `TestFastq_{sanger,solexa,illumina}_full_range#test_validate_format`, `test_quality_scores_as_*`, `test_error_probabilities_as_*` | adapted | Each `*_as_*` file reads in its variant to the original's scores converted and clamped; the full ranges (0–93, -5–62, 0–62, both orders) decode exactly. Files that a variant cannot hold raise `Bio::ParseError` naming the range. |
+| `TestFastq_error_*#test_validate_format` (all 18 upstream classes) | adapted | Each file raises `Bio::ParseError` in every variant after its valid records, with the line, byte offset, and entry ID, through `Reader` and `Bio::FlatFile`. BioRuby collects every problem of an entry into an array; parsing raises at the first. Its error classes map to messages: `Seq_char`/`Qual_char` to "Invalid sequence/quality character", `Long_qual`/`Short_qual` to "N quality characters for M residues" or "Record ends with ...", `Diff_ids` to "'+' line ... does not repeat the title", `No_qual` to "Record ends before its '+' line". |
+| `error_trunc_in_title`, `error_trunc_in_seq`, `error_trunc_in_plus`, `error_trunc_in_qual` | adapted | Files without an upstream test class; checked like the others. |
+| `TestFastq_error_no_qual` | adapted | BioRuby reports `Long_qual` twice then `Short_qual`. Here the first record already fails: its quality field runs into the next title, so the quality is longer than the sequence. |
+| `TestFastq_mask` (all five) | adapted | `Bio::Sequence#mask_with_quality_score` on the first `wrapping` read with `'n'`, `'x'`, `""`, and `"-*-"`, against masks computed from its scores, and `Bio::Fastq#mask(20)` (default `'n'`), which is `to_biosequence.mask_with_quality_score` as in BioRuby. |
+| `Bio::Fastq#format=`, `nil` format defaulting to Sanger | unsupported | The variant is a required reader option (`encoding:`) or set with `#with_encoding`; it is never defaulted or guessed. |
+
+### FASTQ boundary specs
+
+[`reader_spec.cr`](../spec/bio/db/fastq/reader_spec.cr) covers empty and blank input, records
+without residues, a bare `@`, repeated titles, wrapped lines and quality lines starting with `@`
+or `+`, CRLF, a last line without a newline, every input chunk size, lines longer than the
+buffer, each encoding's full range and the character just below it, the same characters in
+each encoding, no encoding carried between records, each malformed boundary (missing `+`,
+truncation at every field, quality longer or shorter, a new record before `+`) with its line,
+offset, and entry ID, invalid bytes on wrapped lines, and each lenient recovery and the cases
+that still raise. [`writer_spec.cr`](../spec/bio/db/fastq/writer_spec.cr) covers titles,
+wrapping, repeated titles, empty records, scale conversion, clamping at both ends, and records
+that raise before any byte is written. [`fastq_spec.cr`](../spec/bio/db/fastq/fastq_spec.cr)
+covers entries with and without an encoding, `#with_encoding` errors, the splitter's
+structural and size limits, positions in the whole input, gzip, and `.auto`.
+[`round_trip_spec.cr`](../spec/bio/db/fastq/round_trip_spec.cr) covers parse → write → parse
+at every width with and without repeated titles, layout normalization, byte stability, a
+read/filter/write workflow, and bounded heap growth over a 64 MiB stream through `Reader` and
+through `Bio::FlatFile`.
+
 ## Data tables
 
 Upstream tests for `Bio::NucleicAcid`, `Bio::AminoAcid`, and `Bio::CodonTable`, read at the
@@ -333,7 +383,8 @@ accessions, unsupported operators, non-ASCII text, long-text excerpts, and nesti
 | --- | --- | --- |
 | `test_fastaformat` | adapted | Both BioRuby fixtures detect as `"FASTA"` ([`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr)). |
 | `test_fastanumericformat` | adapted | Numeric text is detected as `"QUAL"`, not FASTA, and `.auto` reads it with `Bio::FastaNumericFormat` ([`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr), [`qual_spec.cr`](../spec/bio/db/fasta/qual_spec.cr)). |
-| All other formats (`test_genbank`, `test_embl`, `test_fastq`, `test_blast`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
+| `test_fastq` | adapted | Every Cock et al. FASTQ file, valid or not, is detected as `"FASTQ"`; SAM headers and lines not followed by residues or `+` are not ([`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr) "FASTQ"). No encoding is detected. |
+| All other formats (`test_genbank`, `test_embl`, `test_blast`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
 | `FlatFile.autodetect_file`, `autodetect_io`, `autodetect` | adapted | `Bio::FlatFile.detect(path_or_io)` and `.auto`, which read the head from their own buffer, so pipes and gzip input need no `peek`; unknown, ambiguous, and class-less formats raise `Bio::FormatDetectionError` ([`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr) "detection errors"). |
 
 ### `test_common.rb`
@@ -410,7 +461,7 @@ Contract: [`CONTRACTS.md`](../CONTRACTS.md#output-formats-and-entry-adapters).
 | None for `sequence/adapter.rb` | `def_biosequence_adapter` field mapping | no upstream test | [`adapter_spec.cr`](../spec/bio/sequence/adapter_spec.cr): metadata, feature, and link mapping; `nil` to `nil` fields, empty lists, and linear topology; unmapped defaults; inherited use; owned lists; compile errors for unknown, duplicate, wrongly typed, or missing fields. |
 | `test/unit/bio/db/fasta/test_fasta_to_biosequence.rb` | FASTA adapter | adapted (partial) | See [above](#test_fasta_to_biosequencerb). `Bio::FastaFormat#to_biosequence` adds header accessions to the reader's record. |
 | `test/unit/bio/db/fasta/test_format_qual.rb` (`output(:fasta_numeric)`, `output(:qual)`) | QUAL output formats | adapted (partial) | Registered by `bio/db/fasta`; see [above](#test_format_qualrb). |
-| `test/unit/bio/db/test_fastq.rb` (`test_to_biosequence`, `test_to_biosequence_and_output`, `test_roundtrip`) | FASTQ adapter and `output(:fastq_*)` | deferred | Registered with the FASTQ reader and writer (Phase 2); options such as `repeat_title` and `width` become typed formatter arguments. |
+| `test/unit/bio/db/test_fastq.rb` (`test_to_biosequence`, `test_to_biosequence_and_output`, `test_roundtrip`) | FASTQ adapter and `output(:fastq_*)` | adapted | See [FASTQ](#fastq). `output(:fastq)`, `:fastq_sanger`, `:fastq_solexa`, `:fastq_illumina`; `repeat_title` and `width` are typed `Bio::Fastq::Formatter` arguments. |
 | `test/unit/bio/db/genbank/test_genbank.rb` (`test_to_biosequence`) | GenBank adapter | deferred | GenBank reader is Phase 2; it maps fields with `def_to_biosequence`. |
 | `test/unit/bio/db/embl/test_embl_to_bioseq.rb` | EMBL adapter and `output(:embl)` round trip | deferred | EMBL reader and writer are Phase 2. |
 | `test/unit/bio/db/sanger_chromatogram/test_abif.rb`, `test_scf.rb` (`test_to_biosequence`) | Chromatogram adapters | deferred | Chromatogram readers are a later phase. |

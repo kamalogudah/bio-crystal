@@ -30,3 +30,22 @@ describe "NCBI genetic code fixture provenance" do
     bytes.should contain("--  Version 4.6")
   end
 end
+
+describe "Cock et al. FASTQ fixture provenance" do
+  it "matches every file to its row and checksum in LICENSES/provenance.md" do
+    manifest = File.read(File.expand_path("../LICENSES/provenance.md", __DIR__))
+    rows = manifest.scan(%r{^\| `test/data/fastq/([^`]+)` \|.*\| `spec/fixtures/fastq/\1` \| `([0-9a-f]{64})` \|$}m)
+      .to_h { |match| {match[1], match[2]} }
+    files = Dir.children(File.join(FIXTURES_ROOT, "fastq")).sort
+
+    files.size.should eq(51)
+    rows.keys.sort!.should eq(files)
+    files.each do |name|
+      Digest::SHA256.hexdigest(File.read(fixture_path("fastq", name))).should eq(rows[name])
+    end
+  end
+
+  it "keeps the README that grants permission to distribute the files" do
+    File.read(fixture_path("fastq", "README.txt")).should contain("Permission is granted to freely")
+  end
+end

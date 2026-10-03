@@ -120,6 +120,13 @@ private SELECTIVE_PROGRAMS = {
     Bio::FastaNumericFormat.new(">a\n10 20\n").apply_to(seq[0, 2], :phred).to_qual
     seq.copy_with(quality_scores: [1, 2, 3, 4]).output(:qual)
     CRYSTAL
+  "bio-crystal/bio/db/fastq" => <<-CRYSTAL,
+    read = Bio::Fastq::Reader.new(IO::Memory.new("@r1\nACGT\n+\nII5#\n"), encoding: :sanger).first
+    read.output(:fastq_solexa) + read.to_fastq(:illumina13, width: 2, repeat_title: true)
+    Bio::Fastq.open(IO::Memory.new("@r\nA\n+\nI\n"), encoding: :sanger, &.first.quality_scores)
+    Bio::FlatFile.auto(IO::Memory.new("@r\nA\n+\nI\n"), &.first.as(Bio::Fastq).with_encoding(:sanger).to_biosequence)
+    String.build { |io| Bio::Fastq::Writer.new(io, encoding: :sanger) << Bio::Fastq.new("@r\nA\n+\nI\n", encoding: :sanger) }
+    CRYSTAL
   "bio-crystal/bio/db/fasta/defline" => <<-CRYSTAL,
     defline = Bio::FastaDefline.new(">gi|671595|emb|CAA85678.1| rubisco [Perovskia abrotanoides]")
     defline.get("emb")

@@ -70,11 +70,39 @@ describe Bio::FormatDetector do
     end
   end
 
+  describe "FASTQ" do
+    detector = Bio::FormatDetector.default
+
+    it "detects every Cock et al. reference file, valid or not" do
+      Dir.glob(File.join(FIXTURES_ROOT, "fastq", "*.fastq")).each do |path|
+        File.open(path, "rb") { |io| detector.detect(io).should eq("FASTQ") }
+      end
+    end
+
+    it "detects records after blank lines, empty records, and titles only" do
+      detector.detect("@r1\nACGT\n+\nIIII\n").should eq("FASTQ")
+      detector.detect("\r\n\n@r1 desc\r\nAC\r\n+\r\nII\r\n").should eq("FASTQ")
+      detector.detect("@empty\n\n+\n\n").should eq("FASTQ")
+      detector.detect("@r1\n+\n").should eq("FASTQ")
+      detector.detect("@title only, no newline").should eq("FASTQ")
+    end
+
+    it "does not match SAM headers or other lines starting with '@'" do
+      {"@HD\tVN:1.6\n@SQ\tSN:chr1\n", "@r1\n12 30\n", "@r1\n>x\n"}.each do |text|
+        Bio::Fastq.detect?(text.to_slice).should be_false
+      end
+    end
+
+    it "never names a quality encoding" do
+      detector.names.none?(&.starts_with?("FASTQ-")).should be_true
+    end
+  end
+
   describe "unknown input" do
     detector = Bio::FormatDetector.default
 
     it "raises with no candidates for unrecognized text" do
-      {"ID   X; SV 1; linear\n", "LOCUS       AB000001\n", "@read1\nACGT\n+\nIIII\n", "ACGT\n"}.each do |text|
+      {"ID   X; SV 1; linear\n", "LOCUS       AB000001\n", "@HD\tVN:1.6\n@SQ\tSN:chr1\n", "ACGT\n"}.each do |text|
         error = detection_error(detector, text)
 
         error.candidates.should be_empty

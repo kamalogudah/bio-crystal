@@ -63,3 +63,59 @@ class SyntheticFastaIO < IO
     @record += 1
   end
 end
+
+# Read-only `IO` that generates FASTQ records on demand without holding the
+# whole stream. Record *n* is `@synthetic-n record n`, then *length* residues
+# and Sanger quality characters, each wrapped at 60 columns, with the title
+# repeated on the `+` line. Pass `records: nil` for an endless stream.
+class SyntheticFastqIO < IO
+  # Total bytes handed out by `read` so far.
+  getter bytes_produced = 0_i64
+
+  @pending = IO::Memory.new
+  @record = 0_i64
+
+  def initialize(*, @records : Int64? = nil, @length : Int32 = 1_000)
+  end
+
+  def read(slice : Bytes) : Int32
+    if @pending.pos == @pending.size
+      return 0 if (records = @records) && @record >= records
+      generate_record
+    end
+    count = @pending.read(slice)
+    @bytes_produced += count
+    count
+  end
+
+  def write(slice : Bytes) : NoReturn
+    raise IO::Error.new("SyntheticFastqIO is read-only")
+  end
+
+  # The Sanger quality characters of record *index*: scores 0 to 41 in turn,
+  # so wrapped lines begin with `@` and `+` too.
+  def self.quality(index : Int64, length : Int32) : String
+    String.new(length) do |buffer|
+      length.times { |offset| buffer[offset] = (33 + (index + offset) % 42).to_u8 }
+      {length, length}
+    end
+  end
+
+  private def generate_record : Nil
+    @pending.clear
+    title = "synthetic-#{@record} record #{@record}"
+    @pending << '@' << title << '\n'
+    wrap(SyntheticFastaIO.residues(@record, @length).to_slice)
+    @pending << '+' << title << '\n'
+    wrap(self.class.quality(@record, @length).to_slice)
+    @pending.rewind
+    @record += 1
+  end
+
+  private def wrap(bytes : Bytes) : Nil
+    0.step(to: bytes.size - 1, by: 60) do |start|
+      @pending.write(bytes[start, Math.min(60, bytes.size - start)])
+      @pending << '\n'
+    end
+  end
+end

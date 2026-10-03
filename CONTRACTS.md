@@ -201,10 +201,14 @@ is required. Detection never guesses:
   the first bytes cannot settle, such as a FASTQ quality encoding, are never guessed (not even
   from one record) and stay an explicit reader option. Records store decoded quality scores
   with their scale (`Bio::Sequence#quality_score_type`); `Bio::Sequence::QualityScore`
-  documents how each FASTQ variant maps them to ASCII. A numeric QUAL file does not name its
-  scale, so its records have none until the caller sets one.
+  documents how each FASTQ variant maps them to ASCII. `Bio::Fastq::Reader` and
+  `Bio::Fastq::Writer` require a `Bio::Fastq::Encoding`; `"FASTQ"` detection names no variant,
+  and its `Bio::Fastq` entries decode nothing until given one. A numeric QUAL file does not
+  name its scale, so its records have none until the caller sets one.
 - FASTA and numeric QUAL both start with `>`; the first data line tells them apart (residues
   for `"FASTA"`, a number for `"QUAL"`). Input whose first record has no data is FASTA.
+  `"FASTQ"` starts with `@` followed by a line of residues, a `+` line, or a blank line, so
+  SAM headers (`@HD`, then another `@` line) do not match.
 
 ```crystal
 detector = Bio::FormatDetector.default
@@ -236,7 +240,8 @@ Specs: [`format_detector_spec.cr`](spec/bio/format_detector_spec.cr).
   `.auto` find it. `Bio::FastaFormat` is the first.
 - **Splitters** cut the input into raw entries. `Bio::FlatFile::Delimited` splits at header
   lines (FASTA `>`), terminator lines (`//`), or both; formats whose boundaries are not line
-  prefixes (FASTQ, binary formats) subclass `Splitter`.
+  prefixes (FASTQ, binary formats) subclass `Splitter`. `Bio::Fastq::Splitter` is the first: a
+  wrapped quality line may begin with `@`, so it counts quality characters against residues.
 - **Gzip** is recognised by its magic bytes (`1f 8b`), not by file name, and decompressed as it
   is read, concatenated members included. `gzip: true` or `false` overrides the check.
   Positions in errors and entries count decompressed bytes.

@@ -10,6 +10,7 @@ require "./bio/format_detector"
 require "./bio/io/flat_file"
 require "./bio/db/tagged"
 require "./bio/db/fasta"
+require "./bio/db/fastq"
 
 # Public namespace for bio-crystal.
 module Bio

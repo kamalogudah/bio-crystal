@@ -1,0 +1,62 @@
+command: bench/fastq.sh (2026-10-03T13:53:40Z)
+cpu: Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz
+
+implementation: bio-crystal 0.1.0 (e9c5fa3-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           read (Sanger input, default buffers, unwrapped output)
+input:          small.fq 1930176 bytes, sha256 9dcf6a68fdd3609c2b7bfbfe31e2be37384c3cb1bd3af844c86d70154d3aa9ec
+records:        5000, residues 878643
+timing:         1 warm-up + 5 timed passes; median 0.0191 s, min 0.0171 s
+throughput:     262314 records/s, 96.6 MiB/s
+peak RSS:       8.6 MiB
+
+implementation: bio-crystal 0.1.0 (e9c5fa3-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           flatfile (Sanger input, default buffers, unwrapped output)
+input:          small.fq 1930176 bytes, sha256 9dcf6a68fdd3609c2b7bfbfe31e2be37384c3cb1bd3af844c86d70154d3aa9ec
+records:        5000, residues 878643
+timing:         1 warm-up + 5 timed passes; median 0.0644 s, min 0.0368 s
+throughput:     77591 records/s, 28.6 MiB/s
+peak RSS:       8.9 MiB
+
+implementation: bio-crystal 0.1.0 (e9c5fa3-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           transform (Sanger input, default buffers, unwrapped output)
+input:          small.fq 1930176 bytes, sha256 9dcf6a68fdd3609c2b7bfbfe31e2be37384c3cb1bd3af844c86d70154d3aa9ec
+records:        5000, residues 878643
+timing:         1 warm-up + 5 timed passes; median 0.0601 s, min 0.0486 s
+throughput:     83162 records/s, 30.6 MiB/s
+peak RSS:       8.6 MiB
+
+implementation: bio-crystal 0.1.0 (e9c5fa3-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           read (Sanger input, default buffers, unwrapped output)
+input:          large.fq 96482061 bytes, sha256 39825463c4b45a408de247f8920a1930059b9554ff81424c7f43dc8bed11483e
+records:        250000, residues 43696515
+timing:         1 warm-up + 5 timed passes; median 1.3998 s, min 1.023 s
+throughput:     178599 records/s, 65.7 MiB/s
+peak RSS:       8.4 MiB
+
+implementation: bio-crystal 0.1.0 (e9c5fa3-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           flatfile (Sanger input, default buffers, unwrapped output)
+input:          large.fq 96482061 bytes, sha256 39825463c4b45a408de247f8920a1930059b9554ff81424c7f43dc8bed11483e
+records:        250000, residues 43696515
+timing:         1 warm-up + 5 timed passes; median 2.7384 s, min 2.6097 s
+throughput:     91294 records/s, 33.6 MiB/s
+peak RSS:       9.0 MiB
+
+implementation: bio-crystal 0.1.0 (e9c5fa3-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           transform (Sanger input, default buffers, unwrapped output)
+input:          large.fq 96482061 bytes, sha256 39825463c4b45a408de247f8920a1930059b9554ff81424c7f43dc8bed11483e
+records:        250000, residues 43696515
+timing:         1 warm-up + 5 timed passes; median 5.1178 s, min 4.3284 s
+throughput:     48850 records/s, 18.0 MiB/s
+peak RSS:       8.5 MiB
