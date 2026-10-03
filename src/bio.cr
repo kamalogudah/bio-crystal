@@ -11,6 +11,7 @@ require "./bio/io/flat_file"
 require "./bio/db/tagged"
 require "./bio/db/fasta"
 require "./bio/db/fastq"
+require "./bio/db/genbank"
 
 # Public namespace for bio-crystal.
 module Bio

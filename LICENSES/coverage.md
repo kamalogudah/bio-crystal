@@ -139,6 +139,81 @@ at every width with and without repeated titles, layout normalization, byte stab
 read/filter/write workflow, and bounded heap growth over a 64 MiB stream through `Reader` and
 through `Bio::FlatFile`.
 
+## GenBank
+
+Read at the pinned BioRuby commit; no test source copied. The two records the upstream tests
+read (`SCU49845.gb`, `CAA35997.gp`) are imported byte for byte (see
+[`provenance.md`](provenance.md)); expected values are restated from the records themselves, and
+the `/translation` values are checked by translating the parsed CDS rather than copied.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/db/genbank/test_genbank.rb` | `Bio::GenBank` LOCUS, features, sequence, conversion | adapted | [`genbank_spec.cr`](../spec/bio/db/genbank/genbank_spec.cr) "BioRuby test_genbank.rb"; per-case status below. |
+| `test/unit/bio/db/genbank/test_genpept.rb` | `Bio::GenPept` LOCUS, sequence, `DBSOURCE` | adapted | [`genbank_spec.cr`](../spec/bio/db/genbank/genbank_spec.cr) "BioRuby test_genpept.rb"; per-case status below. |
+| `test/unit/bio/db/genbank/test_common.rb` | `Bio::NCBIDB::Common` fields | adapted | [`genbank_spec.cr`](../spec/bio/db/genbank/genbank_spec.cr) "BioRuby test_common.rb"; per-case status [below](#genbanktest_commonrb). |
+| `lib/bio/db/genbank/genbank_to_biosequence.rb`, `format_genbank.rb` | Conversion and writer | no upstream test | Exercised through `test_genbank.rb#test_to_biosequence`; the writer has [`writer_spec.cr`](../spec/bio/db/genbank/writer_spec.cr) and [`round_trip_spec.cr`](../spec/bio/db/genbank/round_trip_spec.cr). |
+| `lib/bio/db/genbank/refseq.rb`, `ddbj.rb` | Deprecated subclasses | adapted | `Bio::RefSeq` and `Bio::DDBJ` are aliases of `Bio::GenBank`; no upstream tests. |
+| `test/unit/bio/io/test_flatfile.rb` `Bio::FlatFile.open(Bio::GenBank)` without a file | Argument errors | unsupported | A missing argument is a compile error in Crystal, not `ArgumentError`. |
+| `test/network/bio/io/test_togows.rb` (GenBank via TogoWS) | Remote fetch | deferred | TogoWS client is Phase 6; network specs stay tagged `network`. |
+| `test/data/refseq/nm_126355.entret` | RefSeq sample data | not imported | No upstream test reads it; the RefSeq namespace is checked with original text. |
+
+### `test_genbank.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_locus_class`, `test_locus_circular`, `test_locus_date`, `test_locus_division`, `test_locus_entry_id`, `test_locus_length`, `test_locus_natype`, `test_locus_strand` (both LOCUS layouts) | adapted | `Bio::GenBank::Locus` is read word by word, so the release-126 layout reads the same. A missing strandedness is `nil` (BioRuby: `""`). |
+| `test_entry_id`, `test_length`, `test_circular`, `test_division`, `test_date`, `test_strand`, `test_natype` | adapted | Same forwarding methods. |
+| `test_each_cds_feature`, `test_each_cds_qualifiers` | adapted | Qualifier names and values in order. Values are all `String`s: `/codon_start` is `"3"`, not `3`, and `quoted?` records that it was bare. |
+| `test_each_gene` | adapted | Positions and qualifiers. |
+| `test_basecount` | adapted | Empty `Hash` for a record without `BASE COUNT`. |
+| `test_seq`, `test_seq_len` | adapted | Compared with the fixture's ORIGIN lines read without the parser; `#seq` is a `String` and `#naseq` the `Bio::Sequence::NA`. |
+| `test_date_modified` | adapted | The date stays text (`"23-MAR-2010"`), as `Bio::Sequence` keeps dates; BioRuby returns a `Date`. |
+| `test_classification`, `test_strandedness` | adapted | `strandedness` is `nil` or a `Bio::Sequence::Strandedness`. |
+| `test_to_biosequence` | adapted | Every field, including both references and all nine features. Differences: `comments` is `nil` (BioRuby `""`); missing reference fields are `nil` (BioRuby `""`), `year` is an `Int32`, and `comments` an empty list. |
+
+### `test_genpept.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_locus`, `test_entry_id`, `test_length`, `test_circular`, `test_division`, `test_date` | adapted | `Bio::GenPept` uses `Bio::GenBank::Locus`; `unit` is `"aa"`. |
+| `test_seq`, `test_seq_len` | adapted | `#seq` keeps the record's lower case; `#aaseq` gives BioRuby's upper-case `Bio::Sequence::AA`. |
+| `test_dbsource` | adapted | `"embl accession X51700.1"`: the tag column is removed, as for other fields (BioRuby returns the raw line). |
+
+### `genbank/test_common.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_definition`, `test_accessions`, `test_accession`, `test_versions`, `test_version`, `test_acc_version`, `test_gi`, `test_gi_without_gi_number` | adapted | Same values; `#gi` is `nil` without a GI number. |
+| `test_nid`, `test_segment`, `test_keywords`, `test_comment`, `test_origin`, `test_contig` (absent) | adapted | Absent fields are `nil` (BioRuby: `""`); `#keywords` is empty. |
+| `test_dblink` | adapted | `#dblink` groups identifiers by database as BioRuby does; `#dblinks` gives one `DBLink` each. |
+| `test_source`, `test_common_name`, `test_organism`, `test_taxonomy` | adapted | All three source patterns; a missing taxonomy is `nil`. |
+| `test_references` | adapted | All fields of the restated reference and a JOURNAL-only reference. BioRuby's block form is `references.each`. |
+| `test_features` | adapted | The wrapped `/translation` is joined without spaces. |
+| `test_contig` | adapted | Wrapped `CONTIG` lines are joined without whitespace. |
+| `test_locus` | no upstream assertions | Empty upstream. |
+
+### GenBank boundary specs
+
+[`reader_spec.cr`](../spec/bio/db/genbank/reader_spec.cr) covers every field wrapped over
+several lines (DEFINITION, ACCESSION, DBLINK items, KEYWORDS, a long ORGANISM, every REFERENCE
+subfield, COMMENT with indentation, locations, quoted values with `""`, `/` at the start of a
+continuation line, empty values, unquoted values, flags, `/translation`); LOCUS variants
+(optional fields, long names, lengths past `Int32`, `rc`) and malformed ones; each malformed
+feature-table case (bad indentation, qualifier before a key, missing location, bad names,
+unclosed quote at a key or the end, text after a quote, stray lines) with its line, byte offset,
+and entry ID; missing or repeated LOCUS, bad REFERENCE and DBLINK lines, wrong or missing
+sequence positions, invalid residues, a LOCUS length mismatch, and CONTIG records; CRLF
+offsets; every lenient recovery; boundary coordinates (first and last residue, origin-crossing
+site, complement with fuzzy ends, a position past the end); multi-record streaming with
+positions in the whole input, every chunk size, gzip, a missing terminator, and detection.
+[`writer_spec.cr`](../spec/bio/db/genbank/writer_spec.cr) covers the full layout byte for byte,
+GenPept output, 79-column wrapping, each qualifier wrapping rule, molecule-type mapping, DBLINK
+grouping, and every record that raises before writing.
+[`round_trip_spec.cr`](../spec/bio/db/genbank/round_trip_spec.cr) covers a record holding every
+preserved field, both fixtures (stable bytes on rewriting), feature tables element by element,
+locations after a round trip, multi-record files, rewrapped input, and bounded heap growth over
+a 32 MiB stream read through `Bio::FlatFile` and written back.
+
 ## Data tables
 
 Upstream tests for `Bio::NucleicAcid`, `Bio::AminoAcid`, and `Bio::CodonTable`, read at the
@@ -384,7 +459,8 @@ accessions, unsupported operators, non-ASCII text, long-text excerpts, and nesti
 | `test_fastaformat` | adapted | Both BioRuby fixtures detect as `"FASTA"` ([`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr)). |
 | `test_fastanumericformat` | adapted | Numeric text is detected as `"QUAL"`, not FASTA, and `.auto` reads it with `Bio::FastaNumericFormat` ([`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr), [`qual_spec.cr`](../spec/bio/db/fasta/qual_spec.cr)). |
 | `test_fastq` | adapted | Every Cock et al. FASTQ file, valid or not, is detected as `"FASTQ"`; SAM headers and lines not followed by residues or `+` are not ([`format_detector_spec.cr`](../spec/bio/format_detector_spec.cr) "FASTQ"). No encoding is detected. |
-| All other formats (`test_genbank`, `test_embl`, `test_blast`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
+| `test_genbank`, `test_genpept` | adapted | Original `LOCUS` text and both fixtures detect as `"GenBank"` (unit `bp` or `rc`) or `"GenPept"` (`aa`), and `.auto` reads them with `Bio::GenBank` or `Bio::GenPept` ([`reader_spec.cr`](../spec/bio/db/genbank/reader_spec.cr) "detection"). BioRuby's rule also requires a molecule type for GenBank; here the unit alone decides, so a `LOCUS` line without one is still detected. |
+| All other formats (`test_embl`, `test_blast`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
 | `FlatFile.autodetect_file`, `autodetect_io`, `autodetect` | adapted | `Bio::FlatFile.detect(path_or_io)` and `.auto`, which read the head from their own buffer, so pipes and gzip input need no `peek`; unknown, ambiguous, and class-less formats raise `Bio::FormatDetectionError` ([`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr) "detection errors"). |
 
 ### `test_common.rb`

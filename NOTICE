@@ -47,5 +47,12 @@ commit. They were published with:
 
 Their README grants permission to freely distribute and modify the files.
 
+The GenBank and GenPept records in spec/fixtures/genbank/ (SCU49845.gb and
+CAA35997.gp) are copied byte-for-byte from BioRuby at the same commit, under
+the same BSDL option. They are NCBI GenBank records (GenBank U49845.1 and
+GenPept CAA35997.1). Source: National Center for Biotechnology Information
+(NCBI), which places no restrictions on the use or distribution of GenBank
+data.
+
 See LICENSES/provenance.md for source links, exact per-file checksums, and
 the release review requirement for the underlying sequence data.

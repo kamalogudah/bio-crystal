@@ -10,7 +10,7 @@ module Bio
     # seq.output(:fasta)                              # => ">s1 demo\nACGTACGT\n"
     # seq.output(:raw)                                # => "ACGTACGT"
     # seq.output(Bio::Fasta::Formatter.new(width: 4)) # => ">s1 demo\nACGT\nACGT\n"
-    # seq.output(:genbank)                            # raises Bio::UnknownFormatError
+    # seq.output(:nexus)                              # raises Bio::UnknownFormatError
     # Bio::Sequence::Format.names                     # => ["raw", "fasta"]
     # ```
     #

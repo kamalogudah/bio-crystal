@@ -131,24 +131,32 @@ database. Both are immutable values; their lists are read-only `Slice`s copied a
 
 ### Requirements for the GenBank and EMBL writers (0.3.0)
 
-Recorded here so the Phase 2 writers meet them; each becomes a writer spec.
+Recorded here so the Phase 2 writers meet them; each is a writer spec. `Bio::GenBank::Writer`
+meets them ([`writer_spec.cr`](spec/bio/db/genbank/writer_spec.cr),
+[`round_trip_spec.cr`](spec/bio/db/genbank/round_trip_spec.cr)); the EMBL writer is to follow.
 
 1. **Layout.** GenBank feature lines start the key at column 6 and the location and qualifiers
    at column 22; EMBL prefixes every line with `FT   ` and uses the same columns after it.
-   Lines are at most 79 (GenBank) or 80 (EMBL) characters.
-2. **Locations.** Write `position` unchanged, wrapping only after a `,` so that
-   `Locations.parse` reads it back the same. Never re-derive it from parsed spans: that would
+   Lines are at most 79 (GenBank) or 80 (EMBL) characters, except that a word longer than a
+   line is written whole (see 3).
+2. **Locations.** Write `position` unchanged, wrapping after a `,` where one fits and never
+   before a `/`. Readers join location lines without whitespace (and drop spaces between tokens),
+   so `Locations.parse` reads it back the same. Never re-derive it from parsed spans: that would
    drop the text of unsupported syntax.
 3. **Qualifiers.** Write them in `qualifiers` order, repeats included, using `Qualifier#to_s`
-   (quotes from `quoted?`, `"` doubled, flags as `/name`). Wrap quoted text at spaces where
-   possible; break `/translation` and other space-free values at the line width. A reader
-   joins continuation lines of a quoted value with a space, except `/translation`, which it
-   joins without one; the writer's round-trip spec checks that pair.
+   (quotes from `quoted?`, `"` doubled, flags as `/name`). Wrap quoted text only at a single
+   space (one with no space beside it), dropping that space; a word longer than the line is
+   written whole on a longer line, since breaking it would read back with a space. Break
+   `/translation` at the line width, and unquoted values after a `,` where possible, never
+   before a `/`. A reader joins continuation lines of a quoted value with a space, except
+   `/translation`, which it joins without one, and joins unquoted values without one; the
+   writer's round-trip spec checks each pair.
 4. **Rejecting what cannot be written** (`ArgumentError`, before writing anything): an empty
    key, a key longer than 15 characters or containing whitespace, a qualifier name that is
    empty or contains whitespace, `=`, or `/`, an unquoted value containing whitespace or `"`,
-   a value containing a line break or control character, and a `position` that is empty or
-   contains whitespace other than spaces between tokens.
+   a value containing a line break or control character, a `/translation` containing
+   whitespace or `"`, and a `position` that is empty or contains whitespace other than spaces
+   between tokens.
 5. **Database links.** EMBL writes each `dblinks` entry as `DR   database; id; secondary.`,
    joining `secondary_ids` with `; `. The UniProtKB reader reads them back with
    `DBLink.parse_uniprot_dr_line`; the EMBL reader uses `.parse_embl_dr_line`, so a link with
@@ -209,6 +217,8 @@ is required. Detection never guesses:
   for `"FASTA"`, a number for `"QUAL"`). Input whose first record has no data is FASTA.
   `"FASTQ"` starts with `@` followed by a line of residues, a `+` line, or a blank line, so
   SAM headers (`@HD`, then another `@` line) do not match.
+- `"GenBank"` and `"GenPept"` start with a `LOCUS` line; the unit after its length tells them
+  apart (`bp` or `rc` for GenBank, `aa` for GenPept), so they never both match.
 
 ```crystal
 detector = Bio::FormatDetector.default
@@ -274,7 +284,9 @@ classes to build on: `tags`, `exists?`, `fields(tag)` (each occurrence), `get(ta
 joined), `fetch(tag, skip)` (tag column removed, whitespace collapsed), `field_lines(tag)`, and
 NCBI `subfields`. Repeated tags are kept in order. The `//` terminator and blank lines belong to
 no field; EMBL `XX` lines end a field and reference codes (`RN`, `RA`, ...) count as `R`. Text
-that belongs to no field raises `Bio::ParseError` at its position.
+that belongs to no field raises `Bio::ParseError` at its position. Formats built on them
+(`Bio::GenBank`, `Bio::GenPept`) find where each field starts in the input, so their errors
+inside a field carry its line and byte offset too.
 
 Specs: [`flat_file_spec.cr`](spec/bio/io/flat_file_spec.cr),
 [`splitter_spec.cr`](spec/bio/io/flat_file/splitter_spec.cr),
@@ -302,6 +314,9 @@ parser documents a strict/lenient table. For FASTA (`Bio::Fasta`, log source `bi
 | Line before the first header | raises | skips the line |
 | Invalid byte in a sequence line | raises | drops the byte; one warning per line |
 | Header that is not valid UTF-8 | raises | replaces invalid bytes with U+FFFD |
+
+`Bio::Fastq` and `Bio::GenBank` document their own tables in the same form; GenBank's covers
+LOCUS lines, feature tables, references, DBLINK items, and sequence lines.
 
 Lenient mode never hides I/O errors and parses well-formed input exactly as strict mode does.
 
@@ -341,6 +356,12 @@ from the header: `primary_accession`, `secondary_accessions`, and an NCBI GI num
 Each writer lists the fields it preserves. A round trip compares those fields, not bytes; a
 byte-exact test exists only where a writer promises it.
 
+`Bio::GenBank#to_biosequence` (and `Bio::GenPept`'s) fills every `Bio::Sequence` field a
+GenBank entry holds; the `SOURCE` common name, `CONTIG`, `DBSOURCE`, reference `CONSRTM`, and
+other fields with no `Bio::Sequence` counterpart stay on the entry (`#common_name`, `#contig`,
+`get`, ...). Through `Bio::GenBank::Writer`, a parse → `to_biosequence` → write → parse round
+trip gives back an equal record.
+
 | Writer | Preserves | Drops | Byte-exact |
 | --- | --- | --- | --- |
 | `Bio::Fasta::Writer` | `entry_id`, `definition`, `seq` | `topology` (reads back `Linear`); line width and other layout | stable once written with the same width |
@@ -348,12 +369,14 @@ byte-exact test exists only where a writer promises it.
 | `"raw"` output format | `seq` | everything else; no newline | yes |
 | `Bio::Fasta::QualWriter`, `"fasta_numeric"` output format | the header as for FASTA, `quality_scores` | `seq`, `quality_score_type`, layout | stable once written with the same width |
 | `"qual"` output format | as `"fasta_numeric"`, with scores converted to Phred when their scale is known | as `"fasta_numeric"` | as `"fasta_numeric"` |
+| `Bio::GenBank::Writer`, `"genbank"` output format | `seq`, `entry_id`, `definition`, `topology`, `strandedness`, `division`, `date_modified`, accessions, `sequence_version`, the GI number in `other_seqids`, `keywords`, `species`, `classification`, `comments`, `molecule_type` (a `LOCUS` word or `"protein"`, which writes GenPept), features, `database` and `id` of `dblinks`, and every reference field GenBank has a line for | quality scores, `date_created`, `data_class`, releases, `entry_version`, `organelle`, other `other_seqids`, `secondary_ids`, reference `doi`/`abstract`/`url`/`mesh`/`affiliations`; empty comment lines; whitespace runs in text fields | stable once written; not the original file, whose `SOURCE` common name and other fields are not written |
 
 Through `Bio::FastaFormat` and `Bio::FastaNumericFormat`, a parse → `to_biosequence` → write →
 parse round trip gives back equal entries and equal records (header identifiers included),
 because the header is written back unchanged.
 
 Specs: [`db_spec.cr`](spec/bio/db_spec.cr), [`writer_spec.cr`](spec/bio/db/fasta/writer_spec.cr),
+[GenBank `round_trip_spec.cr`](spec/bio/db/genbank/round_trip_spec.cr),
 [`round_trip_spec.cr`](spec/bio/db/fasta/round_trip_spec.cr),
 [`format_spec.cr`](spec/bio/db/fasta/format_spec.cr),
 [`qual_writer_spec.cr`](spec/bio/db/fasta/qual_writer_spec.cr).
@@ -386,7 +409,7 @@ run-time method lookup.
 ```crystal
 seq = Bio::Sequence.new("ACGT", entry_id: "s1")
 seq.output(:fasta)   # => ">s1\nACGT\n"
-seq.output(:genbank) # raises: Unknown output format "genbank" (known: raw, fasta)
+seq.output(:nexus) # raises: Unknown output format "nexus" (known: raw, fasta, ...)
 ```
 
 Specs: [`format_spec.cr`](spec/bio/sequence/format_spec.cr),

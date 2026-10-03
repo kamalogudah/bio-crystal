@@ -127,6 +127,17 @@ private SELECTIVE_PROGRAMS = {
     Bio::FlatFile.auto(IO::Memory.new("@r\nA\n+\nI\n"), &.first.as(Bio::Fastq).with_encoding(:sanger).to_biosequence)
     String.build { |io| Bio::Fastq::Writer.new(io, encoding: :sanger) << Bio::Fastq.new("@r\nA\n+\nI\n", encoding: :sanger) }
     CRYSTAL
+  "bio-crystal/bio/db/genbank" => <<-'CRYSTAL',
+    text = "LOCUS       X1                         4 bp    DNA     linear   SYN 01-OCT-2026\n" \
+           "FEATURES             Location/Qualifiers\n     gene            1..4\n                     /gene=\"x\"\n" \
+           "ORIGIN\n        1 acgt\n//\n"
+    entry = Bio::GenBank.new(text)
+    entry.features.first["gene"] + entry.locus.natype.to_s + entry.to_biosequence.output(:genbank)
+    Bio::FlatFile.auto(IO::Memory.new(text), &.first.as(Bio::GenBank).each_cds { })
+    Bio::FlatFile.open(Bio::GenPept, IO::Memory.new(text.sub(" bp ", " aa ")), &.first.dbsource)
+    String.build { |io| Bio::GenBank::Writer.new(io) << entry }
+    Bio::RefSeq.new(text).to_biosequence.to_genbank
+    CRYSTAL
   "bio-crystal/bio/db/fasta/defline" => <<-CRYSTAL,
     defline = Bio::FastaDefline.new(">gi|671595|emb|CAA85678.1| rubisco [Perovskia abrotanoides]")
     defline.get("emb")

@@ -119,3 +119,63 @@ class SyntheticFastqIO < IO
     end
   end
 end
+
+# Read-only `IO` that generates GenBank entries on demand without holding the
+# whole stream. Entry *n* is `SYN<n>` with *length* residues (as
+# `SyntheticFastaIO.residues`, lower case), a source and a CDS feature with a
+# wrapped `/note`, and a reference. Pass `records: nil` for an endless stream.
+class SyntheticGenBankIO < IO
+  # Total bytes handed out by `read` so far.
+  getter bytes_produced = 0_i64
+
+  @pending = IO::Memory.new
+  @record = 0_i64
+
+  def initialize(*, @records : Int64? = nil, @length : Int32 = 1_000)
+  end
+
+  def read(slice : Bytes) : Int32
+    if @pending.pos == @pending.size
+      return 0 if (records = @records) && @record >= records
+      generate_record
+    end
+    count = @pending.read(slice)
+    @bytes_produced += count
+    count
+  end
+
+  def write(slice : Bytes) : NoReturn
+    raise IO::Error.new("SyntheticGenBankIO is read-only")
+  end
+
+  # The name of entry *index*.
+  def self.name(index : Int64) : String
+    "SYN#{index}"
+  end
+
+  private def generate_record : Nil
+    @pending.clear
+    name = self.class.name(@record)
+    @pending << "LOCUS       " << name.ljust(16) << ' ' << @length.to_s.rjust(11) << " bp    DNA     linear   SYN 01-OCT-2026\n"
+    @pending << "DEFINITION  Synthetic entry " << @record << ".\n"
+    @pending << "ACCESSION   " << name << "\nVERSION     " << name << ".1\nKEYWORDS    .\n"
+    @pending << "SOURCE      synthetic construct\n  ORGANISM  synthetic construct\n            other sequences; artificial sequences.\n"
+    @pending << "REFERENCE   1  (bases 1 to " << @length << ")\n  AUTHORS   Doe,J.\n  TITLE     Synthetic\n  JOURNAL   Unpublished\n"
+    @pending << "FEATURES             Location/Qualifiers\n"
+    @pending << "     source          1.." << @length << "\n                     /organism=\"synthetic construct\"\n"
+    @pending << "     CDS             1.." << @length << "\n                     /note=\"entry " << @record
+    @pending << " with a note that wraps onto\n                     a second line\"\n"
+    @pending << "ORIGIN\n"
+    residues = SyntheticFastaIO.residues(@record, @length).downcase
+    0.step(to: residues.size - 1, by: 60) do |start|
+      @pending << (start + 1).to_s.rjust(9)
+      start.step(to: Math.min(start + 60, residues.size) - 1, by: 10) do |block|
+        @pending << ' ' << residues[block, Math.min(10, residues.size - block)]
+      end
+      @pending << '\n'
+    end
+    @pending << "//\n"
+    @pending.rewind
+    @record += 1
+  end
+end

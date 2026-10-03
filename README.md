@@ -23,7 +23,7 @@ roadmap is planned, not implemented.
 | Sequence record | `Bio::Sequence` (residues, identifiers, accessions, organism, features, references, database links, quality scores, topology; slicing, `subseq`, `window_search`, `composition`, `total`, `randomize`, `splice`, complements, translation) | available |
 | Coordinates | `Bio::Span`, `Bio::Strand`, `Bio::Topology` (zero-based, half-open; one-based conversion) | available |
 | Entry base class | `Bio::DB` (`entry_id`, `definition`, `to_biosequence`) | available |
-| Format detection | `Bio::FormatDetector` (FASTA, QUAL, and FASTQ registered) | available |
+| Format detection | `Bio::FormatDetector` (FASTA, QUAL, FASTQ, GenBank, and GenPept registered) | available |
 | FASTA read, transform, write | `Bio::Fasta::Reader` (strict or lenient), `Bio::Fasta::Writer`, `Bio::Sequence#to_fasta` | available |
 | FASTA headers and QUAL | `Bio::FastaDefline` (NCBI, EMBL/ENA, UniProtKB, and KEGG deflines), `Bio::FastaNumericFormat` (numeric QUAL), `Bio::Fasta::QualWriter`, `output(:qual)` | available |
 | Nucleotide, amino acid, and codon data | `Bio::NucleicAcid` (IUPAC codes, complements, weights, `to_re`), `Bio::AminoAcid` (1/3-letter codes, names, weights), `Bio::CodonTable` (all 27 NCBI genetic codes) | available |
@@ -35,7 +35,8 @@ roadmap is planned, not implemented.
 | Streaming flat files | `Bio::FlatFile` (`open(Klass, path_or_io)`, `auto`, `foreach`, `detect`; transparent gzip by magic bytes), `Bio::FlatFile::Delimited` and custom splitters, `Bio::FlatFile::AutoDetect`, `Bio::FastaFormat` | available |
 | Tagged entry bases | `Bio::NCBIDB`, `Bio::KEGGDB`, `Bio::EMBLDB` (`tags`, `get`, `fetch`, `field_lines`, `subfields`) | available |
 | FASTQ read and write | `Bio::Fastq::Reader` and `Bio::Fastq::Writer` (Sanger, Solexa, Illumina 1.3+ as an explicit `Bio::Fastq::Encoding`; wrapped records; strict or lenient), `Bio::Fastq` entries for `Bio::FlatFile`, `output(:fastq_*)` | available |
-| GenBank, EMBL | — | planned for 0.3.0 |
+| GenBank read and write | `Bio::GenBank` and `Bio::GenPept` entries (LOCUS through ORIGIN, wrapped fields, feature tables with qualifiers, references, DBLINK; strict or lenient), `Bio::RefSeq` and `Bio::DDBJ` aliases, `Bio::GenBank::Writer`, `output(:genbank)` | available |
+| EMBL | — | planned for 0.3.0 |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
@@ -153,6 +154,39 @@ from `Bio::FlatFile.auto` have no encoding until `#with_encoding` gives them one
 
 The specs read every example file of Cock et al. (2010), the reference set for FASTQ parsers:
 each valid file in each variant, each conversion byte for byte, and each malformed file.
+
+### GenBank
+
+`Bio::GenBank` reads GenBank entries (and RefSeq and DDBJ, which share the format) through
+`Bio::FlatFile`, one entry at a time; `Bio::GenPept` reads the protein form. Fields keep
+BioRuby's names, and `#to_biosequence` gives the normalized record that
+`Bio::GenBank::Writer` writes back.
+
+```crystal
+Bio::FlatFile.open(Bio::GenBank, "records.gb.gz") do |file|
+  file.each do |entry|
+    entry.accession                   # => "U49845"
+    entry.organism                    # => "Saccharomyces cerevisiae"
+    entry.each_cds do |cds|
+      cds.position                    # => "complement(3300..4037)"
+      cds["translation"]              # wrapped lines joined
+      entry.to_biosequence.splice(cds) # the CDS residues
+    end
+  end
+end
+
+writer = Bio::GenBank::Writer.new(STDOUT)
+Bio::FlatFile.foreach(Bio::GenBank, "records.gb") { |entry| writer << entry.to_biosequence.upcase }
+```
+
+Locations, quoted qualifiers, and other fields may wrap over any number of lines. Malformed
+LOCUS lines, feature tables (bad indentation, a qualifier before any feature, a missing
+location, an unclosed quote), references, DBLINK items, and sequence lines raise
+`Bio::ParseError` with the line, byte offset, and entry ID; `lenient: true` logs them to
+`bio.genbank` and recovers as the `Bio::GenBank` API docs list. Writing a parsed record and
+reading it back gives an equal record. The `SOURCE` common name, `CONTIG`, and reference
+`CONSRTM` have no `Bio::Sequence` field and are not written; the `Bio::GenBank::Writer` docs list
+everything a round trip keeps and drops.
 
 ### Coordinates and format detection
 

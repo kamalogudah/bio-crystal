@@ -80,11 +80,11 @@ describe Bio::Sequence::Format do
 
   describe "unknown formats" do
     it "raises a typed error naming the format and the known ones" do
-      error = expect_raises(Bio::UnknownFormatError, /Unknown output format "genbank" \(known: .*fasta/) do
-        record.output(:genbank)
+      error = expect_raises(Bio::UnknownFormatError, /Unknown output format "nexus" \(known: .*fasta/) do
+        record.output(:nexus)
       end
 
-      error.name.should eq("genbank")
+      error.name.should eq("nexus")
       error.known.should eq(Bio::Sequence::Format.names)
       error.should be_a(Bio::Error)
     end

@@ -16,6 +16,11 @@ module Bio
 
     @fields = [] of {String, String}
 
+    # Where each field of `@fields` starts: its line number, byte offset, and
+    # whether that line ended in CRLF (so later line offsets can be counted
+    # from the field's LF-only text).
+    @field_starts = [] of {Int64, Int64, Bool}
+
     # Every tag in the entry, once each, in order of first appearance.
     def tags : Array(String)
       @fields.map(&.[0]).uniq!
@@ -87,6 +92,17 @@ module Bio
       line.size <= @tag_size ? line : line[0, @tag_size]
     end
 
+    # Yields the text of each field with *tag*, in entry order, with the line
+    # number and byte offset of its first line in the input, and whether that
+    # line ended in CRLF. Formats use this to report errors inside a field.
+    protected def each_field_at(tag : String, & : String, Int64, Int64, Bool ->) : Nil
+      @fields.each_with_index do |(name, text), index|
+        next unless name == tag
+        line_number, byte_offset, crlf = @field_starts[index]
+        yield text, line_number, byte_offset, crlf
+      end
+    end
+
     private def check_tag_size(tag_size : Int32) : Nil
       raise ArgumentError.new("tag_size must be positive") unless tag_size > 0
     end
@@ -148,6 +164,7 @@ module Bio
             @fields << {tag, field.to_s} if field
             field = String::Builder.new
             tag = tag_get(line)
+            @field_starts << {line_number + index, offset, raw.ends_with?("\r\n")}
           end
           current = field || raise ParseError.new("Expected a field tag at the start of the entry",
             format: format, line_number: line_number + index, byte_offset: offset)
@@ -247,6 +264,7 @@ module Bio
               @fields << {tag, current.to_s} if current
               field = current = String::Builder.new
               tag = code
+              @field_starts << {line_number + index, offset, raw.ends_with?("\r\n")}
             end
             current << line << '\n'
           end

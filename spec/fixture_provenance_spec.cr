@@ -49,3 +49,18 @@ describe "Cock et al. FASTQ fixture provenance" do
     File.read(fixture_path("fastq", "README.txt")).should contain("Permission is granted to freely")
   end
 end
+
+describe "GenBank fixture provenance" do
+  it "matches every file to its row and checksum in LICENSES/provenance.md" do
+    manifest = File.read(File.expand_path("../LICENSES/provenance.md", __DIR__))
+    rows = manifest.scan(%r{^\| `test/data/genbank/([^`]+)` \|.*\| `spec/fixtures/genbank/\1` \| `([0-9a-f]{64})` \|$}m)
+      .to_h { |match| {match[1], match[2]} }
+    files = Dir.children(File.join(FIXTURES_ROOT, "genbank")).sort
+
+    files.should eq(["CAA35997.gp", "SCU49845.gb"])
+    rows.keys.sort!.should eq(files)
+    files.each do |name|
+      Digest::SHA256.hexdigest(File.read(fixture_path("genbank", name))).should eq(rows[name])
+    end
+  end
+end
