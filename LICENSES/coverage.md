@@ -446,6 +446,82 @@ CRLF between tokens, several trees per stream, empty input, unbalanced parenthes
 tree nested 20 000 levels deep, every input chunk size, gzip and paths, closing,
 `max_tree_size`, and trees that stay valid after the reader moves on.
 
+## Alignments
+
+Read at the pinned BioRuby commit; no test source or data copied. `test_alignment.rb` builds its
+alignments from inline strings; the cases that apply are restated in
+[`bioruby_spec.cr`](../spec/bio/alignment/bioruby_spec.cr) with original sequences of the same
+shape (ties, gaps, ragged rows, and conservation groups where the case has them).
+`Bio::Alignment` is immutable, so cases that change an alignment in place check the returned
+alignment instead, and BioRuby's `nil` for "nothing changed" becomes an equal alignment.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/test_alignment.rb` | `PropertyMethods`, `Site`, `EnumerableExtension`, `Output` name helpers, `OriginalAlignment` | adapted (partial) | [`bioruby_spec.cr`](../spec/bio/alignment/bioruby_spec.cr); per-case status below. |
+| `test/unit/bio/appl/mafft/test_report.rb` | `Bio::Alignment::MultiFastaFormat` via MAFFT reports | deferred | Alignment *readers* and the MAFFT report are Phase 5 (`appl/mafft`). |
+
+### `test_alignment.rb` cases
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestAlignmentPropertyMethods#test_is_gap_default_*`, `test_gap_char_default`, `test_missing_char_default`, `test_gap_regexp` | adapted | `gap?`, `gap_char`, `missing_char`: every non-letter is a gap, `-` and `?` by default. |
+| `TestAlignmentPropertyMethods#test_gap_regexp=`, `test_gap_char=`, `test_missing_char=`, `test_is_gap_nodefault_*` | adapted | Set through `gap_symbols:`, `gap_char:`, and `missing_char:` when building; a gap set is a list of symbols, not a `Regexp`. |
+| `TestAlignmentPropertyMethods#test_*_never_nil` | unsupported | Settings are non-`nil` typed values; there is nothing to reset to `nil`. |
+| `TestAlignmentPropertyMethods#test_get_all_property_*`, `test_set_all_property` | adapted | No property hash; the spec checks that every derived alignment keeps the settings. |
+| `TestAlignmentPropertyMethods#test_seqclass*` | unsupported | Ruby classes are not values here; `alphabet` records nucleotide or protein instead (see the `TestAlignment#test_seqclass_*` row). |
+| `TestAlignmentSite` (all 13) | adapted | `Site#has_gap?`, `#remove_gaps`, `#consensus_string`, `#consensus_iupac` (every code), `#match_line_amino` (identity, strong, weak, none), `#match_line_nuc`. `remove_gaps` returns the site, never `nil`. |
+| `TestAlignmentEnumerableExtension#test_each_seq`, `test_alignment_length`, `test_alignment_site`, `test_private_alignment_site`, `test_each_site`, `test_each_site_step`, `test_collect_each_site` | adapted | `Indexable(Row)`, `length`, `site`, `each_site`, `each_site_step`, `collect_each_site`; short rows read as `gap_char`. |
+| `TestAlignmentEnumerableExtension#test_seqclass*` | unsupported | As for `PropertyMethods`. |
+| `TestAlignmentEnumerableExtension#test_alignment_collect`, `test_alignment_window`, `test_alignment_slice`, `test_alignment_subseq`, `test_each_window` | adapted | `map_sequences`, `slice` (which is BioRuby's `window`: rows past their end give `""`, never `nil`), `subseq`, `each_window` with a positive step. |
+| `TestAlignmentEnumerableExtension#test_consensus_each_site_*`, `test_consensus_string_*`, `test_consensus_iupac`, `test_match_line*` | adapted | `GapMode::Count`, `Propagate`, and `Ignore` are BioRuby's `0`, `1`, and `-1`. |
+| `TestAlignmentEnumerableExtension#test_convert_match`, `test_convert_unmatch`, `test_alignment_normalize!`, `test_alignment_*strip!`, `test_alignment_*strip_nil`, `test_remove_all_gaps!`, `test_alignment_concat` | adapted | Non-mutating `convert_match`, `convert_unmatch`, `normalize`, `lstrip`, `rstrip`, `strip`, `remove_all_gaps`, `concat` (by name for alignments, by position for lists). |
+| `TestAlignmentOutput` (all 4) | adapted | Public `Names.duplicates` and `Names.avoid_same_name` (BioRuby's private `__clustal_have_same_name?` and `__clustal_avoid_same_name`); `duplicates` returns `nil` rather than `false`. |
+| `TestAlignment#test_equals`, `test_store_*`, `test_seq_length_*`, `test_each_site_*`, `test_default_gap_*`, `test_set_and_get_gap_char`, `test_default_missing_char` | adapted | Names are strings, so serial keys are `"0"`, `"1"`, ...; a taken or missing name gets the next free one when the alignment is built. |
+| `TestAlignment#test_seqclass_*` | adapted | `alphabet` is `Nucleotide` for `Bio::Sequence::NA` rows, `Protein` for `AA` rows, and `nil` otherwise or for no rows; an explicit `alphabet:` wins. |
+| `TestAlignment#test_add_seq_*` | adapted | Built from `Bio::Sequence`, `NA`, `AA`, or `String` values, named by `definition`, then `entry_id`, then the serial number. Duck-typed objects with `seq`/`naseq`/`aaseq` methods are unsupported: rows must be one of those four types. |
+| `TestAlignment#test_consensus_*`, `test_consensus_iupac_*` (all 79 `yields_correct_ambiguous_bases` assertions; the repeated `h` case once) | adapted | As restated; the four-sequence threshold case also pins the tie rule (earliest first occurrence wins). |
+| `TestAlignment#test_convert_match`, `test_convert_unmatch`, `test_convert_unmatch_multiple_sequences`, `test_convert_unmatch_different_match_char`, `test_match_line_protein`, `test_normalizebang_extends_sequences_with_gaps` | adapted | As restated. |
+| `TestAlignment#test_convert_unmatch_different_length_sequences_truncates_seq_if_last_matched` | adapted (differs) | BioRuby removes a match mark one past the end of the first row (the test itself has a `TODO` doubting this) and keeps marks further out. Here every mark past the end of the first row is kept, so no residue is lost. |
+
+BioRuby's `OriginalAlignment` mutators (`store`, `<<`, `shift`, `unshift`, `delete`, `merge`,
+`purge`, `compact`, `isolate`, `rehash`, `replace_slice`), its readers (`readfiles`,
+`do_align`, `FactoryTemplate`), and `to_fasta_array`/`to_fastaformat_array` have no tests at
+the pinned commit. The mutators are unsupported (build a new alignment with `copy_with`);
+readers and factories are Phase 5.
+
+### Writer coverage
+
+BioRuby has no tests for its writers. [`writers_spec.cr`](../spec/bio/alignment/writers_spec.cr)
+compares ClustalW (with and without `seqnos` and case conversion), FASTA (default and wrapped,
+with `avoid_same_name`), PHYLIP interleaved (default and a width rounded to tens) and sequential,
+MOLPHY (default and with raw names), and MSF output for a protein and a nucleotide alignment with
+the files in `spec/fixtures/alignment/`, which match BioRuby 2.0.6 byte for byte except for
+two deliberate differences: MSF starts with `!!NA_MULTIPLE_ALIGNMENT` or
+`!!AA_MULTIPLE_ALIGNMENT`, as GCG requires (BioRuby omits `!!`, and Biopython rejects its
+files), and the MSF type of an alignment without an alphabet comes from `guess_alphabet`
+(BioRuby's own guess reads nearly every alignment as protein). The spec reads every format
+back with strict readers written from the format descriptions, including 200 random ragged
+alignments with every gap symbol, random widths, and MSF checksums. As a one-off check,
+Biopython 1.88 `Bio.AlignIO` read every ClustalW, PHYLIP (`phylip`, `phylip-sequential`), and
+MSF output above, and every FASTA output with rows of equal length, back to the same
+sequences; it has no MOLPHY reader.
+
+### Alignment boundary specs
+
+[`alignment_spec.cr`](../spec/bio/alignment_spec.cr) and
+[`site_spec.cr`](../spec/bio/alignment/site_spec.cr) cover empty alignments, empty and all-gap
+rows, rows of unequal length in every operation, interior and edge all-gap columns, every gap
+mode on all-gap columns, consensus ties and thresholds 0 and 1 (and rejected values outside
+them and NaN), case in consensus and match lines, custom gap symbols, residues outside printable
+ASCII, duplicate, missing, and clashing names, mixed sequence types, negative and out-of-range
+positions and slices, windows that do not fit, and caller lists changed after building. The
+writer spec covers alignments with no rows or no columns (rejected before writing, except in
+FASTA), all-gap columns and rows, names with spaces, line breaks, punctuation, leading
+whitespace, and collisions within each format's width, the ClustalW name-width switch at 11
+characters, invalid options, and gap symbols a strict FASTA reader rejects.
+[`selective_require_spec.cr`](../spec/selective_require_spec.cr) compiles the model and each
+writer on its own and checks that requiring the model registers no writer.
+
 ## Data tables
 
 Upstream tests for `Bio::NucleicAcid`, `Bio::AminoAcid`, and `Bio::CodonTable`, read at the

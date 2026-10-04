@@ -35,6 +35,23 @@ The format follows the PHYLIP Newick description
 (<https://phylipweb.github.io/phylip/newicktree.html>) and the NHX tag convention; no BioJava
 source was consulted.
 
+Alignments (`Bio::Alignment`) are a Crystal port of BioRuby's `lib/bio/alignment.rb` (SHA-256
+`da8f7d2014c10029443383287799a38d3212bc4e8b5733feb9fb35db8f0f3e33`; Copyright (C) 2003, 2005,
+2006 GOTO Naohisa) under its BSDL option, recorded above, so that consensus, match lines, gap
+handling, name cleaning, and the ClustalW, FASTA, PHYLIP, MSF, and MOLPHY writers give the same
+results; `Bio::Alignment::MsfFormatter.checksum` ports `Bio::GCG::Seq.calc_checksum` from
+`lib/bio/appl/gcg/seq.rb` (SHA-256
+`4aae0d8bde943bf48bd28128c9a9206ba0d75a437420f3023c58d0035edc7f40`) the same way. The
+immutable model, the module split, and the documented differences are new. BioRuby's
+`test/unit/bio/test_alignment.rb` (SHA-256
+`26080b340327d505f3f2d50b91d8b935803e12323ba4845edd09386a2d99d444`) was read only to inventory
+its cases; the specs restate them with original sequences (see
+[`coverage.md`](coverage.md#alignments)). No test source or data is copied. The files in
+`spec/fixtures/alignment/` are original: invented sequences written by these writers and
+compared byte for byte with the output of BioRuby 2.0.6 on the same input. No Biopython or
+BioJava source was consulted; Biopython 1.88's `Bio.AlignIO` was run only as an outside reader
+of the output.
+
 ## Imported files
 
 All checksums are SHA-256 of the exact upstream bytes. The selected BioRuby

@@ -17,6 +17,12 @@ require "./bio/db/uniprotkb"
 require "./bio/db/gff3"
 require "./bio/tree"
 require "./bio/db/newick"
+require "./bio/alignment"
+require "./bio/alignment/clustal"
+require "./bio/alignment/fasta"
+require "./bio/alignment/phylip"
+require "./bio/alignment/msf"
+require "./bio/alignment/molphy"
 
 # Public namespace for bio-crystal.
 module Bio

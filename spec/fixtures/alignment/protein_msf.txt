@@ -1,0 +1,21 @@
+!!AA_MULTIPLE_ALIGNMENT 1.0
+
+
+ demo.msf  MSF: 72  Type: P  October 04, 2026 12:30  Check: 5260 ..
+
+ Name: sp|Q0X001|DEMO_HUMAN_Demo_prote  Len: 72  Check: 4366  Weight: 1.00
+ Name: sp|Q0X002|DEMO_MOUSE_Demo_prote  Len: 72  Check: 6528  Weight: 1.00
+ Name: sp|Q0X003|DEMO_DANRE_Demo_prote  Len: 72  Check: 4366  Weight: 1.00
+
+//
+
+                                 1                                               50
+sp|Q0X001|DEMO_HUMAN_Demo_prote  MGCLPKTHFSFPYNHHFIGKPKHFIDFQQI.CIKPNKKIMAIYMWGFLVY
+sp|Q0X002|DEMO_MOUSE_Demo_prote  MGCLPKTHSSN..NHHMIGPPKHFIDFQTINCIKMNKKYMAAEQWGFSVY
+sp|Q0X003|DEMO_DANRE_Demo_prote  MGCLMKTHFSFPYTHHEYIKPRHFIDFQQI.CIKPNMDYAADYKWQFLVT
+
+                                 51                  72
+sp|Q0X001|DEMO_HUMAN_Demo_prote  QEHFNLRVNAHCYWWMTLTMWP
+sp|Q0X002|DEMO_MOUSE_Demo_prote  KE.FNLYVNAHCYFDM~~~~~~
+sp|Q0X003|DEMO_DANRE_Demo_prote  QEHFNLYVYA....WFTLTMWP
+

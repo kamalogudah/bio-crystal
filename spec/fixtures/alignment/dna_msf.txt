@@ -1,0 +1,21 @@
+!!NA_MULTIPLE_ALIGNMENT 1.0
+
+
+ demo.msf  MSF: 64  Type: N  October 04, 2026 12:30  Check: 5362 ..
+
+ Name: seqA   Len: 64  Check: 3207  Weight: 1.00
+ Name: seqB   Len: 64  Check: 1255  Weight: 1.00
+ Name: seq_C  Len: 64  Check: 900  Weight: 1.00
+
+//
+
+       1                                               50
+ seqA  ~~~AAGGATAATTTTTTGTCGACAAACGTCCGTCTTGCGTATGGCACCTT
+ seqB  TTAAAAGCTAATTTTTTGTC..CAAACGTCCGTCTTGCGCATGGCACCTT
+seq_C  TTGAAGGATTATTGTATGTC..CCTACGTCCGGCTACAGTATGGCACCTT
+
+       51          64
+ seqA  TCCGGTATTGCTAC
+ seqB  TCCGGTATTGCTAC
+seq_C  TCCGGCATTGC~~~
+

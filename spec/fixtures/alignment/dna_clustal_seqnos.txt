@@ -1,0 +1,12 @@
+CLUSTAL   (0.00) multiple sequence alignment
+
+
+seqA            ---AAGGATAATTTTTTGTCGACAAACGTCCGTCTTGCGTATGGCACCTTTCCGGTATTG 57
+seqB            TTAAAAGCTAATTTTTTGTC--CAAACGTCCGTCTTGCGCATGGCACCTTTCCGGTATTG 58
+seq             TTGAAGGATTATTGTATGTC--CCTACGTCCGGCTACAGTATGGCACCTTTCCGGCATTG 58
+                   ** * * *** * ****  *  ******* **   * *************** ****
+
+seqA            CTAC 61
+seqB            CTAC 62
+seq             C--- 59
+                *   

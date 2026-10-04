@@ -27,6 +27,12 @@ Naohisa and Toshiaki Katayama) at the same commit, under the same BSDL
 option, including its table of NCBI database codes and its list of ignored
 words.
 
+The multiple alignment model and writers in src/bio/alignment.cr and
+src/bio/alignment/*.cr are ported from BioRuby's lib/bio/alignment.rb
+(Copyright (C) 2003, 2005, 2006 GOTO Naohisa), and the GCG checksum in
+src/bio/alignment/msf.cr from lib/bio/appl/gcg/seq.rb (Copyright (C) 2003,
+2006 Naohisa Goto), at the same commit, under the same BSDL option.
+
 The genetic codes in src/bio/data/codon_table.cr are transcribed from the
 NCBI genetic code table, gc.prt version 4.6, copied byte-for-byte to:
 

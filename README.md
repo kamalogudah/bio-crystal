@@ -40,6 +40,7 @@ roadmap is planned, not implemented.
 | UniProtKB read | `Bio::UniProtKB` entries (`ID`, `DT`, structured `DE`, `GN`, `OX`, `OH`, references, `CC` topics, `DR`, `PE`, both `FT` layouts, `SQ`; evidence tags removed; strict or lenient), `Bio::SPTR`, `Bio::SwissProt`, `Bio::TrEMBL`, `Bio::UniProt` aliases; no UniProtKB writer | available |
 | GFF3 read | `Bio::GFF3::Reader` (streaming feature lines with one-based coordinates converted to `Bio::Span`, escaped attributes, strand and phase, directives, `Target`; strict or lenient), `Bio::GFF3::Block` (multi-line features, `Parent` and `Derives_from` resolved between `###`), conversion to `Bio::Feature`, the `##FASTA` section with features attached; GFF2, GTF, and a GFF3 writer not yet | available |
 | Trees and Newick read | `Bio::Tree` (immutable rooted tree: `Tree::Node` with name, support, NHX tags, and comments; `Tree::Edge` with branch length; parents, children, leaves, ancestors, descendants, paths, distances), `Bio::Newick::Reader` and `Bio::Newick.parse` (quoted labels, polytomies, comments, Molphy and NHX support, several trees per stream; strict); tree algorithms, Newick output, and Nexus not yet | available |
+| Multiple alignments | `Bio::Alignment` (immutable named rows of unequal or equal length from strings or sequences; sites, consensus with IUPAC codes and gap modes, ClustalW match lines, `convert_match`/`convert_unmatch`, gap removal, strip, slicing, windows, concatenation), writers for ClustalW, FASTA, PHYLIP (interleaved and sequential), GCG MSF, and MOLPHY, each loaded on its own require; alignment readers not yet | available |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
@@ -290,6 +291,39 @@ end
 
 Malformed trees raise `Bio::ParseError` with their line and byte offset. Tree algorithms beyond
 paths and distances, Newick/NHX output, and Nexus `TREES` blocks are planned (Phase 4).
+
+### Multiple alignments
+
+`Bio::Alignment` holds named rows of residues and gaps and reads them column by column. Rows
+may come from strings or sequence records and may differ in length; a shorter row reads as
+gaps past its end. Every operation returns a new alignment.
+
+```crystal
+require "bio-crystal/bio/alignment"
+require "bio-crystal/bio/alignment/clustal" # each writer is its own require
+
+aln = Bio::Alignment.new({
+  "human" => Bio::Sequence::NA.new("ATGC-TAGCA"),
+  "chimp" => Bio::Sequence::NA.new("ATGC-TAGCT"),
+  "mouse" => Bio::Sequence::NA.new("ATGCATAG"),
+})
+aln.length                       # => 10
+aln.site(4).to_s                 # => "--a"
+aln.consensus_string             # => "atgc?tag??"
+aln.consensus_string(0.5, gap_mode: :ignore) # => "atgcatagca"
+aln.consensus_iupac              # => "atgc?tag??"
+aln.match_line                   # => "**** ***  "
+aln.convert_match.sequences      # => ["atgc-tagca", "....-....t", "....a..."]
+aln.normalize.slice(6..).sequences # => ["agca", "agct", "ag--"]
+aln.remove_all_gaps.lengths      # => [9, 9, 8]
+puts aln.output(:clustal)
+```
+
+Writers for ClustalW (`clustal`), FASTA (`fasta`), PHYLIP (`phylip`, `phylipnon`), GCG MSF
+(`msf`), and MOLPHY (`molphy`) follow BioRuby's layout and name cleaning; options are
+constructor arguments of each formatter, such as
+`Bio::Alignment::PhylipFormatter.new(interleaved: false, width: 50)`. The `Bio::Alignment`
+docs list the differences from BioRuby. Reading alignment files is planned (Phase 5).
 
 ### Coordinates and format detection
 

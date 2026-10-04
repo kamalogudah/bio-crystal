@@ -1,0 +1,12 @@
+CLUSTAL   (0.00) multiple sequence alignment
+
+
+sp|Q0X001|DEMO_HUMAN                MGCLPKTHFSFPYNHHFIGKPKHFIDFQQI-CIKPNKKIMAIYMWGFLVY 49
+sp|Q0X002|DEMO_MOUSE                MGCLPKTHSSN--NHHMIGPPKHFIDFQTINCIKMNKKYMAAEQWGFSVY 48
+sp|Q0X003|DEMO_DANRE                MGCLMKTHFSFPYTHHEYIKPRHFIDFQQI-CIKPNMDYAADYKWQFLVT 49
+                                    **** *** *   .**    *:****** * *** * .  *   * * * 
+
+sp|Q0X001|DEMO_HUMAN                QEHFNLRVNAHCYWWMTLTMWP 71
+sp|Q0X002|DEMO_MOUSE                KE-FNLYVNAHCYFDM------ 63
+sp|Q0X003|DEMO_DANRE                QEHFNLYVYA----WFTLTMWP 67
+                                    :* *** * *     :      

@@ -176,6 +176,32 @@ private SELECTIVE_PROGRAMS = {
     tree.distance(tree.node_named("a").not_nil!, tree.node_named("b").not_nil!)
     Bio::Newick::Reader.new(IO::Memory.new("(a,b);(c);")).map(&.size).to_a
     CRYSTAL
+  "bio-crystal/bio/alignment" => <<-CRYSTAL,
+    aln = Bio::Alignment.new({"a" => "AC-G", "b" => Bio::Sequence::NA.new("acg")})
+    aln.consensus_string(0.5, gap_mode: :ignore) + aln.consensus_iupac + aln.match_line
+    aln.site(1).consensus_iupac
+    aln.normalize.strip.slice(1, 2).subseq(1).remove_all_gaps.convert_match.convert_unmatch.concat("t").sequences
+    aln.each_window(2) { }
+    CRYSTAL
+  "bio-crystal/bio/alignment/clustal" => <<-CRYSTAL,
+    aln = Bio::Alignment.new(["MKV", "MKI"])
+    aln.output(:clustal) + aln.output(Bio::Alignment::ClustalFormatter.new(seqnos: true, letter_case: :lower))
+    CRYSTAL
+  "bio-crystal/bio/alignment/fasta" => <<-CRYSTAL,
+    Bio::Alignment.new(["MKV"]).output(Bio::Alignment::FastaFormatter.new(width: 2, gap_char: '-'))
+    CRYSTAL
+  "bio-crystal/bio/alignment/phylip" => <<-CRYSTAL,
+    aln = Bio::Alignment.new(["MKV", "MKI"])
+    aln.output(:phylip) + aln.output(:phylipnon) + aln.output(Bio::Alignment::PhylipFormatter.new(width: 20))
+    CRYSTAL
+  "bio-crystal/bio/alignment/msf" => <<-CRYSTAL,
+    aln = Bio::Alignment.new(["MKV", "MKI"])
+    aln.output(Bio::Alignment::MsfFormatter.new(entry_id: "x.msf", time: Time.utc(2026, 1, 1)))
+    Bio::Alignment::MsfFormatter.checksum("MKV")
+    CRYSTAL
+  "bio-crystal/bio/alignment/molphy" => <<-CRYSTAL,
+    Bio::Alignment.new(["MKV", "MKI"]).output(Bio::Alignment::MolphyFormatter.new(width: 2))
+    CRYSTAL
   "bio-crystal/bio/db/fasta/defline" => <<-CRYSTAL,
     defline = Bio::FastaDefline.new(">gi|671595|emb|CAA85678.1| rubisco [Perovskia abrotanoides]")
     defline.get("emb")
@@ -229,6 +255,23 @@ private SELECTIVE_PROGRAMS = {
 describe "selective requires" do
   src = File.expand_path("../src", __DIR__)
   crystal = ENV["CRYSTAL"]? || "crystal"
+
+  it "registers only the alignment writers that are required" do
+    default_path = `#{crystal} env CRYSTAL_PATH`.strip
+    File.tempfile("selective", ".cr") do |file|
+      file.puts %(require "bio-crystal/bio/alignment/format")
+      file.puts %(print Bio::Alignment::Format.names.inspect, ' ')
+      file.puts %(require "bio-crystal/bio/alignment/phylip")
+      file.puts %(print Bio::Alignment::Format.names.inspect)
+      file.flush
+      output = IO::Memory.new
+      error = IO::Memory.new
+      status = Process.run(crystal, ["run", "--no-color", file.path],
+        env: {"CRYSTAL_PATH" => "#{src}#{Process::PATH_DELIMITER}#{default_path}"}, output: output, error: error)
+      fail "program failed:\n#{error}" unless status.success?
+      output.to_s.should eq(%([] ["phylip", "phylipnon"]))
+    end
+  end
 
   SELECTIVE_PROGRAMS.each do |path, body|
     it "compiles the documented #{path} lookups on their own" do

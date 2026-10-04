@@ -231,6 +231,47 @@ returns new trees; it keeps the fields and rules below.
 Specs: [`tree_spec.cr`](spec/bio/tree_spec.cr),
 [Newick `reader_spec.cr`](spec/bio/db/newick/reader_spec.cr).
 
+## Alignments
+
+`Bio::Alignment` is the multiple alignment model that the writers below use now and that
+alignment readers (Phase 5) will build. It is immutable: every operation returns a new
+alignment with the same settings.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `rows` | read-only `Slice(Alignment::Row)`, in the order given | each `Row` has a `name : String` and `seq : String` |
+| `alphabet` | `Alphabet?` (`Nucleotide`, `Protein`) | from `NA`-only or `AA`-only input, or `alphabet:`; else `nil` |
+| `gap_symbols` | `String?` | `nil` means every printable ASCII symbol that is not a letter |
+| `gap_char` | `Char`, a gap symbol | written where the alignment adds a gap; `-` by default |
+| `missing_char` | `Char`, printable ASCII | written where a consensus has no answer; `?` by default |
+
+- **Input.** Rows are built from `String`, `Bio::Sequence`, `Bio::Sequence::NA`, and
+  `Bio::Sequence::AA` values, from a list or from `{name, value}` pairs. Residues are kept as the
+  value holds them (an `NA` is lower case, an `AA` upper case) and must be printable ASCII
+  (`!` to `~`); anything else raises `ArgumentError`. Positions count bytes from 0.
+- **Names.** Names are unique. A `Bio::Sequence` is named by its `definition`, then its
+  `entry_id`. A row without a name, or with one already taken, gets the next free serial
+  number (`"0"`, `"1"`, ...) counting from at least its own index, as BioRuby's `store` does.
+- **Lengths.** Rows may differ in length and are never padded or cut when built. `length` is
+  the longest row's length, and `aligned?` tells whether every row has it. Past the end of a
+  shorter row, the row reads as `gap_char` in sites, consensus, match lines, `lstrip`/`rstrip`,
+  and every writer except FASTA. `normalize` pads rows explicitly. Slices take alignment
+  columns; a row shorter than a slice gives the part it has, which may be `""`.
+- **Gaps.** `gap?` decides what is a gap. `remove_all_gaps` deletes gaps from every row,
+  `lstrip`/`rstrip`/`strip` drop all-gap columns at either end (interior all-gap columns stay),
+  and a consensus treats gaps as `GapMode` says: `Count` (as residues), `Propagate` (any gap
+  makes the column a gap), or `Ignore` (left out; an all-gap column gives `gap_char`).
+- **Out of range.** `site` and `slice` raise `IndexError` outside the alignment; thresholds
+  outside 0 to 1 and invalid symbols raise `ArgumentError`.
+- **Writers.** Each format registers itself in `Bio::Alignment::Format` when its file is
+  required (`bio-crystal/bio/alignment/clustal`, `fasta`, `phylip`, `msf`, `molphy`), so
+  requiring the model alone loads none. A writer raises `ArgumentError` before writing for
+  input its format cannot hold: no rows or no columns (except FASTA), or invalid options.
+
+Specs: [`alignment_spec.cr`](spec/bio/alignment_spec.cr),
+[`site_spec.cr`](spec/bio/alignment/site_spec.cr),
+[`writers_spec.cr`](spec/bio/alignment/writers_spec.cr).
+
 ## Sequence ownership and lifetimes
 
 - `Bio::Sequence`, the strings it holds, and its lists (features, references, quality scores,
