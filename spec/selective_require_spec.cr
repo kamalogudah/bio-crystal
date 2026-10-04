@@ -164,6 +164,18 @@ private SELECTIVE_PROGRAMS = {
     Bio::GFF3::Reader.new(IO::Memory.new(text)).annotated_sequences.first.features.first.locations
     Bio::GFF3.unescape("a%3Bb") + Bio::GFF3::Target.parse("t 1 3 +").target_id + Bio::FormatDetector.default.detect(text)
     CRYSTAL
+  "bio-crystal/bio/tree" => <<-CRYSTAL,
+    root = Bio::Tree::Node.new
+    leaf = Bio::Tree::Node.new("a", support: 90.0, nhx: [{"S", "human"}])
+    tree = Bio::Tree.new(root, [Bio::Tree::Edge.new(root, leaf, 0.5)])
+    tree.distance(root, leaf)
+    tree.leaves.map(&.name) + tree.path(leaf, root).map(&.name)
+    CRYSTAL
+  "bio-crystal/bio/db/newick" => <<-CRYSTAL,
+    tree = Bio::Newick.parse("((a:1,b:2)95,'c d'[&&NHX:S=x]);", internal_labels: :support)
+    tree.distance(tree.node_named("a").not_nil!, tree.node_named("b").not_nil!)
+    Bio::Newick::Reader.new(IO::Memory.new("(a,b);(c);")).map(&.size).to_a
+    CRYSTAL
   "bio-crystal/bio/db/fasta/defline" => <<-CRYSTAL,
     defline = Bio::FastaDefline.new(">gi|671595|emb|CAA85678.1| rubisco [Perovskia abrotanoides]")
     defline.get("emb")

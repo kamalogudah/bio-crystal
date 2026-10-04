@@ -39,6 +39,7 @@ roadmap is planned, not implemented.
 | EMBL read and write | `Bio::EMBL` entries (both `ID` layouts, `DT` releases, wrapped fields, references with `RX`/`RG`, `DR`, feature tables; strict or lenient), `Bio::EMBL::Writer`, `output(:embl)` | available |
 | UniProtKB read | `Bio::UniProtKB` entries (`ID`, `DT`, structured `DE`, `GN`, `OX`, `OH`, references, `CC` topics, `DR`, `PE`, both `FT` layouts, `SQ`; evidence tags removed; strict or lenient), `Bio::SPTR`, `Bio::SwissProt`, `Bio::TrEMBL`, `Bio::UniProt` aliases; no UniProtKB writer | available |
 | GFF3 read | `Bio::GFF3::Reader` (streaming feature lines with one-based coordinates converted to `Bio::Span`, escaped attributes, strand and phase, directives, `Target`; strict or lenient), `Bio::GFF3::Block` (multi-line features, `Parent` and `Derives_from` resolved between `###`), conversion to `Bio::Feature`, the `##FASTA` section with features attached; GFF2, GTF, and a GFF3 writer not yet | available |
+| Trees and Newick read | `Bio::Tree` (immutable rooted tree: `Tree::Node` with name, support, NHX tags, and comments; `Tree::Edge` with branch length; parents, children, leaves, ancestors, descendants, paths, distances), `Bio::Newick::Reader` and `Bio::Newick.parse` (quoted labels, polytomies, comments, Molphy and NHX support, several trees per stream; strict); tree algorithms, Newick output, and Nexus not yet | available |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
@@ -262,6 +263,33 @@ Malformed columns, attributes, escapes, and directives raise `Bio::ParseError` w
 byte offset, and the line's `ID`, or are logged to `bio.gff3` and recovered from with
 `lenient: true`; the `Bio::GFF3` docs list each case. GFF2, GTF, and writing GFF3 are not
 supported yet.
+
+### Trees and Newick
+
+`Bio::Newick::Reader` reads the trees of a Newick stream into `Bio::Tree`, one per `;`.
+Labels are unquoted (`_` reads as a space) or quoted (`'it''s'`), any node may have any number
+of children, and bracketed comments after a node give its support (`[98]`), NHX tags
+(`[&&NHX:S=human]`), or other annotations.
+
+```crystal
+tree = Bio::Newick.parse("((human:0.5,chimp:0.5)apes:0.25[98],'house mouse':1.5)root;")
+apes = tree.node_named("apes").not_nil!
+tree.children(apes).map(&.name)        # => ["human", "chimp"]
+apes.support                           # => 98.0
+tree.parent_edge(apes).try(&.distance) # => 0.25
+tree.leaves.map(&.name)                # => ["human", "chimp", "house mouse"]
+tree.distance(tree.leaves.first, tree.leaves.last) # => 2.25
+
+# Support values written as internal labels, read only when asked.
+Bio::Newick.parse("((a,b)95,c);", internal_labels: :support).nodes[1].support # => 95.0
+
+Bio::Newick::Reader.open("bootstrap.nwk.gz") do |reader|
+  reader.each { |replicate| puts replicate.leaves.size }
+end
+```
+
+Malformed trees raise `Bio::ParseError` with their line and byte offset. Tree algorithms beyond
+paths and distances, Newick/NHX output, and Nexus `TREES` blocks are planned (Phase 4).
 
 ### Coordinates and format detection
 

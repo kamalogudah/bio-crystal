@@ -27,6 +27,14 @@ specs restate those cases with original records (see [`coverage.md`](coverage.md
 format follows the Sequence Ontology GFF3 specification (version 1.26); no BioJava source was
 consulted.
 
+Trees (`Bio::Tree`) and Newick (`Bio::Newick`) import nothing. BioRuby's
+`test/unit/bio/db/test_newick.rb`, `test/unit/bio/test_tree.rb`, and
+`test/unit/bio/db/test_nexus.rb` were read at the pinned commit only to inventory their cases;
+the specs restate them with original trees (see [`coverage.md`](coverage.md#trees-and-newick)).
+The format follows the PHYLIP Newick description
+(<https://phylipweb.github.io/phylip/newicktree.html>) and the NHX tag convention; no BioJava
+source was consulted.
+
 ## Imported files
 
 All checksums are SHA-256 of the exact upstream bytes. The selected BioRuby

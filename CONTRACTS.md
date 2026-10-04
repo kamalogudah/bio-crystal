@@ -188,6 +188,49 @@ Specs: [`feature_spec.cr`](spec/bio/feature_spec.cr),
 [`dblink_spec.cr`](spec/bio/sequence/dblink_spec.cr),
 [GFF3 `feature_spec.cr`](spec/bio/db/gff3/feature_spec.cr).
 
+## Trees
+
+`Bio::Tree` is the tree model that Newick reading targets now and that Phase 4 (tree
+algorithms and Newick/NHX output) and Nexus reading will extend. Phase 4 adds methods and
+returns new trees; it keeps the fields and rules below.
+
+| Type | Field | Type | Optional? |
+| --- | --- | --- | --- |
+| `Tree::Node` | `name` | `String?` | `nil` without a label; `""` for Newick `''` |
+| | `support` | `Float64?`, finite | `nil` when not given |
+| | `nhx` | `Slice({String, String})`, in order | empty when there are none |
+| | `comments` | `Slice(String)`, brackets removed, in order | empty when there are none |
+| `Tree::Edge` | `parent`, `child` | `Tree::Node` | required; never the same node |
+| | `distance` | `Float64?`, finite, may be negative | `nil` when unknown, which differs from `0.0` |
+| `Tree` | `root` | `Tree::Node` | required |
+| | `root_distance` | `Float64?` | the length written above the root (`(a,b):0.1;`) |
+| | `nodes`, `edges` | read-only `Slice`s in preorder | `edges` empty for a single node |
+
+- **Structure lives in the tree.** A node holds only its own data and has identity: `==` and
+  `hash` are the object's, so two leaves named `a` are two nodes. One node may belong to
+  several trees, so a subtree or a rerooted tree can reuse nodes. Nodes, edges, and trees are
+  immutable; operations that change a tree's shape return a new `Tree`.
+- **Always rooted.** A tree has one root, every other node has exactly one parent, and every
+  node is reachable from the root; `Tree.new` raises `ArgumentError` otherwise. Newick writes
+  an unrooted tree as a root with three or more children, and that is how it is held; whether
+  the source meant it to be rooted (Nexus `[&R]`/`[&U]`) is not recorded yet.
+- **Order.** Children keep the order of their edges (for Newick, the order in the text).
+  `nodes`, `each`, `leaves`, and `descendants` are in preorder, `postorder` children first.
+  Building, reading, and traversing are iterative, so depth is limited by memory, not by
+  the call stack.
+- **Queries.** `parent`, `parent_edge`, `children`, `child_edges`, `leaf?`, `depth`,
+  `ancestors` (parent first), `descendants`, `edge(a, b)` (either direction), `path(a, b)`
+  (through the lowest common ancestor), `distance(a, b)` (`nil` if a branch on the path has no
+  length), and `node_named`. A node from another tree raises `KeyError`. None of them exposes
+  the reader.
+- **Support and annotations.** `support` is whatever the source gives (a bootstrap count or a
+  posterior probability) and is never guessed from labels: Newick internal labels are names
+  unless the reader is given `internal_labels: :support`. NHX tags of the branch above a node
+  (`L`, `W`) are kept with the node's own tags in `nhx`.
+
+Specs: [`tree_spec.cr`](spec/bio/tree_spec.cr),
+[Newick `reader_spec.cr`](spec/bio/db/newick/reader_spec.cr).
+
 ## Sequence ownership and lifetimes
 
 - `Bio::Sequence`, the strings it holds, and its lists (features, references, quality scores,
@@ -243,6 +286,8 @@ is required. Detection never guesses:
   A GFF3 file is one annotation set rather than a stream of entries, so it has no
   `Bio::FlatFile` entry class: `Bio::FlatFile.auto` raises `Bio::FormatDetectionError` naming
   it, and `Bio::GFF3::Reader` reads it.
+- Newick is not registered: a tree starts with `(`, which says too little about the input.
+  `Bio::Newick::Reader` reads it.
 
 ```crystal
 detector = Bio::FormatDetector.default
@@ -347,6 +392,9 @@ lines, and EMBL's the `ID`, `DT`, reference, `DR`, feature, `SQ`, and sequence l
 residue counts and both declared lengths. GFF3's covers each column, attributes, `%` escapes,
 directives, multi-line features, and `Parent` links; its entry ID is the line's `ID`, and the
 embedded `##FASTA` section reports `Bio::Fasta` errors with positions in the whole file.
+`Bio::Newick::Reader` has no lenient mode: a tree is one nested expression with nothing to
+resynchronise on, so every malformed tree raises, with the line and byte offset of the
+offending byte (or of the opening quote or bracket that is never closed).
 
 Lenient mode never hides I/O errors and parses well-formed input exactly as strict mode does.
 

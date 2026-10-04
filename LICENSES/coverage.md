@@ -375,6 +375,77 @@ skipping unread feature lines (still checked), no FASTA section, features attach
 and `Is_circular`, spliced and translated CDSs, FASTA errors with whole-file positions in
 strict and lenient mode, every chunk size, and gzip.
 
+## Trees and Newick
+
+Read at the pinned BioRuby commit; no test source or data copied. `test_newick.rb` and
+`test_tree.rb` build their trees from inline text and code; the cases that apply are restated
+in [`bioruby_spec.cr`](../spec/bio/db/newick/bioruby_spec.cr) and
+[`tree_spec.cr`](../spec/bio/tree_spec.cr) with original trees of the same shape (three clades
+of six leaves with a root support; quoted labels with spaces, parentheses, commas, and quotes;
+a two-clade mammal tree). `Bio::Tree` is immutable, so the cases that edit a tree in place are
+unsupported, and the Phase 4 algorithms and Newick output are deferred.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/db/test_newick.rb` | `Bio::Newick` parsing, its private tokenizer, and `Bio::Tree` Newick output | adapted (partial) | [`bioruby_spec.cr`](../spec/bio/db/newick/bioruby_spec.cr); per-case status below. |
+| `test/unit/bio/test_tree.rb` | `Bio::Tree`, `Tree::Node`, `Tree::Edge` | adapted (partial) | [`tree_spec.cr`](../spec/bio/tree_spec.cr); per-case status below. |
+| `test/unit/bio/db/test_nexus.rb` | `Bio::Nexus` blocks (taxa, characters, data, distances, trees) | deferred | Nexus is read only once its `TREES` block can use this model; the other blocks need the alignment model of Phase 4. |
+
+### `test_newick.rb` cases
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestNewick#test_string_tree` | adapted | Children, descendants, leaves, ancestors, the path through the root, and a leaf's branch length, on a tree of the same shape; the root's `[0.25]` is also read as its support. |
+| `TestNewick#test_reparse`, `test_reparse_before_lazy_parsing` | deferred | Newick output is Phase 4; `Bio::Newick.parse` is not lazy, so there is nothing to reparse. |
+| `TestNewick2#test_string_tree` | adapted | Quoted labels (`''` for a quote, kept `_`), `_` as a space in unquoted labels, labelled internal nodes with spaced `:` lengths, a `[87]` support, and the path distance. BioRuby names unlabelled nodes `""`; here they are `nil`. |
+| `TestNewickPrivate#test_parse_newick_leaf` | adapted | Through the public reader: a quoted label with `:`, `_`, parentheses, quotes, and brackets, then a length and NHX `S` and `E` tags. BioRuby also records the input as NHX (`options[:original_format]`); no such option exists here. |
+| `TestNewickPrivate#test_parse_newick_get_tokens_for_leaf`, `test_parse_newick_tokenize` (normal parser) | adapted | The token streams are private; the spec reads the same text and checks that leaves end at the `,` after an NHX comment and that `c_d_e` reads as `c d e`. |
+| `TestNewickPrivate#test_parse_newick_tokenize` (`parser: :naive`) | unsupported | The naive tokenizer ignores quotes, which misreads valid Newick; it is not offered. |
+| `TestBioTreeOutputPrivate` (all) | deferred | Newick and NHX output (`__to_newick_format_label`, `_leaf`, `_leaf_NHX`) is Phase 4. |
+
+### `test_tree.rb` cases
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestTreeEdge#test_initialize`, `test_distance` | adapted | `Tree::Edge.new(parent, child, distance)`; the edge names its nodes, unlike BioRuby's, whose nodes are given to `add_edge`. |
+| `TestTreeEdge#test_distance_string`, `test_distance_string=`, `test_distance=` | unsupported | Edges are immutable and keep the number, not its text. |
+| `TestTreeEdge#test_inspect`, `test_to_s` | unsupported | No textual form is defined for an edge yet; Newick output (Phase 4) will write them. |
+| `TestTreeNode#test_initialize`, `test_name`, `test_bootstrap` | adapted | `Tree::Node.new(name, support:)`; BioRuby's `bootstrap` is `support`. |
+| `TestTreeNode#test_bootstrap_string`, `test_bootstrap=`, `test_bootstrap_string=` | unsupported | Nodes are immutable and keep the number, not its text. |
+| `TestTreeNode#test_inspect`, `test_to_s` | adapted | `to_s` writes the name; `inspect` shows the name and support. |
+| `TestTree#test_get_edge_distance`, `test_get_edge_distance_string`, `test_get_node_name` | adapted (partial) | `Edge#distance` and `Node#name` directly; the string forms are unsupported as above. |
+| `TestTree#test_initialize`, `test_root` | adapted | `Tree.new(root, edges)`; a tree always has a root. |
+| `TestTree#test_root=`, `test_options`, `test_clear` | unsupported | Trees are immutable; output options belong to Phase 4. |
+| `TestTree2#test_nodes`, `test_number_of_nodes`, `test_each_node`, `test_each_edge`, `test_edges`, `test_number_of_edges` | adapted | `nodes`, `size`, `each`, `edges` (in preorder rather than BioRuby's hash order). |
+| `TestTree2#test_out_edges*`, `test_each_out_edge*` | adapted | `child_edges`. BioRuby's edges are undirected, so its out-edges include the parent; here `parent_edge` gives that one. |
+| `TestTree2#test_adjacent_nodes*`, `test_out_degree*` | deferred | Phase 4 graph queries; `parent` plus `children` give the same nodes. |
+| `TestTree2#test_get_edge`, `test_get_edge_indirect`, `test_get_edge_nonexistent` | adapted | `edge(a, b)` in either direction, `nil` for nodes that are not adjacent. |
+| `TestTree2#test_get_node_by_name*` | adapted | `node_named`, the first match in preorder, `nil` for none. |
+| `TestTree2#test_include?`, `test_include_nonexistent` | adapted | `includes?`. |
+| `TestTree2#test_add_edge`, `test_add_node`, `test_clear_node*`, `test_remove_node*`, `test_remove_edge*`, `test_collect_node!`, `test_collect_edge!`, `test_insert_node` | unsupported | Trees are immutable; Phase 4 operations that reshape a tree return a new one. |
+| `TestTree2#test_path`, `test_parent`, `test_children`, `test_descendents`, `test_leaves_noargs`, `test_ancestors` | adapted | `path`, `parent`, `children`, `descendants`, `leaves`, `ancestors`, on a two-clade tree of the same shape, plus `depth` and `postorder`. |
+| `TestTree2#test_leaves` (with a root argument) | deferred | Leaves below a given node are a Phase 4 query; `descendants` filtered by `leaf?` gives them. |
+| `TestTree2#test_get_edge_merged`, `test_get_node_bootstrap*`, `test_subtree*`, `test_concat`, `test_lowest_common_ancestor`, `test_total_distance`, `test_distance_matrix`, `test_adjacency_matrix*`, `test_remove_nonsense_nodes` | deferred | Phase 4 tree algorithms. `distance` between two nodes is already available and covered. |
+
+### Tree and Newick boundary specs
+
+[`tree_spec.cr`](../spec/bio/tree_spec.cr) covers node identity and read-only lists, nodes and
+edges without data, negative and non-finite lengths, loops, nodes with two parents, edges into
+the root, disconnected edges and cycles, edges given in any order, single-node trees,
+single-child nodes, nodes shared between trees, `nil` versus zero lengths in distances, nodes
+from another tree, and a tree 20 000 levels deep. [`reader_spec.cr`](../spec/bio/db/newick/reader_spec.cr)
+covers leaves and labelled internal nodes, unlabelled nodes, single-leaf trees, polytomies,
+single-child nodes, `()`, duplicate labels, lengths on every kind of node including the root,
+number syntax and every rejected form (`inf`, `nan`, hexadecimal, `1_000`, ...), `_` in
+unquoted labels, quoted labels with every delimiter, `''`, empty and multi-line labels, UTF-8
+and invalid UTF-8, control characters, numeric internal labels as names or as support,
+Molphy, NHX, and other comments, comments before `(` and before a leaf, nested comments,
+conflicting support values, malformed NHX, unterminated quotes and comments, whitespace and
+CRLF between tokens, several trees per stream, empty input, unbalanced parentheses, a missing
+`;`, siblings outside parentheses, empty trees, line numbers and byte offsets of each error, a
+tree nested 20 000 levels deep, every input chunk size, gzip and paths, closing,
+`max_tree_size`, and trees that stay valid after the reader moves on.
+
 ## Data tables
 
 Upstream tests for `Bio::NucleicAcid`, `Bio::AminoAcid`, and `Bio::CodonTable`, read at the
