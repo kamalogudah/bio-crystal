@@ -79,22 +79,43 @@ module Bio
     end
   end
 
-  # An external program failed to run or returned a nonzero status.
+  # An external program could not be started, exited with a nonzero status,
+  # was killed by a signal, or ran past its timeout. See `Bio::Command`.
+  #
+  # `message` shows the command shell-quoted (see `Process.quote`), so
+  # arguments with spaces stay visible as one argument; it was never run
+  # through a shell.
   class CommandError < Error
     getter command : Array(String)
     getter exit_status : Int32?
+
+    # The signal that killed the program, if it did not exit.
+    getter signal : Signal?
     getter stderr : String?
 
+    # The time limit the program ran past, if it timed out.
+    getter timeout : Time::Span?
+
     def initialize(message : String, *, command : Enumerable(String) = [] of String,
-                   @exit_status : Int32? = nil, @stderr : String? = nil)
+                   @exit_status : Int32? = nil, @signal : Signal? = nil, @stderr : String? = nil,
+                   @timeout : Time::Span? = nil, cause : Exception? = nil)
       @command = command.to_a
       details = [] of String
-      details << "command #{@command.join(" ")}" unless @command.empty?
+      details << "command #{Process.quote(@command)}" unless @command.empty?
       details << "exit status #{@exit_status}" if @exit_status
-      if (stderr = @stderr) && !stderr.empty?
-        details << "stderr: #{stderr}"
+      details << "signal #{@signal}" if @signal
+      if timeout = @timeout
+        details << "timed out after #{timeout.total_seconds} s"
       end
-      super(details.empty? ? message : "#{message} (#{details.join(", ")})")
+      if (stderr = @stderr) && !(stripped = stderr.strip).empty?
+        details << "stderr: #{stripped}"
+      end
+      super(details.empty? ? message : "#{message} (#{details.join(", ")})", cause)
+    end
+
+    # Returns `true` if the program was stopped for running past its timeout.
+    def timed_out? : Bool
+      !@timeout.nil?
     end
   end
 end

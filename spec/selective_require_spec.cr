@@ -207,6 +207,13 @@ private SELECTIVE_PROGRAMS = {
   "bio-crystal/bio/alignment/molphy" => <<-CRYSTAL,
     Bio::Alignment.new(["MKV", "MKI"]).output(Bio::Alignment::MolphyFormatter.new(width: 2))
     CRYSTAL
+  "bio-crystal/bio/command" => <<-CRYSTAL,
+    result = Bio::Command.run(["true"], input: "x", env: {"A" => "b"}, chdir: ".", check: false)
+    result.success? || result.exit_code || result.signal
+    Bio::Command.run(["true"]) { |stdout| stdout.gets_to_end }.size
+    Bio::Command.query(["true"], Bytes.empty) + result.stderr
+    Bio::CommandError.new("x", command: ["a"], signal: Signal::TERM).signal
+    CRYSTAL
   "bio-crystal/bio/db/fasta/defline" => <<-CRYSTAL,
     defline = Bio::FastaDefline.new(">gi|671595|emb|CAA85678.1| rubisco [Perovskia abrotanoides]")
     defline.get("emb")

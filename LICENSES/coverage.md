@@ -552,6 +552,57 @@ characters, invalid options, and gap symbols a strict FASTA reader rejects.
 [`selective_require_spec.cr`](../spec/selective_require_spec.cr) compiles the model and each
 writer on its own and checks that requiring the model registers no writer.
 
+## External programs
+
+Read at the pinned BioRuby commit; no test source or data copied. The functional tests run
+`test/data/command/echoarg2.sh`, `sort`, and `ls`; the specs restate their cases with original
+argument strings and run only the scripts in [`spec/support/command/`](../spec/support/command),
+written for this shard, so the default suite needs no external bioinformatics binary.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/functional/bio/test_command.rb` | Running programs: arguments, standard input, working directory; temporary directories | adapted (partial) | [`command_spec.cr`](../spec/bio/command_spec.cr); per-case status below. |
+| `test/unit/bio/test_command.rb` | Shell escaping, command-line strings, CGI parameters | unsupported | No command is passed through a shell, so there is nothing to escape; per-case status below. |
+| `test/network/bio/test_command.rb` | `read_uri`, `start_http`, `new_http`, `post_form`, `post` | deferred | HTTP helpers belong with the network clients (`Bio::NetworkError`), not the process runner. |
+
+### `test_command.rb` cases
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `FuncTestCommandCallSimple`, `FuncTestCommandCallWithSpace`, `FuncTestCommandCallMisc1` (`test_call_command`, `test_call_command_popen`) | adapted | "literal arguments": the program receives every argument unchanged, checked for all arguments (NUL-separated), not only the second one. The block form of `run` yields standard output; input is passed as `input:` instead of through a two-way `IO`. |
+| The same classes, `test_call_command_open3` | adapted | `run` returns a `Result` with `stdout` and `stderr`, read concurrently. |
+| `test_call_command_fork` (all three classes), `test_query_command_fork`, `test_call_command_fork_chdir`, `test_query_command_fork_chdir` | unsupported | Ruby 1.8 `fork` fallbacks; there is one implementation, on `Process.new`. |
+| `FuncTestCommandQuery#test_query_command`, `test_query_command_popen` | adapted | `.query` with no input gives `""`, and with input returns the program's output; `echo_stdin.sh` replaces `sort`. |
+| `FuncTestCommandQuery#test_query_command_open3` | adapted | `run(cmd, input:)` returns both outputs. |
+| `FuncTestCommandChdir` (`call_command`, `call_command_popen`, `query_command`, `query_command_popen` with `:chdir`) | adapted | `chdir:` on `run`, the block form, and `query`; `env.sh` prints `pwd -P` instead of listing a temporary file with `ls`. |
+| `FuncTestCommandBackports#test_remove_entry_secure`, `test_mktmpdir_with_block`, `test_mktmpdir_without_block`, `FuncTestCommandTmpdir` (all 4) | deferred | Temporary directories are not part of the runner; added with the first application wrapper that needs one (BLAST database files). |
+| `TestCommand#test_command_constants`, `test_escape_shell*`, `test_make_command_line*` | unsupported | No shell strings are built. `Bio::CommandError#message` shows the command with `Process.quote` for display only. |
+| `TestCommand#test_safe_command_line_array*` | unsupported | `Process.new` takes the program and arguments separately, so a one-element command needs no rewriting; `argv[0]` cannot be set. |
+| `TestCommand#test_make_cgi_params_*` | deferred | CGI parameter encoding belongs with the network clients (see `test/network/bio/test_command.rb`). |
+
+### External program boundary specs
+
+[`command_spec.cr`](../spec/bio/command_spec.cr) covers arguments with spaces, quotes,
+backslashes, tabs, newlines, `;`, `|`, `&&`, redirections, `$VAR`, `${VAR}`, backticks, `$(...)`,
+globs, `~`, `#`, leading dashes, `--`, empty and blank arguments, and non-ASCII text, with a
+marker file showing that no substitution or redirection ran; a program path containing spaces,
+quotes, `;`, and `$(...)`; a whole command line given as the program name; an empty command;
+missing, non-executable, and not-on-`PATH` programs (`CommandError` with the `File::Error` as
+`cause`); a missing working directory; nonzero exits with stdout and stderr kept, `check: false`
+and `Result#check!`; a program killed by `SIGTERM`; shell-quoted commands in error messages; empty
+default input; `String`, `Bytes` (including invalid UTF-8), and `IO` input; a read error on the
+input `IO`; 1 MiB on stderr, then stdout, then 1 MiB of input echoed back without deadlock; a
+program that exits without reading 4 MiB of input; merged and cleared environments; output
+streamed while the program waits on its input; 2 MiB read in chunks; unread output discarded with
+the status still checked; a block that raises, which kills the program; an input `IO` that never
+ends, with the program exiting before, after, or without reading it, and with a nonzero exit;
+and timeouts: `SIGTERM` within the limit with stderr kept, `check: false`, `SIGKILL` for a program
+that ignores `SIGTERM`, a child process holding the output pipes open (capturing and streaming),
+a streaming block reading the output, a program that finishes in time, and non-positive
+`timeout`/`kill_after`.
+[`selective_require_spec.cr`](../spec/selective_require_spec.cr) compiles
+`bio-crystal/bio/command` on its own.
+
 ## Data tables
 
 Upstream tests for `Bio::NucleicAcid`, `Bio::AminoAcid`, and `Bio::CodonTable`, read at the

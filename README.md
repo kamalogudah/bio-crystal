@@ -41,6 +41,7 @@ roadmap is planned, not implemented.
 | GFF3 read | `Bio::GFF3::Reader` (streaming feature lines with one-based coordinates converted to `Bio::Span`, escaped attributes, strand and phase, directives, `Target`; strict or lenient), `Bio::GFF3::Block` (multi-line features, `Parent` and `Derives_from` resolved between `###`), conversion to `Bio::Feature`, the `##FASTA` section with features attached; GFF2, GTF, and a GFF3 writer not yet | available |
 | Trees and Newick read and write | `Bio::Tree` (immutable rooted tree: `Tree::Node` with name, support, NHX tags, and comments; `Tree::Edge` with branch length; `[&R]`/`[&U]` rooting; parents, children, leaves, ancestors, descendants, paths, lowest common ancestors, distances, total length, distance and adjacency matrices, clades and other subtrees, removing single-child nodes, unrooting), `Bio::Newick::Reader` and `Bio::Newick.parse` (quoted labels, polytomies, comments, Molphy and NHX support, several trees per stream; strict), `Bio::Newick::Writer`, `Tree#to_newick`, `#to_nhx` (lossless round trip; Molphy, label, or NHX support); typed NHX fields and Nexus not yet | available |
 | Multiple alignments | `Bio::Alignment` (immutable named rows of unequal or equal length from strings or sequences; sites, consensus with IUPAC codes and gap modes, ClustalW match lines, `convert_match`/`convert_unmatch`, gap removal, strip, slicing, windows, concatenation), writers for ClustalW, FASTA, PHYLIP (interleaved and sequential), GCG MSF, and MOLPHY, each loaded on its own require; alignment readers not yet | available |
+| External programs | `Bio::Command` (`run` with argument arrays and no shell, captured or streamed stdout, captured stderr, `input:`, `env:`, `chdir:`, `timeout:`; `query`; `Bio::CommandError` with exit status, signal, or timeout and stderr) | available |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
@@ -493,6 +494,40 @@ record.splice(cds).seq             # => "aaacat"
 Bio::Sequence::DBLink.parse_uniprot_dr_line("DR   EMBL; Z14088; CAA78466.1; -; mRNA.").secondary_ids
 # => Slice["CAA78466.1", "-", "mRNA"]
 ```
+
+### External programs
+
+`Bio::Command` runs a program from an array, never a shell string, so every element reaches
+the program as one literal argument. Standard error is captured, and a program that cannot
+start, exits nonzero, or is killed raises `Bio::CommandError`.
+
+```crystal
+require "bio-crystal/bio/command"
+
+result = Bio::Command.run(["sort", "-r"], input: "a\nb\n")
+result.stdout    # => "b\na\n"
+result.exit_code # => 0
+
+Bio::Command.run(["printf", "%s|", "my reads.fa", "$(whoami)"]).stdout
+# => "my reads.fa|$(whoami)|"
+
+begin
+  Bio::Command.run(["ls", "no such file"])
+rescue error : Bio::CommandError
+  error.exit_status # => 2 (GNU ls)
+  error.stderr      # => "ls: cannot access 'no such file': No such file or directory\n"
+end
+
+# Stream a large output; the block's value is returned once the program exits.
+lines = Bio::Command.run(["cat", "reads.fa"]) { |stdout| stdout.each_line.count(&.starts_with?('>')) }
+```
+
+`run(..., check: false)` returns the `Result` of a failed program instead of raising, and
+`Bio::Command.query(cmd, input)` returns standard output (BioRuby's `query_command`). `env:`,
+`clear_env:`, and `chdir:` are passed to the program. `timeout: 30.minutes` stops a program
+that runs longer (`SIGTERM`, then `SIGKILL` after `kill_after:`, 5 seconds by default) and
+raises `Bio::CommandError` with `timed_out?`. The `Bio::Command` docs list the
+differences from BioRuby. Application wrappers such as local BLAST (Phase 5) build on it.
 
 ### Errors
 

@@ -61,6 +61,21 @@ compared byte for byte with the output of BioRuby 2.0.6 on the same input. No Bi
 BioJava source was consulted; Biopython 1.88's `Bio.AlignIO` was run only as an outside reader
 of the output.
 
+External programs (`Bio::Command`) import nothing. BioRuby's `lib/bio/command.rb` (SHA-256
+`41b3eaaae3842fef5a1a3bb57064f7f1751eae57af0a044987471e22dcffb7f4`),
+`test/unit/bio/test_command.rb` (SHA-256
+`0f0a637a6e55d4662d8d0c0abfbcb72e9cb6326e02468d6eadb3ed4f6166fcda`),
+`test/functional/bio/test_command.rb` (SHA-256
+`6518efe0c6719b692b591b37531665f35d0182e50880a4f6bdcd1427efa33214`),
+`test/network/bio/test_command.rb` (SHA-256
+`0f601cf30ab7c8b786a14fa323a204c577f878063207eb3682fae485b596d3ed`), and
+`test/data/command/echoarg2.sh` (SHA-256
+`8899571341d86d26900d235b234fe156034d4177a8dca172cebac099cf05391e`) were read at the pinned
+commit only to list the behaviours to cover (see [`coverage.md`](coverage.md#external-programs));
+no code was translated, since the runner is built on Crystal's `Process.new` with argument
+arrays. The test programs in `spec/support/command/` are original. No Biopython or BioJava
+source was consulted.
+
 ## Imported files
 
 All checksums are SHA-256 of the exact upstream bytes. The selected BioRuby

@@ -23,6 +23,7 @@ require "./bio/alignment/fasta"
 require "./bio/alignment/phylip"
 require "./bio/alignment/msf"
 require "./bio/alignment/molphy"
+require "./bio/command"
 
 # Public namespace for bio-crystal.
 module Bio

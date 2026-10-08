@@ -309,6 +309,35 @@ Specs: [`alignment_spec.cr`](spec/bio/alignment_spec.cr),
 [`site_spec.cr`](spec/bio/alignment/site_spec.cr),
 [`writers_spec.cr`](spec/bio/alignment/writers_spec.cr).
 
+## External programs
+
+Every wrapper that runs a program (local BLAST and the Phase 5 applications) goes through
+`Bio::Command`, so these rules hold for all of them:
+
+- **No shell.** A command is the program and its arguments as an array. Each element is
+  passed as one literal argument; nothing is quoted, expanded, globbed, or split. The program
+  is a path or a name looked up in the parent's `PATH`. Wrappers build argument arrays and
+  never accept a command-line string.
+- **Streams.** Standard input is the null device unless `input:` gives a `String`, `Bytes`, or
+  `IO`. What the program does not read is discarded, and once it exits the runner stops
+  waiting for input, so an `IO` that never ends cannot hang a run; the caller's `IO` is never
+  closed. Standard error is
+  always captured. Standard output is captured, or streamed to a block; output the block does
+  not read is discarded. All three are serviced concurrently, so no pipe can fill and block.
+- **Failure.** A program that cannot be started (missing, not executable, missing working
+  directory), exits nonzero, or is killed by a signal raises `Bio::CommandError` with the
+  command, `exit_status` or `signal`, and `stderr`; start failures keep the OS error as
+  `cause`. `check: false` returns the failed `Result` instead. If a streaming block raises,
+  the program is killed and reaped before the exception propagates.
+- **Timeouts.** With `timeout:`, a program still running is sent `SIGTERM`, then `SIGKILL`
+  after `kill_after:` (5 seconds by default), and `Bio::CommandError#timed_out?` is raised
+  whatever `check:` says. If programs it started keep its output open, the runner closes the
+  pipes after another `kill_after:` and returns; it does not kill them (no process groups).
+- **Tests.** Specs run the scripts in `spec/support/command/`; a wrapper's default specs use
+  recorded reports or stub programs, never the real tool.
+
+Specs: [`command_spec.cr`](spec/bio/command_spec.cr).
+
 ## Sequence ownership and lifetimes
 
 - `Bio::Sequence`, the strings it holds, and its lists (features, references, quality scores,
