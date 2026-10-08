@@ -39,7 +39,7 @@ roadmap is planned, not implemented.
 | EMBL read and write | `Bio::EMBL` entries (both `ID` layouts, `DT` releases, wrapped fields, references with `RX`/`RG`, `DR`, feature tables; strict or lenient), `Bio::EMBL::Writer`, `output(:embl)` | available |
 | UniProtKB read | `Bio::UniProtKB` entries (`ID`, `DT`, structured `DE`, `GN`, `OX`, `OH`, references, `CC` topics, `DR`, `PE`, both `FT` layouts, `SQ`; evidence tags removed; strict or lenient), `Bio::SPTR`, `Bio::SwissProt`, `Bio::TrEMBL`, `Bio::UniProt` aliases; no UniProtKB writer | available |
 | GFF3 read | `Bio::GFF3::Reader` (streaming feature lines with one-based coordinates converted to `Bio::Span`, escaped attributes, strand and phase, directives, `Target`; strict or lenient), `Bio::GFF3::Block` (multi-line features, `Parent` and `Derives_from` resolved between `###`), conversion to `Bio::Feature`, the `##FASTA` section with features attached; GFF2, GTF, and a GFF3 writer not yet | available |
-| Trees and Newick read | `Bio::Tree` (immutable rooted tree: `Tree::Node` with name, support, NHX tags, and comments; `Tree::Edge` with branch length; parents, children, leaves, ancestors, descendants, paths, distances), `Bio::Newick::Reader` and `Bio::Newick.parse` (quoted labels, polytomies, comments, Molphy and NHX support, several trees per stream; strict); tree algorithms, Newick output, and Nexus not yet | available |
+| Trees and Newick read and write | `Bio::Tree` (immutable rooted tree: `Tree::Node` with name, support, NHX tags, and comments; `Tree::Edge` with branch length; `[&R]`/`[&U]` rooting; parents, children, leaves, ancestors, descendants, paths, lowest common ancestors, distances, total length, distance and adjacency matrices, clades and other subtrees, removing single-child nodes, unrooting), `Bio::Newick::Reader` and `Bio::Newick.parse` (quoted labels, polytomies, comments, Molphy and NHX support, several trees per stream; strict), `Bio::Newick::Writer`, `Tree#to_newick`, `#to_nhx` (lossless round trip; Molphy, label, or NHX support); typed NHX fields and Nexus not yet | available |
 | Multiple alignments | `Bio::Alignment` (immutable named rows of unequal or equal length from strings or sequences; sites, consensus with IUPAC codes and gap modes, ClustalW match lines, `convert_match`/`convert_unmatch`, gap removal, strip, slicing, windows, concatenation), writers for ClustalW, FASTA, PHYLIP (interleaved and sequential), GCG MSF, and MOLPHY, each loaded on its own require; alignment readers not yet | available |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
@@ -289,8 +289,31 @@ Bio::Newick::Reader.open("bootstrap.nwk.gz") do |reader|
 end
 ```
 
-Malformed trees raise `Bio::ParseError` with their line and byte offset. Tree algorithms beyond
-paths and distances, Newick/NHX output, and Nexus `TREES` blocks are planned (Phase 4).
+Trees are immutable: algorithms that reshape one return a new tree that shares its nodes. A
+missing branch length stays unknown (`nil`) through distances and joined branches.
+
+```crystal
+tree = Bio::Newick.parse("((human:0.5,chimp:0.5)apes:0.25,(mouse:1)rodents:0.75);")
+human, chimp, mouse = tree.leaves
+tree.lowest_common_ancestor(human, chimp).name # => "apes"
+tree.distance_matrix                           # => [[0.0, 1.0, 2.5], [1.0, 0.0, 2.5], [2.5, 2.5, 0.0]]
+tree.remove_nonsense_nodes.to_newick           # => "((human:0.5,chimp:0.5)apes:0.25,mouse:1.75);\n"
+tree.subtree_with_all_paths([human, mouse]).size # => 5
+tree.unroot.to_newick                          # => "[&U] (human:0.5,chimp:0.5,(mouse:1)rodents:1);\n"
+
+apes = Bio::Newick.parse("((a,b)[98]:0.5,c);")
+apes.to_newick                 # => "((a,b):0.5[98],c);\n"
+apes.to_newick(support: :label) # => "((a,b)98:0.5,c);\n"
+apes.to_nhx                    # => "((a,b):0.5[&&NHX:B=98],c);\n"
+
+Bio::Newick::Writer.open("out.nwk", indent: "  ") { |writer| writer << tree }
+```
+
+Malformed trees raise `Bio::ParseError` with their line and byte offset. The writer writes what
+the reader reads back unchanged and raises `ArgumentError` for anything it could not (for
+example an NHX value containing `:`). NHX tags are kept as text pairs: typed fields (`S`, `T`,
+`E`, `D`, `L`, `W`) and BEAST-style `[&key=value]` annotations are not interpreted. Nexus
+`TREES` blocks are planned.
 
 ### Multiple alignments
 

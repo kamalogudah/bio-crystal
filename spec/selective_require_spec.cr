@@ -169,12 +169,17 @@ private SELECTIVE_PROGRAMS = {
     leaf = Bio::Tree::Node.new("a", support: 90.0, nhx: [{"S", "human"}])
     tree = Bio::Tree.new(root, [Bio::Tree::Edge.new(root, leaf, 0.5)])
     tree.distance(root, leaf)
+    tree.lowest_common_ancestor(root, leaf).name
+    tree.subtree(leaf).remove_nonsense_nodes.unroot.distance_matrix
+    tree.adjacency_matrix(&.distance)
     tree.leaves.map(&.name) + tree.path(leaf, root).map(&.name)
     CRYSTAL
   "bio-crystal/bio/db/newick" => <<-CRYSTAL,
     tree = Bio::Newick.parse("((a:1,b:2)95,'c d'[&&NHX:S=x]);", internal_labels: :support)
     tree.distance(tree.node_named("a").not_nil!, tree.node_named("b").not_nil!)
     Bio::Newick::Reader.new(IO::Memory.new("(a,b);(c);")).map(&.size).to_a
+    tree.to_newick(indent: "  ", support: :label) + tree.to_nhx + tree.output(:newick)
+    Bio::Newick::Writer.new(IO::Memory.new) << tree
     CRYSTAL
   "bio-crystal/bio/alignment" => <<-CRYSTAL,
     aln = Bio::Alignment.new({"a" => "AC-G", "b" => Bio::Sequence::NA.new("acg")})

@@ -28,12 +28,21 @@ format follows the Sequence Ontology GFF3 specification (version 1.26); no BioJa
 consulted.
 
 Trees (`Bio::Tree`) and Newick (`Bio::Newick`) import nothing. BioRuby's
-`test/unit/bio/db/test_newick.rb`, `test/unit/bio/test_tree.rb`, and
+`test/unit/bio/db/test_newick.rb` (SHA-256
+`7c286aa14155675349458bc971d226018d630b21136a5d0aed083f85c357fc84`),
+`test/unit/bio/test_tree.rb` (SHA-256
+`8e7180c932f9089515e04d1b80814edf2c35c43bdfea6a2f660b046b93906255`), and
 `test/unit/bio/db/test_nexus.rb` were read at the pinned commit only to inventory their cases;
 the specs restate them with original trees (see [`coverage.md`](coverage.md#trees-and-newick)).
-The format follows the PHYLIP Newick description
-(<https://phylipweb.github.io/phylip/newicktree.html>) and the NHX tag convention; no BioJava
-source was consulted.
+For the Phase 4 algorithms and Newick/NHX output, `lib/bio/tree.rb` (SHA-256
+`dc30e3e3b4581e18232c462db9f7cc9efa8332cb2270a5439b3eef61d2138bfd`) and
+`lib/bio/tree/output.rb` (SHA-256
+`17ea33c97e003b34b9c275dfe4fa76db47d85b93d7dd551a4e844fa57d6db1fe`) were read only to list
+the behaviours to cover and the differences to document; no code was translated, as the
+immutable rooted model shares none of BioRuby's graph-based implementation. The format follows
+the PHYLIP Newick description (<https://phylipweb.github.io/phylip/newicktree.html>) and the
+NHX tag convention; `unroot` follows the documented behaviour of ape's `unroot` (no source
+read). No BioJava or Biopython source was consulted.
 
 Alignments (`Bio::Alignment`) are a Crystal port of BioRuby's `lib/bio/alignment.rb` (SHA-256
 `da8f7d2014c10029443383287799a38d3212bc4e8b5733feb9fb35db8f0f3e33`; Copyright (C) 2003, 2005,

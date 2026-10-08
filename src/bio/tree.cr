@@ -40,7 +40,29 @@ module Bio
   # * A branch length is an `Edge#distance`; `nil` means the length is
   #   unknown, which is not the same as `0.0`. The length written above the
   #   root (`(a,b):0.1;`), which has no edge, is `#root_distance`.
+  # * A tree is always held rooted. `#rooted` records whether the source said
+  #   it is (`[&R]`) or is not (`[&U]`); `nil` means it did not say. Newick
+  #   writes an unrooted tree with a root of three or more children, and
+  #   `#unroot` turns a two-child root into that form.
   # * Methods that take a node raise `KeyError` for a node not in the tree.
+  #
+  # ## Algorithms
+  #
+  # `#lowest_common_ancestor`, `#path`, `#distance`, `#total_distance`,
+  # `#distance_matrix`, and `#adjacency_matrix` query a tree. `#subtree`,
+  # `#subtree_with_all_paths`, `#remove_nonsense_nodes`, and `#unroot` return a
+  # new tree that shares nodes with this one. Where they join two branches
+  # into one, the new length is the sum of the two, or `nil` if either is
+  # unknown (BioRuby counts an unknown length as zero instead).
+  #
+  # ```
+  # tree = Bio::Newick.parse("((human:0.5,chimp:0.5)apes:0.25,(mouse:1)rodents:0.75);")
+  # human, chimp, mouse = tree.leaves
+  # tree.lowest_common_ancestor(human, chimp).name                # => "apes"
+  # tree.total_distance                                           # => 3.0
+  # tree.remove_nonsense_nodes.parent_edge(mouse).try(&.distance) # => 1.75
+  # tree.subtree(tree.node_named("apes").not_nil!).to_newick      # => "(human:0.5,chimp:0.5)apes:0.25;\n"
+  # ```
   class Tree
     # One node of a tree: its label, support value, NHX tags, and comments.
     #
@@ -129,12 +151,19 @@ module Bio
     # Every edge, in the preorder of its child.
     getter edges : Slice(Edge)
 
+    # `true` if the source said the tree is rooted (Newick `[&R]`), `false` if
+    # it said it is unrooted (`[&U]`), `nil` if it did not say.
+    getter rooted : Bool?
+
     # Shared by every leaf; never changed.
     private NO_EDGES = [] of Edge
 
     @index : Hash(Node, Int32)
     @parent_edges : Array(Edge?)
     @child_edges : Array(Array(Edge))
+    @depths : Array(Int32)
+    # The clade of the node at preorder index `i` is `@nodes[i...@clade_ends[i]]`.
+    @clade_ends : Array(Int32)
 
     # Builds a tree rooted at *root* from *edges*. Children keep the order of
     # their edges.
@@ -142,7 +171,8 @@ module Bio
     # Raises `ArgumentError` if a node has two parents, an edge leads to the
     # root, or an edge is not connected to the root, or if *root_distance* is
     # not finite.
-    def initialize(@root : Node, edges : Enumerable(Edge) = [] of Edge, *, @root_distance : Float64? = nil)
+    def initialize(@root : Node, edges : Enumerable(Edge) = [] of Edge, *, @root_distance : Float64? = nil,
+                   @rooted : Bool? = nil)
       if (value = @root_distance) && !value.finite?
         raise ArgumentError.new("Branch length must be finite, not #{value}")
       end
@@ -164,22 +194,32 @@ module Bio
       @index = Hash(Node, Int32).new(initial_capacity: count + 1)
       @parent_edges = Array(Edge?).new(count + 1)
       @child_edges = Array(Array(Edge)).new(count + 1)
+      @depths = Array(Int32).new(count + 1)
 
       # Iterative preorder, so a deep tree cannot overflow the stack.
-      stack = [{@root, nil.as(Edge?)}]
+      stack = [{@root, nil.as(Edge?), 0}]
       while entry = stack.pop?
-        node, parent_edge = entry
+        node, parent_edge, depth = entry
         @index[node] = nodes.size
         nodes << node
         ordered_edges << parent_edge if parent_edge
         @parent_edges << parent_edge
+        @depths << depth
         out = children[node]? || NO_EDGES
         @child_edges << out
-        out.reverse_each { |edge| stack << {edge.child, edge.as(Edge?)} }
+        out.reverse_each { |edge| stack << {edge.child, edge.as(Edge?), depth + 1} }
       end
 
       if nodes.size != count + 1
         raise ArgumentError.new("#{count + 1 - nodes.size} edge(s) are not connected to the root")
+      end
+
+      # A clade ends where its last child's clade ends; children come later in
+      # preorder, so one backward pass finds every end.
+      @clade_ends = Array(Int32).new(nodes.size, 0)
+      (nodes.size - 1).downto(0) do |i|
+        last = @child_edges[i].last?
+        @clade_ends[i] = last ? @clade_ends[@index[last.child]] : i + 1
       end
       @nodes = Bio.read_only(nodes)
       @edges = Bio.read_only(ordered_edges)
@@ -249,13 +289,7 @@ module Bio
 
     # The number of edges between the root and *node*.
     def depth(node : Node) : Int32
-      depth = 0
-      current = index(node)
-      while edge = @parent_edges[current]
-        depth += 1
-        current = @index[edge.parent]
-      end
-      depth
+      @depths[index(node)]
     end
 
     # The ancestors of *node*, from its parent up to the root.
@@ -271,13 +305,32 @@ module Bio
 
     # Every node below *node*, in preorder.
     def descendants(node : Node) : Array(Node)
-      result = [] of Node
-      stack = @child_edges[index(node)].reverse.map(&.child)
-      while current = stack.pop?
-        result << current
-        @child_edges[@index[current]].reverse_each { |edge| stack << edge.child }
+      i = index(node)
+      @nodes[i + 1...@clade_ends[i]].to_a
+    end
+
+    # The leaves of the clade of *node*, in preorder: *node* itself if it is a
+    # leaf. (BioRuby's `leaves(node)` gives no leaves for a leaf.)
+    def leaves(node : Node) : Array(Node)
+      i = index(node)
+      (i...@clade_ends[i]).compact_map { |j| @nodes[j] if @child_edges[j].empty? }
+    end
+
+    # The nodes joined to *node* by an edge: its parent, if any, then its
+    # children in order.
+    def adjacent_nodes(node : Node) : Array(Node)
+      result = children(node)
+      if up = parent(node)
+        result.unshift(up)
       end
       result
+    end
+
+    # The number of edges at *node*: its children, plus one unless it is the
+    # root.
+    def degree(node : Node) : Int32
+      i = index(node)
+      @child_edges[i].size + (@parent_edges[i] ? 1 : 0)
     end
 
     # The edge joining *a* and *b* in either direction, or `nil` if they are
@@ -290,14 +343,37 @@ module Bio
       end
     end
 
+    # The deepest node that is *a* or an ancestor of *a* and is *b* or an
+    # ancestor of *b*. A node is its own ancestor here, so the answer for a
+    # node and one of its descendants is the node.
+    def lowest_common_ancestor(a : Node, b : Node) : Node
+      @nodes[lca_index(index(a), index(b))]
+    end
+
+    # The lowest common ancestor of every node in *nodes*: the node itself for
+    # one node.
+    #
+    # Raises `ArgumentError` if *nodes* is empty.
+    def lowest_common_ancestor(nodes : Enumerable(Node)) : Node
+      result = nil
+      nodes.each do |node|
+        i = index(node)
+        result = result ? lca_index(result, i) : i
+      end
+      raise ArgumentError.new("No nodes given") unless result
+      @nodes[result]
+    end
+
     # The nodes from *from* to *to*, both included, through their lowest
     # common ancestor.
     def path(from : Node, to : Node) : Array(Node)
-      up = [from] + ancestors(from)
-      down = [to] + ancestors(to)
-      on_up = up.to_set
-      meet = down.index! { |node| on_up.includes?(node) }
-      up[0..up.index!(&.same?(down[meet]))] + down[0, meet].reverse
+      i = index(from)
+      j = index(to)
+      meet = lca_index(i, j)
+      up = climb(i, meet)
+      down = climb(j, meet)
+      down.pop
+      (up + down.reverse!).map { |k| @nodes[k] }
     end
 
     # The sum of the branch lengths on the path between *a* and *b*: `0.0` for
@@ -315,9 +391,216 @@ module Bio
       total
     end
 
+    # The sum of every branch length, or `nil` if a branch has no length;
+    # `0.0` for a single node. `#root_distance` is not counted.
+    def total_distance : Float64?
+      total = 0.0
+      @edges.each { |edge| total += edge.distance || return }
+      total
+    end
+
+    # The `#distance` between each pair of *nodes*, by default the leaves:
+    # row `i`, column `j` is the distance from `nodes[i]` to `nodes[j]`, `0.0`
+    # on the diagonal, and `nil` where a branch on the path has no length.
+    def distance_matrix(nodes : Enumerable(Node) = leaves) : Array(Array(Float64?))
+      list = nodes.to_a
+      list.each { |node| index(node) }
+      matrix = Array.new(list.size) { Array(Float64?).new(list.size, nil) }
+      list.each_with_index do |a, i|
+        matrix[i][i] = 0.0
+        (i + 1...list.size).each do |j|
+          matrix[i][j] = matrix[j][i] = distance(a, list[j])
+        end
+      end
+      matrix
+    end
+
+    # The edges between *nodes*, by default every node in preorder: row `i`,
+    # column `j` is the edge joining `nodes[i]` and `nodes[j]` in either
+    # direction, or `nil` if they are not adjacent (and on the diagonal).
+    #
+    # Raises `ArgumentError` if a node is listed twice.
+    def adjacency_matrix(nodes : Enumerable(Node) = @nodes) : Array(Array(Edge?))
+      adjacency_matrix(nodes) { |edge| edge }
+    end
+
+    # Like `#adjacency_matrix`, with the block's value for each edge in place
+    # of the edge.
+    def adjacency_matrix(nodes : Enumerable(Node) = @nodes, & : Edge -> T) : Array(Array(T?)) forall T
+      list = nodes.to_a
+      positions = Hash(Node, Int32).new(initial_capacity: list.size)
+      list.each_with_index do |node, i|
+        index(node)
+        raise ArgumentError.new("Node #{node.inspect} is listed twice") if positions.put_if_absent(node, i) != i
+      end
+      matrix = Array.new(list.size) { Array(T?).new(list.size, nil) }
+      list.each_with_index do |node, i|
+        edge = @parent_edges[@index[node]] || next
+        j = positions[edge.parent]? || next
+        value = yield edge
+        matrix[i][j] = value
+        matrix[j][i] = value
+      end
+      matrix
+    end
+
+    # The clade of *node*: *node* as the root and everything below it, with
+    # the same edges. The branch above *node* becomes the new tree's
+    # `#root_distance`.
+    def subtree(node : Node) : Tree
+      i = index(node)
+      # The edge above the node at preorder index `k` is `@edges[k - 1]`.
+      Tree.new(node, @edges[i...@clade_ends[i] - 1], root_distance: root_distance_at(i), rooted: @rooted)
+    end
+
+    # The tree made of *nodes* and the edges between them. The nodes must be
+    # connected: exactly one of them, the new root, has no parent among
+    # them. The branch above that node becomes `#root_distance`. Nodes given
+    # twice count once.
+    #
+    # Raises `ArgumentError` if *nodes* is empty or not connected. (BioRuby
+    # returns a disconnected graph instead.)
+    def subtree(nodes : Enumerable(Node)) : Tree
+      chosen = Set(Int32).new
+      nodes.each { |node| chosen << index(node) }
+      raise ArgumentError.new("No nodes given") if chosen.empty?
+      order = chosen.to_a.sort!
+      top = order.first
+      edges = [] of Edge
+      order.each(within: 1..) do |k|
+        edge = edge_above(k)
+        unless chosen.includes?(@index[edge.parent])
+          raise ArgumentError.new("Nodes #{@nodes[top].inspect} and #{@nodes[k].inspect} are not connected through the given nodes")
+        end
+        edges << edge
+      end
+      Tree.new(@nodes[top], edges, root_distance: root_distance_at(top), rooted: @rooted)
+    end
+
+    # The smallest subtree that holds every node in *nodes*: the nodes, their
+    # lowest common ancestor as the root, and every node on the paths between
+    # them.
+    #
+    # Raises `ArgumentError` if *nodes* is empty.
+    def subtree_with_all_paths(nodes : Enumerable(Node)) : Tree
+      list = nodes.to_a
+      top = index(lowest_common_ancestor(list))
+      chosen = Set(Int32){top}
+      list.each do |node|
+        current = @index[node]
+        until current == top || !chosen.add?(current)
+          current = @index[edge_above(current).parent]
+        end
+      end
+      subtree(chosen.map { |k| @nodes[k] })
+    end
+
+    # A tree without the nodes that have exactly one child, each pair of
+    # branches through such a node joined into one. A root with one child
+    # gives way to the first node below it with none or several, and the
+    # branches between them are added to `#root_distance`. The names,
+    # support, and annotations of removed nodes are lost.
+    #
+    # BioRuby also removes a root with two children, since its trees are
+    # unrooted; here use `#unroot` first for that.
+    def remove_nonsense_nodes : Tree
+      top = 0
+      chain = 0.0.as(Float64?)
+      while (below = @child_edges[top]).size == 1
+        chain = add_lengths(chain, below.first.distance)
+        top = @index[below.first.child]
+      end
+      # A `nil` root distance means no branch is written above the root, so
+      # it adds nothing; any unknown branch in the chain makes the sum unknown.
+      above = top == 0 ? @root_distance : (@root_distance ? add_lengths(@root_distance, chain) : chain)
+
+      edges = [] of Edge
+      (top + 1...@clade_ends[top]).each do |k|
+        next if @child_edges[k].size == 1
+        edge = edge_above(k)
+        length = edge.distance
+        parent = @index[edge.parent]
+        while @child_edges[parent].size == 1
+          up = edge_above(parent)
+          length = add_lengths(length, up.distance)
+          parent = @index[up.parent]
+        end
+        edges << (parent == @index[edge.parent] ? edge : Edge.new(@nodes[parent], @nodes[k], length))
+      end
+      Tree.new(@nodes[top], edges, root_distance: above, rooted: @rooted)
+    end
+
+    # The same tree marked unrooted (`#rooted` is `false`). A root with two
+    # children is how a rooted tree is written; when one of them has children
+    # of its own, the first such child is removed, its children join the
+    # root in its place, and the two branches at the root become one (as
+    # `unroot` does in ape). The removed node's name, support, and
+    # annotations are lost. Any other tree keeps its shape.
+    def unroot : Tree
+      below = @child_edges[0]
+      gone = below.size == 2 ? below.find { |edge| !leaf?(edge.child) } : nil
+      return Tree.new(@root, @edges, root_distance: @root_distance, rooted: false) unless gone
+      other = below.find! { |edge| !edge.child.same?(gone.child) }
+      joined = add_lengths(gone.distance, other.distance)
+      edges = @edges.compact_map do |edge|
+        if edge.parent.same?(gone.child)
+          Edge.new(@root, edge.child, edge.distance)
+        elsif edge.child.same?(gone.child)
+          nil
+        elsif edge.child.same?(other.child)
+          Edge.new(@root, other.child, joined)
+        else
+          edge
+        end
+      end
+      Tree.new(@root, edges, root_distance: @root_distance, rooted: false)
+    end
+
     # The first node in preorder named *name*, or `nil`.
     def node_named(name : String) : Node?
       @nodes.find { |node| node.name == name }
+    end
+
+    private def lca_index(i : Int32, j : Int32) : Int32
+      while @depths[i] > @depths[j]
+        i = parent_index(i)
+      end
+      while @depths[j] > @depths[i]
+        j = parent_index(j)
+      end
+      until i == j
+        i = parent_index(i)
+        j = parent_index(j)
+      end
+      i
+    end
+
+    # The preorder indices from *from* up to its ancestor *to*, both included.
+    private def climb(from : Int32, to : Int32) : Array(Int32)
+      result = [from]
+      until from == to
+        from = parent_index(from)
+        result << from
+      end
+      result
+    end
+
+    private def parent_index(i : Int32) : Int32
+      @index[edge_above(i).parent]
+    end
+
+    # The edge above the node at preorder index *i*, which is not the root.
+    private def edge_above(i : Int32) : Edge
+      @parent_edges[i] || raise IndexError.new("The root has no parent edge")
+    end
+
+    private def root_distance_at(i : Int32) : Float64?
+      i == 0 ? @root_distance : edge_above(i).distance
+    end
+
+    # The sum of two branch lengths, or `nil` if either is unknown.
+    private def add_lengths(a : Float64?, b : Float64?) : Float64?
+      a + b if a && b
     end
 
     private def index(node : Node) : Int32

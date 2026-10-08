@@ -1,6 +1,7 @@
 require "../errors"
 require "../io/flat_file"
 require "../tree"
+require "./newick/writer"
 
 module Bio
   # Newick tree input, read into `Bio::Tree`.
@@ -47,10 +48,12 @@ module Bio
   # * Comments are enclosed in `[` and `]` and may nest. Those around a
   #   node's label and branch length (for a node with children, after its
   #   `)`; for a leaf, after the `(` or `,` before it) belong to that node,
-  #   up to the next `,`, `)`, or `;`: a number (`[98]`, as Molphy and BioRuby write it) is its
-  #   `support`, `[&&NHX:key=value:...]` its `nhx` tags (and `B=` also its
-  #   support), and anything else is kept in its `comments`. Comments
-  #   before a `(`, such as `[&R]` before a tree, are skipped.
+  #   up to the next `,`, `)`, or `;`: a number (`[98]`, as Molphy and
+  #   BioRuby write it) is its `support`, `[&&NHX:key=value:...]` its `nhx`
+  #   tags (and `B=` also its support), and anything else is kept in its
+  #   `comments`. Other comments before a `(` are skipped.
+  # * `[&R]` or `[&U]` before a tree (in any letter case) sets `Tree#rooted`
+  #   to `true` or `false`; without one it is `nil`.
   # * Many programs write support values as the labels of internal nodes
   #   (`(a,b)95`). Labels are never guessed to be support: with
   #   `internal_labels: :support`, a reader reads the label of every node with
@@ -66,11 +69,33 @@ module Bio
   # `Newick` and the line number and byte offset of the offending byte. The
   # cases are an unbalanced `(` or `)`, a missing `;` at the end of the input,
   # two labels for one node or a node followed by anything other than `,`,
-  # `)`, `;`, a `:` without a number, an invalid number, an unterminated quote
-  # or comment, a malformed NHX tag, two different support values for one node, a
-  # control character outside a quoted label or comment, a label that is not
-  # UTF-8, an empty tree (`;` alone), a non-numeric internal label with
-  # `internal_labels: :support`, and a tree longer than `max_tree_size`.
+  # `)`, `;`, both `[&R]` and `[&U]` before a tree, a `:` without a number, an
+  # invalid number, an unterminated quote or comment, a malformed NHX tag, two
+  # different support values for one node, a control character outside a
+  # quoted label or comment, a label that is not UTF-8, an empty tree (`;`
+  # alone), a non-numeric internal label with `internal_labels: :support`, and
+  # a tree longer than `max_tree_size`.
+  #
+  # ## NHX
+  #
+  # NHX tags are kept as the `{key, value}` text pairs written, in order, and
+  # written back the same way; only `B` (support) is interpreted. Not
+  # supported:
+  #
+  # * Typed NHX fields: `S` (species), `T` (taxonomy ID), `E` (EC number), `D`
+  #   (duplication), `L` (log likelihood), `W` (width), and the others are
+  #   read with `Tree::Node#nhx("S")` as text. BioRuby's `scientific_name`,
+  #   `taxonomy_id`, `ec_number`, `events`, `log_likelihood`, and `width`
+  #   accessors are not provided.
+  # * Branch tags: `L` and `W` describe the branch above a node but are kept
+  #   with that node's own tags, since an `Edge` holds only a length.
+  # * Values holding `:`, `[`, or `]`, and keys holding `=`, whitespace, or
+  #   those characters: the reader splits tags at every `:` and the writer
+  #   raises `ArgumentError` for them.
+  # * Other bracketed annotation schemes, such as BEAST and FigTree's
+  #   `[&rate=0.5,height=2]`, are kept whole as comments and not parsed.
+  #
+  # `Writer` writes trees back as Newick (see there for what it writes).
   module Newick
     # How a reader reads the labels of nodes with children.
     enum InternalLabels
@@ -190,16 +215,19 @@ module Bio
       private alias Edge = Tree::Edge
 
       private def read_tree : Tree?
-        skip_space
-        return unless peek
         @tree_start = @input.byte_offset
+        skip_blank
+        @tree_start = @input.byte_offset
+        @comments.clear
+        skip_space(@comments)
+        return unless peek
+        rooted = take_rooting
 
         edges = [] of Edge
         stack = [] of Frame
         loop do
           # A node starts here: open lists until a leaf. Comments before a
           # `(` belong to no node; those before a leaf's label are its own.
-          @comments.clear
           skip_space(@comments)
           while peek == '('.ord
             advance
@@ -213,13 +241,14 @@ module Bio
           loop do
             frame = stack.last?
             unless frame
-              return finish_tree(node, distance, edges)
+              return finish_tree(node, distance, edges, rooted)
             end
             frame.children << {node, distance}
             skip_space
             case byte = peek
             when ','.ord
               advance
+              @comments.clear
               break
             when ')'.ord
               advance
@@ -237,7 +266,24 @@ module Bio
         end
       end
 
-      private def finish_tree(root : Node, distance : Float64?, edges : Array(Edge)) : Tree
+      # Removes `[&R]` and `[&U]` from the comments before a tree and returns
+      # what they say.
+      private def take_rooting : Bool?
+        rooted = nil
+        @comments.reject! do |(text, line, offset)|
+          value = case text.strip.upcase
+                  when "&R" then true
+                  when "&U" then false
+                  else           next false
+                  end
+          raise error("Tree marked both rooted and unrooted", line, offset) if !rooted.nil? && rooted != value
+          rooted = value
+          true
+        end
+        rooted
+      end
+
+      private def finish_tree(root : Node, distance : Float64?, edges : Array(Edge), rooted : Bool?) : Tree
         skip_space
         case byte = peek
         when ';'.ord
@@ -246,7 +292,7 @@ module Bio
             raise error("Empty tree")
           end
           advance
-          Tree.new(root, edges, root_distance: distance)
+          Tree.new(root, edges, root_distance: distance, rooted: rooted)
         when ')'.ord
           raise error("Unmatched ')'")
         when nil
@@ -281,7 +327,7 @@ module Bio
             raise error("Internal label #{label.inspect} is not a support value", label_line, label_offset)
           end
           name = nil
-          support = label.to_f
+          support = finite_number(label, label_line, label_offset, "Internal support")
         end
 
         # Most nodes have no comments, so their lists are not allocated.
@@ -311,7 +357,7 @@ module Bio
       private def merge_support(support : Float64?, text : String, line : Int64, offset : Int64,
                                 prefix : String = "Support ") : Float64
         raise error("#{prefix}#{text} is not a number", line, offset) unless text.matches?(DIGITS)
-        value = text.to_f
+        value = finite_number(text, line, offset, prefix.strip)
         raise error("Two support values for one node", line, offset) if support && support != value
         value
       end
@@ -388,16 +434,34 @@ module Bio
         end
         text = read_word
         raise error("Invalid branch length #{text.inspect}", line, offset) unless text.matches?(DIGITS)
-        text.to_f
+        finite_number(text, line, offset, "Branch length")
+      end
+
+      private def finite_number(text : String, line : Int64, offset : Int64, kind : String) : Float64
+        value = text.to_f? || raise error("#{kind} #{text.inspect} is not finite", line, offset)
+        raise error("#{kind} #{text.inspect} is not finite", line, offset) unless value.finite?
+        value
+      end
+
+      private def skip_blank : Nil
+        while (byte = peek) && blank?(byte)
+          advance
+        end
+      end
+
+      private def blank?(byte : UInt8) : Bool
+        byte == ' '.ord || byte == '\t'.ord || byte == '\n'.ord || byte == '\r'.ord || byte == 0x0b || byte == 0x0c
       end
 
       # Skips whitespace and comments. With *into*, keeps each comment's text
       # and position.
       private def skip_space(into : Array({String, Int64, Int64})? = nil) : Nil
         while byte = peek
-          case byte
-          when ' '.ord, '\t'.ord, '\n'.ord, '\r'.ord, 0x0b, 0x0c
+          if blank?(byte)
             advance
+            next
+          end
+          case byte
           when '['.ord
             line = @input.line_number
             offset = @input.byte_offset

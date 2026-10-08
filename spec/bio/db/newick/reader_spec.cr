@@ -129,6 +129,7 @@ describe Bio::Newick do
         error.message.to_s.should contain(%(Invalid branch length #{text.inspect}))
         error.byte_offset.should eq(3)
       end
+      newick_error("(a:1e999,b);").message.to_s.should contain("not finite")
     end
   end
 
@@ -169,6 +170,7 @@ describe Bio::Newick do
       parse("((a,b),c);", :support).root.support.should be_nil
       error = newick_error("((a,b)clade,c);", :support)
       error.message.should eq(%(Internal label "clade" is not a support value (format Newick, line 1, byte 6)))
+      newick_error("(a,b)1e999;", :support).message.to_s.should contain("not finite")
     end
 
     it "rejects two labels for one node and stray quotes" do
@@ -229,6 +231,30 @@ describe Bio::Newick do
       node(tree, "c").comments.should be_empty
     end
 
+    it "reads [&R] and [&U] before a tree as its rooting" do
+      parse("((a,b),c);").rooted.should be_nil
+      parse("[&R] ((a,b),c);").rooted.should be_true
+      parse("[&u](a,b,c);").rooted.should be_false
+      parse("[note] [ &R ] [other] (a,b);").rooted.should be_true
+      parse("[&R][&R](a,b);").rooted.should be_true
+      parse("[&U]a;").rooted.should be_false
+      parse("[&U]a;").root.comments.should be_empty
+      trees("[&R](a,b);\n(c,d);\n[&U](e,f);").map(&.rooted).should eq([true, nil, false])
+    end
+
+    it "keeps [&R] elsewhere as a comment" do
+      tree = parse("([&R]a,b)[&U];")
+      tree.rooted.should be_nil
+      node(tree, "a").comments.to_a.should eq(["&R"])
+      tree.root.comments.to_a.should eq(["&U"])
+      parse("( [&R] (a,b),c);").rooted.should be_nil
+    end
+
+    it "rejects a tree marked both rooted and unrooted" do
+      newick_error("[&R]\n[&U](a,b);").message.should eq(
+        "Tree marked both rooted and unrooted (format Newick, line 2, byte 5)")
+    end
+
     it "reads nested comments and brackets inside quotes" do
       tree = parse("(a[outer [inner] end],'b[not a comment]');")
       node(tree, "a").comments.to_a.should eq(["outer [inner] end"])
@@ -240,6 +266,7 @@ describe Bio::Newick do
       newick_error("((a,b)90[95]);", :support).message.to_s.should contain("Two support values")
       newick_error("(a[&&NHX:S],b);").message.to_s.should contain(%(Malformed NHX tag "S"))
       newick_error("(a[&&NHX:B=high],b);").message.to_s.should contain("NHX support B=high is not a number")
+      newick_error("(a[&&NHX:B=1e999],b);").message.to_s.should contain("not finite")
       newick_error("(a[&&NHXS=x],b);").message.to_s.should contain("Malformed NHX comment")
       parse("(a[&&NHX:B=95][95],b);").leaves.first.support.should eq(95.0)
       agreeing = parse("((a,b)95[95]);", :support)

@@ -382,13 +382,17 @@ Read at the pinned BioRuby commit; no test source or data copied. `test_newick.r
 in [`bioruby_spec.cr`](../spec/bio/db/newick/bioruby_spec.cr) and
 [`tree_spec.cr`](../spec/bio/tree_spec.cr) with original trees of the same shape (three clades
 of six leaves with a root support; quoted labels with spaces, parentheses, commas, and quotes;
-a two-clade mammal tree). `Bio::Tree` is immutable, so the cases that edit a tree in place are
-unsupported, and the Phase 4 algorithms and Newick output are deferred.
+a two-clade mammal tree, and in Phase 4 a two-clade placental tree with binary-fraction
+lengths). `Bio::Tree` is immutable, so the cases that edit a tree in place are unsupported;
+Phase 4 algorithms that reshape a tree are adapted to return a new one. BioRuby's
+`output_phylip_distance_matrix` (in `tree/output.rb`, untested upstream) is deferred to the
+PHYLIP distance-matrix module (`appl/phylip/distance_matrix.rb`, Phase 5); `distance_matrix`
+gives the values.
 
 | Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
 | --- | --- | --- | --- |
 | `test/unit/bio/db/test_newick.rb` | `Bio::Newick` parsing, its private tokenizer, and `Bio::Tree` Newick output | adapted (partial) | [`bioruby_spec.cr`](../spec/bio/db/newick/bioruby_spec.cr); per-case status below. |
-| `test/unit/bio/test_tree.rb` | `Bio::Tree`, `Tree::Node`, `Tree::Edge` | adapted (partial) | [`tree_spec.cr`](../spec/bio/tree_spec.cr); per-case status below. |
+| `test/unit/bio/test_tree.rb` | `Bio::Tree`, `Tree::Node`, `Tree::Edge` | adapted (partial) | [`tree_spec.cr`](../spec/bio/tree_spec.cr) (Phase 4 cases under "BioRuby test_tree.rb"); per-case status below. |
 | `test/unit/bio/db/test_nexus.rb` | `Bio::Nexus` blocks (taxa, characters, data, distances, trees) | deferred | Nexus is read only once its `TREES` block can use this model; the other blocks need the alignment model of Phase 4. |
 
 ### `test_newick.rb` cases
@@ -396,12 +400,17 @@ unsupported, and the Phase 4 algorithms and Newick output are deferred.
 | Test case(s) | Status | Reason / Crystal coverage |
 | --- | --- | --- |
 | `TestNewick#test_string_tree` | adapted | Children, descendants, leaves, ancestors, the path through the root, and a leaf's branch length, on a tree of the same shape; the root's `[0.25]` is also read as its support. |
-| `TestNewick#test_reparse`, `test_reparse_before_lazy_parsing` | deferred | Newick output is Phase 4; `Bio::Newick.parse` is not lazy, so there is nothing to reparse. |
+| `TestNewick#test_reparse` | adapted | Writing a read tree and reading it again gives the same output, for both test trees. |
+| `TestNewick#test_reparse_before_lazy_parsing` | unsupported | `Bio::Newick.parse` is not lazy, so there is nothing to reparse. |
 | `TestNewick2#test_string_tree` | adapted | Quoted labels (`''` for a quote, kept `_`), `_` as a space in unquoted labels, labelled internal nodes with spaced `:` lengths, a `[87]` support, and the path distance. BioRuby names unlabelled nodes `""`; here they are `nil`. |
 | `TestNewickPrivate#test_parse_newick_leaf` | adapted | Through the public reader: a quoted label with `:`, `_`, parentheses, quotes, and brackets, then a length and NHX `S` and `E` tags. BioRuby also records the input as NHX (`options[:original_format]`); no such option exists here. |
 | `TestNewickPrivate#test_parse_newick_get_tokens_for_leaf`, `test_parse_newick_tokenize` (normal parser) | adapted | The token streams are private; the spec reads the same text and checks that leaves end at the `,` after an NHX comment and that `c_d_e` reads as `c d e`. |
 | `TestNewickPrivate#test_parse_newick_tokenize` (`parser: :naive`) | unsupported | The naive tokenizer ignores quotes, which misreads valid Newick; it is not offered. |
-| `TestBioTreeOutputPrivate` (all) | deferred | Newick and NHX output (`__to_newick_format_label`, `_leaf`, `_leaf_NHX`) is Phase 4. |
+| `TestBioTreeOutputPrivate#test_to_newick_format_label` (normal formatter) | adapted | Through the public writer: unquoted, spaces as `_`, quoted when `_` or a delimiter is present. The writer also quotes `;`, tabs, and line breaks, which BioRuby leaves bare. |
+| `TestBioTreeOutputPrivate#test_to_newick_format_label` (`parser: :naive`) | unsupported | No naive formatter, as there is no naive parser. |
+| `TestBioTreeOutputPrivate#test_to_newick_format_leaf` (default, `:molphy`, `:disabled`, `branch_length_style: :disabled`) | adapted | `support: :molphy` (default) and `:none`, and `branch_lengths: false`. |
+| `TestBioTreeOutputPrivate#test_to_newick_format_leaf` (`:traditional`) | adapted (differs) | `support: :label` writes support as the label of a node with children, read back with `internal_labels: :support`. BioRuby appends it to the name (`ABC98`), which reads back as one name; here a named internal node with support raises `ArgumentError`, and a leaf's support stays Molphy style. |
+| `TestBioTreeOutputPrivate#test_to_newick_format_leaf_NHX` | adapted (differs) | `to_nhx` writes `B` from support, then the node's NHX tags in their order (BioRuby sorts every key). `D`, `E`, `L`, `S`, `T`, and `W` are plain tags, not typed fields: see the `Bio::Newick` docs. |
 
 ### `test_tree.rb` cases
 
@@ -409,23 +418,30 @@ unsupported, and the Phase 4 algorithms and Newick output are deferred.
 | --- | --- | --- |
 | `TestTreeEdge#test_initialize`, `test_distance` | adapted | `Tree::Edge.new(parent, child, distance)`; the edge names its nodes, unlike BioRuby's, whose nodes are given to `add_edge`. |
 | `TestTreeEdge#test_distance_string`, `test_distance_string=`, `test_distance=` | unsupported | Edges are immutable and keep the number, not its text. |
-| `TestTreeEdge#test_inspect`, `test_to_s` | unsupported | No textual form is defined for an edge yet; Newick output (Phase 4) will write them. |
+| `TestTreeEdge#test_inspect`, `test_to_s` | unsupported | No textual form is defined for an edge on its own; Newick output writes its length. |
 | `TestTreeNode#test_initialize`, `test_name`, `test_bootstrap` | adapted | `Tree::Node.new(name, support:)`; BioRuby's `bootstrap` is `support`. |
 | `TestTreeNode#test_bootstrap_string`, `test_bootstrap=`, `test_bootstrap_string=` | unsupported | Nodes are immutable and keep the number, not its text. |
 | `TestTreeNode#test_inspect`, `test_to_s` | adapted | `to_s` writes the name; `inspect` shows the name and support. |
 | `TestTree#test_get_edge_distance`, `test_get_edge_distance_string`, `test_get_node_name` | adapted (partial) | `Edge#distance` and `Node#name` directly; the string forms are unsupported as above. |
 | `TestTree#test_initialize`, `test_root` | adapted | `Tree.new(root, edges)`; a tree always has a root. |
-| `TestTree#test_root=`, `test_options`, `test_clear` | unsupported | Trees are immutable; output options belong to Phase 4. |
+| `TestTree#test_root=`, `test_options`, `test_clear` | unsupported | Trees are immutable; output options are given to `Newick::Writer`, not stored in the tree. |
 | `TestTree2#test_nodes`, `test_number_of_nodes`, `test_each_node`, `test_each_edge`, `test_edges`, `test_number_of_edges` | adapted | `nodes`, `size`, `each`, `edges` (in preorder rather than BioRuby's hash order). |
 | `TestTree2#test_out_edges*`, `test_each_out_edge*` | adapted | `child_edges`. BioRuby's edges are undirected, so its out-edges include the parent; here `parent_edge` gives that one. |
-| `TestTree2#test_adjacent_nodes*`, `test_out_degree*` | deferred | Phase 4 graph queries; `parent` plus `children` give the same nodes. |
+| `TestTree2#test_adjacent_nodes*`, `test_out_degree*` | adapted | `adjacent_nodes` (parent first, then children in order) and `degree`. |
 | `TestTree2#test_get_edge`, `test_get_edge_indirect`, `test_get_edge_nonexistent` | adapted | `edge(a, b)` in either direction, `nil` for nodes that are not adjacent. |
 | `TestTree2#test_get_node_by_name*` | adapted | `node_named`, the first match in preorder, `nil` for none. |
 | `TestTree2#test_include?`, `test_include_nonexistent` | adapted | `includes?`. |
 | `TestTree2#test_add_edge`, `test_add_node`, `test_clear_node*`, `test_remove_node*`, `test_remove_edge*`, `test_collect_node!`, `test_collect_edge!`, `test_insert_node` | unsupported | Trees are immutable; Phase 4 operations that reshape a tree return a new one. |
 | `TestTree2#test_path`, `test_parent`, `test_children`, `test_descendents`, `test_leaves_noargs`, `test_ancestors` | adapted | `path`, `parent`, `children`, `descendants`, `leaves`, `ancestors`, on a two-clade tree of the same shape, plus `depth` and `postorder`. |
-| `TestTree2#test_leaves` (with a root argument) | deferred | Leaves below a given node are a Phase 4 query; `descendants` filtered by `leaf?` gives them. |
-| `TestTree2#test_get_edge_merged`, `test_get_node_bootstrap*`, `test_subtree*`, `test_concat`, `test_lowest_common_ancestor`, `test_total_distance`, `test_distance_matrix`, `test_adjacency_matrix*`, `test_remove_nonsense_nodes` | deferred | Phase 4 tree algorithms. `distance` between two nodes is already available and covered. |
+| `TestTree2#test_leaves` (with a root argument) | adapted | `leaves(node)`. For a leaf it gives the leaf itself (BioRuby gives none); the root argument is not needed, as a tree has one root. |
+| `TestTree2#test_get_edge_merged` | adapted (differs) | Through `remove_nonsense_nodes`; joined lengths are summed. If either is unknown the result is `nil`, where BioRuby keeps the known one. |
+| `TestTree2#test_get_node_bootstrap`, `test_get_node_bootstrap_string=` | unsupported | Nodes are immutable and keep the number, not its text; `Node#support` gives it. |
+| `TestTree2#test_subtree` | adapted (differs) | `subtree(nodes)` for a connected set. BioRuby's case gives a disconnected forest, which a `Bio::Tree` cannot hold, so it raises `ArgumentError` here. `subtree(node)` also extracts a clade. |
+| `TestTree2#test_subtree_with_all_paths` | adapted | `subtree_with_all_paths`, rooted at the nodes' lowest common ancestor. |
+| `TestTree2#test_concat` | unsupported | Joining two unconnected trees gives a forest, which a `Bio::Tree` cannot hold. |
+| `TestTree2#test_lowest_common_ancestor`, `test_total_distance`, `test_distance_matrix` | adapted | `lowest_common_ancestor` (also for a list), `total_distance`, `distance_matrix` as an `Array(Array(Float64?))` rather than a `Matrix`. Lengths are binary fractions, so values are compared exactly. |
+| `TestTree2#test_adjacency_matrix`, `test_adjacency_matrix_with_block` | adapted | `adjacency_matrix` as an `Array(Array(Edge?))`, or of the block's values. Non-adjacent cells and the diagonal are `nil`; BioRuby's `default_value` and `diagonal_value` arguments are not offered (map the result instead). A node not in the tree raises `KeyError` rather than being ignored. |
+| `TestTree2#test_remove_nonsense_nodes` | adapted (differs) | Returns a new tree, not the removed nodes. A rooted tree keeps its two-child root; `unroot.remove_nonsense_nodes` removes the node BioRuby removes. |
 
 ### Tree and Newick boundary specs
 
@@ -433,10 +449,23 @@ unsupported, and the Phase 4 algorithms and Newick output are deferred.
 edges without data, negative and non-finite lengths, loops, nodes with two parents, edges into
 the root, disconnected edges and cycles, edges given in any order, single-node trees,
 single-child nodes, nodes shared between trees, `nil` versus zero lengths in distances, nodes
-from another tree, and a tree 20 000 levels deep. [`reader_spec.cr`](../spec/bio/db/newick/reader_spec.cr)
+from another tree, and a tree 20 000 levels deep. For Phase 4 it covers lowest common ancestors
+of a node with itself, with its ancestor, and of lists (empty, one node, nodes from another
+tree); clades of the root and of a leaf; root distances and rooting carried into subtrees;
+connected, disconnected, repeated, and empty node sets; missing lengths in totals, matrices,
+and joined branches; single-child roots and chains; unrooting two-child roots with an inner
+child, two leaves, or a polytomy; repeated nodes in an adjacency matrix; and lowest common
+ancestors, paths, subtrees, and node removal on a chain 20 000 deep.
+[`writer_spec.cr`](../spec/bio/db/newick/writer_spec.cr) covers round trips of polytomies,
+single-child nodes, missing and zero lengths, negative and extreme numbers (`5e-324`, the
+largest `Float64`), every quoted label character, empty labels, support, NHX, comments, and
+`[&R]`/`[&U]`; the canonical form of read text; each support style and option; indentation;
+every rejected comment, NHX tag, and `B` value (including a `B` tag without matching node
+support), with nothing written; one-node trees; several
+trees, files, `Tree#output`; and a tree 20 000 levels deep. [`reader_spec.cr`](../spec/bio/db/newick/reader_spec.cr)
 covers leaves and labelled internal nodes, unlabelled nodes, single-leaf trees, polytomies,
 single-child nodes, `()`, duplicate labels, lengths on every kind of node including the root,
-number syntax and every rejected form (`inf`, `nan`, hexadecimal, `1_000`, ...), `_` in
+number syntax and every rejected form (`inf`, `nan`, hexadecimal, `1_000`, overflow, ...), `_` in
 unquoted labels, quoted labels with every delimiter, `''`, empty and multi-line labels, UTF-8
 and invalid UTF-8, control characters, numeric internal labels as names or as support,
 Molphy, NHX, and other comments, comments before `(` and before a leaf, nested comments,
@@ -444,7 +473,8 @@ conflicting support values, malformed NHX, unterminated quotes and comments, whi
 CRLF between tokens, several trees per stream, empty input, unbalanced parentheses, a missing
 `;`, siblings outside parentheses, empty trees, line numbers and byte offsets of each error, a
 tree nested 20 000 levels deep, every input chunk size, gzip and paths, closing,
-`max_tree_size`, and trees that stay valid after the reader moves on.
+`max_tree_size`, trees that stay valid after the reader moves on, and `[&R]`/`[&U]` before a
+tree (in any case, among other comments, repeated, conflicting, or elsewhere as comments).
 
 ## Alignments
 

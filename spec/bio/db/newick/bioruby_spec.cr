@@ -96,4 +96,58 @@ describe "BioRuby test_newick.rb" do
       length_above(tree, named(tree, "ccc")).should eq(0.4)
     end
   end
+
+  describe "TestNewick#test_reparse" do
+    it "writes a tree that reads back to the same output" do
+      text = Bio::Newick.parse(TREE).to_newick
+      Bio::Newick.parse(text).to_newick.should eq(text)
+      tree = Bio::Newick.parse(QUOTED)
+      Bio::Newick.parse(tree.to_newick).to_newick.should eq(tree.to_newick)
+    end
+  end
+
+  describe "TestBioTreeOutputPrivate" do
+    it "formats labels (test_to_newick_format_label)" do
+      label = ->(name : String) do
+        root = Bio::Tree::Node.new
+        Bio::Tree.new(root, [Bio::Tree::Edge.new(root, Bio::Tree::Node.new(name)),
+                             Bio::Tree::Edge.new(root, Bio::Tree::Node.new("z"))]).to_newick[1...-5]
+      end
+      label.call("XYZ").should eq("XYZ")
+      label.call("X Y Z").should eq("X_Y_Z")
+      label.call("X Y_Z").should eq("'X Y_Z'")
+      label.call("X(Y),Z").should eq("'X(Y),Z'")
+      label.call("X_Y_Z").should eq("'X_Y_Z'")
+    end
+
+    it "formats a leaf (test_to_newick_format_leaf)" do
+      root = Bio::Tree::Node.new
+      plain = Bio::Tree::Node.new("XYZ")
+      tree = Bio::Tree.new(root, [Bio::Tree::Edge.new(root, plain, 0.25), Bio::Tree::Edge.new(root, Bio::Tree::Node.new("z"))])
+      tree.to_newick.should eq("(XYZ:0.25,z);\n")
+      tree.to_newick(branch_lengths: false).should eq("(XYZ,z);\n")
+
+      supported = Bio::Tree::Node.new("XYZ", support: 87.0)
+      tree = Bio::Tree.new(root, [Bio::Tree::Edge.new(root, supported, 0.25), Bio::Tree::Edge.new(root, Bio::Tree::Node.new("z"))])
+      tree.to_newick.should eq("(XYZ:0.25[87],z);\n")
+      tree.to_newick(support: :molphy).should eq("(XYZ:0.25[87],z);\n")
+      tree.to_newick(support: :none).should eq("(XYZ:0.25,z);\n")
+    end
+
+    it "writes traditional support as an internal label (test_to_newick_format_leaf, traditional)" do
+      # BioRuby joins a name and support (`XYZ87:0.25`), which reads back as
+      # one name; here only a node without a name takes its support as a label.
+      tree = Bio::Newick.parse("((a,b)[87]:0.25,c);")
+      tree.to_newick(support: :label).should eq("((a,b)87:0.25,c);\n")
+      expect_raises(ArgumentError) { Bio::Newick.parse("((a,b)XYZ[87],c);").to_newick(support: :label) }
+    end
+
+    it "formats a leaf with NHX tags (test_to_newick_format_leaf_NHX)" do
+      root = Bio::Tree::Node.new
+      leaf = Bio::Tree::Node.new("GHI", support: 87.0,
+        nhx: [{"D", "Y"}, {"E", "2.7.1.1"}, {"L", "2.5"}, {"S", "mouse"}, {"T", "10090"}, {"W", "2"}])
+      tree = Bio::Tree.new(root, [Bio::Tree::Edge.new(root, leaf, 0.25), Bio::Tree::Edge.new(root, Bio::Tree::Node.new("z"))])
+      tree.to_nhx.should eq("(GHI:0.25[&&NHX:B=87:D=Y:E=2.7.1.1:L=2.5:S=mouse:T=10090:W=2],z);\n")
+    end
+  end
 end

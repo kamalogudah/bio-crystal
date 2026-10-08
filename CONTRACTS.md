@@ -190,9 +190,9 @@ Specs: [`feature_spec.cr`](spec/bio/feature_spec.cr),
 
 ## Trees
 
-`Bio::Tree` is the tree model that Newick reading targets now and that Phase 4 (tree
-algorithms and Newick/NHX output) and Nexus reading will extend. Phase 4 adds methods and
-returns new trees; it keeps the fields and rules below.
+`Bio::Tree` is the tree model that Newick reading and writing use and that Nexus reading will
+target. Phase 4 added tree algorithms, the `rooted` field, and Newick/NHX output; it kept the
+fields and rules of 0.4.0 below, and later additions must too.
 
 | Type | Field | Type | Optional? |
 | --- | --- | --- | --- |
@@ -204,6 +204,7 @@ returns new trees; it keeps the fields and rules below.
 | | `distance` | `Float64?`, finite, may be negative | `nil` when unknown, which differs from `0.0` |
 | `Tree` | `root` | `Tree::Node` | required |
 | | `root_distance` | `Float64?` | the length written above the root (`(a,b):0.1;`) |
+| | `rooted` | `Bool?` | `true` for Newick `[&R]`, `false` for `[&U]`, `nil` when not said |
 | | `nodes`, `edges` | read-only `Slice`s in preorder | `edges` empty for a single node |
 
 - **Structure lives in the tree.** A node holds only its own data and has identity: `==` and
@@ -212,24 +213,60 @@ returns new trees; it keeps the fields and rules below.
   immutable; operations that change a tree's shape return a new `Tree`.
 - **Always rooted.** A tree has one root, every other node has exactly one parent, and every
   node is reachable from the root; `Tree.new` raises `ArgumentError` otherwise. Newick writes
-  an unrooted tree as a root with three or more children, and that is how it is held; whether
-  the source meant it to be rooted (Nexus `[&R]`/`[&U]`) is not recorded yet.
+  an unrooted tree as a root with three or more children, and that is how it is held. `rooted`
+  records only what the source said; no method guesses it from the shape or changes behaviour
+  because of it. `unroot` turns a two-child root into a three-child one and sets it `false`.
 - **Order.** Children keep the order of their edges (for Newick, the order in the text).
   `nodes`, `each`, `leaves`, and `descendants` are in preorder, `postorder` children first.
   Building, reading, and traversing are iterative, so depth is limited by memory, not by
   the call stack.
 - **Queries.** `parent`, `parent_edge`, `children`, `child_edges`, `leaf?`, `depth`,
-  `ancestors` (parent first), `descendants`, `edge(a, b)` (either direction), `path(a, b)`
-  (through the lowest common ancestor), `distance(a, b)` (`nil` if a branch on the path has no
-  length), and `node_named`. A node from another tree raises `KeyError`. None of them exposes
-  the reader.
+  `ancestors` (parent first), `descendants`, `leaves` (all, or of one clade, a leaf being its
+  own), `adjacent_nodes` (parent first) and `degree`, `edge(a, b)` (either direction),
+  `lowest_common_ancestor` (of two nodes or a list; a node is its own ancestor), `path(a, b)`
+  (through the lowest common ancestor), `distance(a, b)`, `total_distance`, `distance_matrix`
+  (by default of the leaves), `adjacency_matrix` (by default of every node; edges, or a block's
+  value per edge), and `node_named`. A node from another tree raises `KeyError`. None of them
+  exposes the reader.
+- **Missing lengths.** A `nil` length is unknown, never zero: `distance`, `total_distance`,
+  and `distance_matrix` give `nil` where a branch they need has none, and where two branches
+  are joined into one the result is their sum, or `nil` if either is unknown. (BioRuby counts
+  an unknown length as zero.) A `nil` `root_distance` means no branch is written above the
+  root, so it adds nothing.
+- **New trees.** `subtree(node)` (the clade), `subtree(nodes)` (a connected set; a
+  disconnected one raises `ArgumentError`), `subtree_with_all_paths(nodes)` (rooted at their
+  lowest common ancestor), `remove_nonsense_nodes` (drops single-child nodes, including a
+  single-child root), and `unroot` return new trees that share nodes and unchanged edges with
+  the old one. A subtree's `root_distance` is the branch above its root. Children keep their
+  order; removed nodes' names, support, and annotations are dropped.
 - **Support and annotations.** `support` is whatever the source gives (a bootstrap count or a
   posterior probability) and is never guessed from labels: Newick internal labels are names
   unless the reader is given `internal_labels: :support`. NHX tags of the branch above a node
   (`L`, `W`) are kept with the node's own tags in `nhx`.
 
+### Newick output
+
+`Bio::Newick::Writer`, `Tree#to_newick`, `#to_nhx`, and `#output(:newick | :nhx)` write one
+tree per line ending in `;`.
+
+- **Round trip.** By default the reader reads what the writer writes into an equal tree: the
+  same shape, child order, names, branch lengths (bit for bit, shortest decimal form, no
+  trailing `.0`), `root_distance`, support, NHX tags, comments, and `rooted`. Node identity is
+  not kept. Labels are written unquoted where possible (spaces as `_`), otherwise quoted.
+- **Support.** `support:` places it: `:molphy` (`a:0.5[98]`, default), `:label` (`(a,b)98`, read
+  back with `internal_labels: :support`), `:nhx` (`[&&NHX:B=98]`), or `:none`.
+- **Strict.** Anything the reader could not read back unchanged raises `ArgumentError` before
+  any output: a lone node with nothing to write, a comment that would read as support, NHX, or
+  rooting or has unbalanced brackets, an NHX tag holding `:`, `[`, `]` (or a key holding `=` or
+  whitespace), a `B` tag that is not the node's support, or a named internal node with
+  `support: :label`.
+- **NHX.** Tags are text pairs kept in order. Typed fields (`S`, `T`, `E`, `D`, `L`, `W`) are
+  not interpreted, branch tags stay with the node below the branch, and BEAST/FigTree
+  `[&key=value]` annotations are kept as raw comments; see the `Bio::Newick` docs.
+
 Specs: [`tree_spec.cr`](spec/bio/tree_spec.cr),
-[Newick `reader_spec.cr`](spec/bio/db/newick/reader_spec.cr).
+[Newick `reader_spec.cr`](spec/bio/db/newick/reader_spec.cr),
+[Newick `writer_spec.cr`](spec/bio/db/newick/writer_spec.cr).
 
 ## Alignments
 
