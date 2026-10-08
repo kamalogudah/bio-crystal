@@ -603,6 +603,88 @@ a streaming block reading the output, a program that finishes in time, and non-p
 [`selective_require_spec.cr`](../spec/selective_require_spec.cr) compiles
 `bio-crystal/bio/command` on its own.
 
+## BLAST
+
+Read at the pinned BioRuby commit; no test source copied. The specs restate the cases on the
+four BioRuby reports imported into `spec/fixtures/blast/bioruby/` (see
+[`provenance.md`](provenance.md)) and add original BLAST+ 2.16.0 reports of invented sequences.
+No spec needs BLAST+: the runner's specs run [`fake_blast.sh`](../spec/support/command/fake_blast.sh),
+and one example tagged `blast` searches with a local BLAST+ when `blastp` is on `PATH`.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/appl/blast/test_report.rb` | `Bio::Blast::Report` (XML, tabular), `Bio::Blast::Default::Report` (text): report, iteration, hit, HSP | adapted | [`bioruby_spec.cr`](../spec/bio/blast/bioruby_spec.cr); per-case status [below](#test_reportrb). |
+| `test/unit/bio/appl/test_blast.rb` | `Bio::Blast.reports`, `reports_xml`; the `blastall` factory | adapted (partial) | `reports` in [`bioruby_spec.cr`](../spec/bio/blast/bioruby_spec.cr); the factory as `Bio::Blast::Runner`; per-case status [below](#test_blastrb). |
+| `test/unit/bio/appl/blast/test_ncbioptions.rb` | `Bio::Blast::NCBIOptions`: parsing and normalizing legacy option strings | unsupported | The runner takes an argument array and never splits a string; options it sets itself are rejected ([`runner_spec.cr`](../spec/bio/blast/runner_spec.cr) "arguments"). |
+| `test/unit/bio/appl/blast/test_rpsblast.rb` | RPS-BLAST text reports | deferred | `appl/blast/rpsblast.rb` is its own `plan.md` 0.6.0 item. `Runner` accepts `rpsblast` and `rpstblastn`, whose BLAST+ XML and tabular reports these readers read. |
+| `test/unit/bio/appl/bl2seq/test_report.rb` | Legacy `bl2seq` reports | deferred | Its own `plan.md` 0.6.0 item. BLAST+ replaced `bl2seq` with `-subject`, which `Runner.new(program, subject: path)` passes. |
+| `test/network/bio/appl/test_blast.rb` | Searches through GenomeNet | unsupported | Needs the GenomeNet BLAST service (`appl/blast/genomenet.rb`), planned only if it is still live. |
+| `test/network/bio/appl/blast/test_remote.rb` | Remote database lists (`Bio::Blast::Remote`) | deferred | Remote BLAST (NCBI URL API) is its own `plan.md` 0.6.0 item; local BLAST+ already searches remotely with `options: ["-remote"]`. |
+| `test/unit/bio/io/flatfile/test_autodetection.rb` (`test_blast`, `test_blastxml`) | Detecting BLAST text and XML | adapted | `Bio::Blast.detect` ([`blast_spec.cr`](../spec/bio/blast_spec.cr) ".detect"); `2.2.15.blastp.m7` is not imported, so `b0002.faa.m7`, `blastp-multi.m7`, and original XML stand in. BLAST is not registered with `Bio::FormatDetector`, since its reports are not `Bio::DB` entries. |
+
+### `test_report.rb`
+
+BioRuby runs one set of cases on XML (REXML and XMLParser back ends), text, tabular, and a
+multi-query XML report. Here one model and reader per layout serve them all; differences are
+listed per case.
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestBlastReport`, `TestBlastReportREXML` (`b0002.faa.m7`): `program`, `version`, `reference`, `db`, `query_*`, `parameters`, `matrix`, `expect`, `gap_*`, `filter`, `pattern`, `entrez_query`, `inclusion`, `sc_*`, `statistics`, `db_*`, `hsp_len`, `eff_space`, `kappa`, `lambda`, `entropy`, `message` | adapted | "XML" in [`bioruby_spec.cr`](../spec/bio/blast/bioruby_spec.cr). `parameters` and `statistics` are structs, not hashes; `expect`, `eff_space`, and gap costs are `Float64`. |
+| The same, `test_iterations`, `test_each_iteration`, `test_each_hit`, `test_hits` | adapted | `iterations`, `each_iteration`, `hits`, `each_hit`, read-only `Slice`s ([`blast_spec.cr`](../spec/bio/blast_spec.cr) "Bio::Blast::Report"). |
+| `TestBlastReportIteration*` (`hits`, `statistics`, `num`, `message`) | adapted | Every layout; `num` is the number BLAST writes (XML `Iteration_iter-num`, text round). |
+| `TestBlastReportHit*` (`hsps`, `num`, `hit_id`, `len`, `target_*`, `definition`, `accession`, `evalue`, `bit_score`, `identity`, `overlap`, sequences, `midline`, starts and ends, `lap_at`) | adapted | `lap_at` is a tuple. |
+| `TestBlastReportHit*#test_Hit_query_id`, `query_def`, `query_len` | adapted | On `Report` and `Iteration`, which hold the query; hits do not repeat it. |
+| `TestBlastReportHsp*` | adapted | `percent_identity` is computed from `identity`/`align_len` when the layout does not give it; `mismatch_count` and `gap_opens` come only from tabular columns; `density` and `pattern_*` from legacy XML. |
+| `TestBlastReport*XMLParser` (all) | unsupported | One XML back end (libxml2's `XML::Reader`). |
+| `TestBlastReportDefault` (`b0002.faa.m0`) | adapted, with differences | "text" in [`bioruby_spec.cr`](../spec/bio/blast/bioruby_spec.cr). `reference` drops its `Reference:` label. `kappa`, `lambda`, `entropy` are the gapped values, as in XML (BioRuby: ungapped); BioRuby's are `Statistics#ungapped_*`, and its `gapped_*` are `kappa`, `lambda`, `entropy`. `statistics` and `hsp_len`, which BioRuby leaves out for text, are read. |
+| `TestBlastReportHitDefault`, `TestBlastReportHspDefault` | adapted | Masked residues stay `X` in `qseq` and spaces in `midline`; frames are `nil` for BLASTP; `hit_id` is the definition's first word (BioRuby leaves it out). |
+| `TestBlastReportTabular`, `...IterationTabular`, `...HitTabular`, `...HspTabular` (`b0002.faa.m8`) | adapted, with a difference | "tabular" in [`bioruby_spec.cr`](../spec/bio/blast/bioruby_spec.cr): every field the twelve columns lack is `nil` and `parameters`/`statistics` are empty. `query_def` is `nil` (BioRuby repeats the identifier). |
+| `TestBlastReportMulti*` (`blastp-multi.m7`): `reports`, per-report header, query, hits, statistics | adapted | "several queries in one XML document" in [`bioruby_spec.cr`](../spec/bio/blast/bioruby_spec.cr). Every reader gives one report per query, so `reports` is the reader's list; the iterations `blastall` 2.2.18 left out become empty reports, as in BioRuby. The overall report's own fields (BioRuby: the first query's) have no equivalent. |
+| `TestBlastReport*Multi` hit, iteration, and HSP cases | adapted | As above; `target_id` is the accession. |
+
+### `test_blast.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_blast_reports_format0`, `_format7`, `_format8`, `..._with_block`, `..._with_parser`, `test_blast_reports_xml*`, `test_parse_result` | adapted | `Bio::Blast.reports` and `.open` detect each layout, or use the one given ([`bioruby_spec.cr`](../spec/bio/blast/bioruby_spec.cr) "test_blast.rb", [`blast_spec.cr`](../spec/bio/blast_spec.cr)). |
+| `test_new`, `test_program`, `test_db`, `test_options`, `test_blastll`, `test_self_local`, `test_make_command_line*` | adapted | `Bio::Blast::Runner.new(program, db:, options:)` and `#command`, which runs the BLAST+ program instead of `blastall -p` ([`runner_spec.cr`](../spec/bio/blast/runner_spec.cr) "arguments"). |
+| `test_new_opt_string`, `test_option`, `test_option_set*` | unsupported | Options are an array, never a string to split. |
+| `test_server`, `test_self_remote` | deferred | Remote BLAST (see `test_remote.rb`). |
+| `test_matrix`, `test_filter`, `test_parser`, `test_output`, `test_format` | unsupported | Accessors of BioRuby's factory state; the runner passes these as options and returns parsed reports. |
+| `test_query`, `test_exec_local`, `test_exec_genomenet`, `test_exec_ncbi` | no upstream assertions | Empty upstream. [`runner_spec.cr`](../spec/bio/blast/runner_spec.cr) "queries" and "failures" run a recorded report through the runner. |
+
+### BLAST boundary specs
+
+The readers' specs cover, on real BLAST+ output: several queries; a query without hits (text
+`***** No hits found *****`, XML `Iteration_message`, an `-outfmt 7` block with `0 hits found`,
+nothing at all in `-outfmt 6`); several hits and several HSPs per hit; bit scores, raw scores,
+E-values, identities, positives, and gaps; reverse-strand and negative-frame coordinates and
+their spans; BLASTX and TBLASTN frames; gapped alignments and wrapped definitions; PSI-BLAST
+rounds and convergence; hits listed in a text summary without alignments, and legacy `e-110`
+E-values. [`blast_spec.cr`](../spec/bio/blast_spec.cr) checks that the blastp, blastn, and
+blastx searches give the same queries, hits, coordinates, spans, scores, and aligned sequences
+in text, XML, and tabular form, and that each reader returns its first report having read only
+the start of an input of a megabyte or more. Malformed reports raise `Bio::ParseError` with
+the line, byte (text, tabular), and query: text before the program line, a hit before
+`Query=`, missing query or hit lengths, malformed `Score`, `Identities`, `Strand`, `Frame`, and
+`Lambda` lines, summary lines without scores, HSPs without alignment rows, malformed, unpaired,
+or unequal `Query`/`Sbjct` rows, and input that ends inside an alignment
+([`text_spec.cr`](../spec/bio/blast/text_spec.cr)); rows with the wrong column count, invalid
+numbers, frames, or strands, `# Fields:` lines without required columns, rows of another query
+in a block, and blocks whose rows differ from their `# N hits found`
+([`tabular_spec.cr`](../spec/bio/blast/tabular_spec.cr)); malformed and truncated XML, other
+roots such as BLAST XML2, invalid numbers, HSPs without required fields, and an empty document,
+with external entities never loaded ([`xml_spec.cr`](../spec/bio/blast/xml_spec.cr)). The
+runner's specs check argument arrays (shell metacharacters stay literal), reserved options,
+unknown programs, `db:`/`subject:`, standard input from text, `IO`, and sequences, and failures:
+a nonzero exit with BLAST's message, a failed exit winning over a parse error, unparsable output
+after success, a missing program, and a timeout
+([`runner_spec.cr`](../spec/bio/blast/runner_spec.cr)).
+[`selective_require_spec.cr`](../spec/selective_require_spec.cr) compiles `bio-crystal/bio/blast`
+and `bio-crystal/bio/blast/xml` on their own and checks that `require "bio-crystal"` leaves the
+XML reader, and libxml2, out.
+
 ## Data tables
 
 Upstream tests for `Bio::NucleicAcid`, `Bio::AminoAcid`, and `Bio::CodonTable`, read at the
@@ -851,7 +933,8 @@ accessions, unsupported operators, non-ASCII text, long-text excerpts, and nesti
 | `test_genbank`, `test_genpept` | adapted | Original `LOCUS` text and both fixtures detect as `"GenBank"` (unit `bp` or `rc`) or `"GenPept"` (`aa`), and `.auto` reads them with `Bio::GenBank` or `Bio::GenPept` ([`reader_spec.cr`](../spec/bio/db/genbank/reader_spec.cr) "detection"). BioRuby's rule also requires a molecule type for GenBank; here the unit alone decides, so a `LOCUS` line without one is still detected. |
 | `test_embl_oldrelease`, `test_embl` | adapted | Both EMBL fixtures detect as `"EMBL"` (an `ID` line ending in `BP.`) and `.auto` reads them with `Bio::EMBL` ([`reader_spec.cr`](../spec/bio/db/embl/reader_spec.cr) "detection"). |
 | `test_sptr` | adapted | Reads `p53_human.uniprot`, which is not imported (see [`provenance.md`](provenance.md)); an original entry in the same old layout and the three imported UniProtKB records detect as `"UniProtKB"` (`AA.`), and `.auto` gives a `Bio::SPTR` (= `Bio::UniProtKB`) ([`uniprotkb_spec.cr`](../spec/bio/db/embl/uniprotkb_spec.cr) "streaming and detection"). |
-| All other formats (`test_blast`, `test_prosite`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
+| `test_blast`, `test_blastxml` | adapted | `Bio::Blast.detect` (see [BLAST](#blast)). |
+| All other formats (`test_prosite`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
 | `FlatFile.autodetect_file`, `autodetect_io`, `autodetect` | adapted | `Bio::FlatFile.detect(path_or_io)` and `.auto`, which read the head from their own buffer, so pipes and gzip input need no `peek`; unknown, ambiguous, and class-less formats raise `Bio::FormatDetectionError` ([`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr) "detection errors"). |
 
 ### `test_common.rb`

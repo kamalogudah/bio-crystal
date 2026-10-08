@@ -20,6 +20,7 @@ written, and nowhere else:
 | INSDC `a..b`, GFF3 `start`/`end`, SAM/VCF `POS` | one-based, closed | `Span.from_one_based(a, b)` |
 | INSDC site `a^a+1` (between two bases) | one-based | `Span.from_one_based(a + 1, a)`, an empty span |
 | BED `chromStart`/`chromEnd` | zero-based, half-open | `Span.new(chromStart, chromEnd)` |
+| BLAST HSP `from`/`to` | one-based, closed, `from > to` on a reverse strand or negative frame | `Span.from_one_based(min, max)`, `Strand::Reverse` if `from > to` |
 
 `Span#to_one_based` is the exact inverse of `Span.from_one_based`. PDB residue numbers are
 author labels with insertion codes, not sequence coordinates. They get their own model and are
@@ -338,6 +339,44 @@ Every wrapper that runs a program (local BLAST and the Phase 5 applications) goe
 
 Specs: [`command_spec.cr`](spec/bio/command_spec.cr).
 
+## BLAST reports
+
+`Bio::Blast` reads BLAST reports into one model whatever the layout: `Report` (one query) →
+`Iteration` (a search; one per PSI-BLAST round) → `Hit` → `Hsp`. Its lists are read-only
+`Slice`s.
+
+- **Readers.** `TextReader` (`-outfmt 0`), `TabularReader` (`-outfmt 6`/`7`, legacy `-m 8`/`9`),
+  and `XMLReader` (`-outfmt 5`) stream one report per query, holding only the report being
+  read, and follow the "Streaming flat files" rules for gzip, `max_line_size`, and closing.
+  `Bio::Blast.reader`/`.open`/`.reports` detect the layout from the first bytes
+  (`Bio::Blast.detect`); BLAST is not registered with `Bio::FormatDetector`.
+- **libxml2.** `XMLReader` is in `bio-crystal/bio/blast/xml`, not in `require "bio-crystal"`,
+  because requiring `xml` links libxml2 into every program. Requiring it registers XML with
+  `Bio::Blast.reader`; without it, XML input raises `ArgumentError` naming the require. It never
+  loads external DTDs or entities.
+- **Coordinates.** `Hsp#query_from`/`query_to`/`hit_from`/`hit_to` are BLAST's one-based
+  coordinates in alignment order (`from > to` on a reverse strand or negative frame), as text and
+  tabular reports write them; `XMLReader` swaps the low-to-high pairs XML writes for negative
+  translated frames. `Hsp#query_span` and `#hit_span` are the zero-based `Bio::Span`s (see the
+  table above). The same search gives the same values in every layout.
+- **Missing fields are `nil`.** A layout that does not state a field leaves it `nil`, never a
+  value guessed from another field: text reports have no query identifier, tabular reports no
+  parameters or statistics. Frames are kept as written (XML writes `0` for proteins, tabular
+  `1`, text nothing).
+- **Errors.** The readers are strict and have no lenient mode: a report has no record
+  boundary to resynchronise on. Malformed input raises `Bio::ParseError` with format
+  `BLAST text`, `BLAST tabular`, or `BLAST XML`, the line (and byte, for text and tabular), and
+  the query being read as `entry_id`. Lines a text report adds that the reader does not use are
+  skipped; anything it uses is checked.
+- **Runner.** `Bio::Blast::Runner` builds a BLAST+ command as an argument array and runs it
+  through `Bio::Command` (see "External programs"), with the query on standard input, and
+  parses standard output as it is written. A failed run raises `Bio::CommandError`, which wins
+  over a `Bio::ParseError` of its partial output.
+
+Specs: [`blast_spec.cr`](spec/bio/blast_spec.cr), [`text_spec.cr`](spec/bio/blast/text_spec.cr),
+[`tabular_spec.cr`](spec/bio/blast/tabular_spec.cr), [`xml_spec.cr`](spec/bio/blast/xml_spec.cr),
+[`runner_spec.cr`](spec/bio/blast/runner_spec.cr), [`bioruby_spec.cr`](spec/bio/blast/bioruby_spec.cr).
+
 ## Sequence ownership and lifetimes
 
 - `Bio::Sequence`, the strings it holds, and its lists (features, references, quality scores,
@@ -501,7 +540,8 @@ directives, multi-line features, and `Parent` links; its entry ID is the line's 
 embedded `##FASTA` section reports `Bio::Fasta` errors with positions in the whole file.
 `Bio::Newick::Reader` has no lenient mode: a tree is one nested expression with nothing to
 resynchronise on, so every malformed tree raises, with the line and byte offset of the
-offending byte (or of the opening quote or bracket that is never closed).
+offending byte (or of the opening quote or bracket that is never closed). The BLAST readers
+have none either (see "BLAST reports").
 
 Lenient mode never hides I/O errors and parses well-formed input exactly as strict mode does.
 

@@ -89,3 +89,25 @@ describe "EMBL and UniProtKB fixture provenance" do
     File.read(File.expand_path("../NOTICE", __DIR__)).should contain("https://creativecommons.org/licenses/by/4.0/")
   end
 end
+
+describe "BLAST fixture provenance" do
+  it "matches every BioRuby report to its row and checksum in LICENSES/provenance.md" do
+    manifest = File.read(File.expand_path("../LICENSES/provenance.md", __DIR__))
+    rows = manifest.scan(%r{^\| `test/data/blast/([^`]+)` \|.*\| `spec/fixtures/blast/bioruby/\1` \| `([0-9a-f]{64})` \|$}m)
+      .to_h { |match| {match[1], match[2]} }
+    files = Dir.children(File.join(FIXTURES_ROOT, "blast", "bioruby")).sort
+
+    files.should eq(["b0002.faa.m0", "b0002.faa.m7", "b0002.faa.m8", "blastp-multi.m7"])
+    rows.keys.sort!.should eq(files)
+    files.each do |name|
+      Digest::SHA256.hexdigest(File.read(fixture_path("blast", "bioruby", name))).should eq(rows[name])
+    end
+  end
+
+  it "lists every original BLAST+ fixture in LICENSES/provenance.md" do
+    manifest = File.read(File.expand_path("../LICENSES/provenance.md", __DIR__))
+    files = Dir.children(File.join(FIXTURES_ROOT, "blast")).reject(&.== "bioruby")
+    files.should_not be_empty
+    files.each { |name| manifest.should contain("`#{name}`") }
+  end
+end

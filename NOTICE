@@ -75,5 +75,13 @@ https://creativecommons.org/licenses/by/4.0/); see
 https://www.uniprot.org/help/license. Source: UniProtKB/Swiss-Prot,
 https://www.uniprot.org/uniprotkb/P03589, .../P28907, and .../P49144.
 
+The BLAST reports in spec/fixtures/blast/bioruby/ (b0002.faa.m0,
+b0002.faa.m7, b0002.faa.m8, and blastp-multi.m7) are copied byte-for-byte
+from BioRuby's test/data/blast/ at the same commit, under the same BSDL
+option. They are output of NCBI BLAST (a U.S. Government work). The b0002
+reports search E. coli thrA, whose definition line is KEGG GENES annotation
+text (eco:b0002); blastp-multi.m7 searches NCBI GenBank and DDBJ protein
+records (INSDC data, without restriction on use or distribution).
+
 See LICENSES/provenance.md for source links, exact per-file checksums, and
 the release review requirement for the underlying sequence data.

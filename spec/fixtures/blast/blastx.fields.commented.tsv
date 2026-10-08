@@ -1,0 +1,15 @@
+# BLASTX 2.16.0+
+# Query: qtx1 invented transcript coding kinase on the reverse strand
+# Database: proteins
+# Fields: query acc.ver, subject acc.ver, % identity, alignment length, mismatches, gap opens, q. start, q. end, s. start, s. end, evalue, bit score, query length, subject length, subject strand, query frame, sbjct frame, score, identical, positives, gaps, subject title, query seq, subject seq
+# 2 hits found
+qtx1	INV001	93.269	104	7	0	331	20	11	114	2.32e-70	202	371	300	N/A	-2	0	513	97	98	0	Invented kinase 1 with a deliberately long description that BLAST must wrap over several lines in its text report OS=Inventia nominata	HQEWRAPNIILRCHDVLPSRRCANDSDMWTYDMTNCDELHKGDKAHEATQADTYQECQWGMQDLLNMWNCIHRLKFAIVEKARKTIYMEVLLYCLCTDCNSPPD	HQEWRAPNIILRCHDVLPSRRCANDSDMWTYDMFNCDELHKGDKAHEATQADTDQECQFGMQDLLNEWNCIHRLKFAIVEKARKTIYMEVLLYCLCTDCNEARD
+qtx1	INV002	70.093	107	32	0	331	11	11	117	2.10e-47	143	371	290	N/A	-2	0	360	75	80	0	Invented kinase paralog <isoform 2> & variants OS=Inventia nominata	HQEWRAPNIILRCHDVLPSRRCANDSDMWTYDMTNCDELHKGDKAHEATQADTYQECQWGMQDLLNMWNCIHRLKFAIVEKARKTIYMEVLLYCLCTDCNSPPDITW	HQEWRAPNIILRCHDVLPSRRCANDSDMWTYFMFNIIELHKPDKAVEATQAQTDQECAFGMQDLDVEFNCGHHQKFAIVHKAIKFSYMWQLLDFLCTDCINTRDASY
+# BLASTX 2.16.0+
+# Query: qtx2 invented transcript coding the repeat motif in frame 2
+# Database: proteins
+# Fields: query acc.ver, subject acc.ver, % identity, alignment length, mismatches, gap opens, q. start, q. end, s. start, s. end, evalue, bit score, query length, subject length, subject strand, query frame, sbjct frame, score, identical, positives, gaps, subject title, query seq, subject seq
+# 2 hits found
+qtx2	INV003	87.838	74	9	0	2	223	31	104	4.07e-47	139	231	260	N/A	2	0	351	65	67	0	Invented repeat protein OS=Inventia nominata	TTWPVQCWYRWAEIPDSCKWIHCAGLRYDGMNNWSVPVYETWGFSHGEFNKWEGVARPQEREHHMSMCEDGYVH	TTWPVQCWYRWKEIPDSCKWIHCAGMRYDGMNNWSVIVYETWGFSHGEFNKLELVARPQEREFHMSMCEDEHKH
+qtx2	INV003	79.710	69	14	0	2	208	151	219	1.09e-36	112	231	260	N/A	2	0	281	55	56	0	Invented repeat protein OS=Inventia nominata	TTWPVQCWYRWAEIPDSCKWIHCAGLRYDGMNNWSVPVYETWGFSHGEFNKWEGVARPQEREHHMSMCE	TTWPVQCWPRWKEDPDSCKWIICAGMRYDGMNNWSVIDYETWGPSHGEFNKLELVARPQYREFVMDMCE
+# BLAST processed 2 queries

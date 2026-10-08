@@ -9,7 +9,7 @@ every file or biological record in its tree has the same rights.
 
 | Project | Commit | Boundary and source of terms | Imported here |
 | --- | --- | --- | --- |
-| [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures, the 51 FASTQ example files of Cock et al. (2010), two GenBank/GenPept records, two EMBL records, three CC BY 4.0 UniProtKB records, and their license/notice files below. |
+| [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures, the 51 FASTQ example files of Cock et al. (2010), two GenBank/GenPept records, two EMBL records, three CC BY 4.0 UniProtKB records, four BLAST reports, and their license/notice files below. |
 | [Biopython](https://github.com/biopython/biopython) | `590285be7eaed8a21e5fc14290a66e591ea70ed8` | [`LICENSE.rst`](https://github.com/biopython/biopython/blob/590285be7eaed8a21e5fc14290a66e591ea70ed8/LICENSE.rst) says the Biopython License Agreement applies by default; some individual files explicitly offer BSD 3-Clause as an alternative. Inspect each header, fixture origin, and any bundled data terms before copying. | None. |
 | [NCBI genetic codes](https://ftp.ncbi.nlm.nih.gov/entrez/misc/data/gc.prt) | `gc.prt` Version 4.6 (`Last-Modified: Wed, 10 Jun 2020 17:12:15 GMT`), pinned by the SHA-256 below because the FTP file has no commit history | Data produced by NCBI, a U.S. Government agency, and not subject to copyright in the United States; the [NCBI policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) asks that NCBI be credited as the source. The file names its original contributors in its header comments, which are kept. | `gc.prt` and the codon tables transcribed from it (below). |
 | [BioJava](https://github.com/biojava/biojava) | `8f151db1d376ed0311979bd6bc2131f0eea11c1a` | [`LICENSE`](https://github.com/biojava/biojava/blob/8f151db1d376ed0311979bd6bc2131f0eea11c1a/LICENSE) is LGPL-2.1. Module or data files can have additional notices. | None. |
@@ -75,6 +75,59 @@ commit only to list the behaviours to cover (see [`coverage.md`](coverage.md#ext
 no code was translated, since the runner is built on Crystal's `Process.new` with argument
 arrays. The test programs in `spec/support/command/` are original. No Biopython or BioJava
 source was consulted.
+
+BLAST reports (`Bio::Blast`) import four BioRuby reports (listed below) and no code.
+BioRuby's `lib/bio/appl/blast.rb` (SHA-256
+`45f837cc43b54798c535f30afe92c0330ee4aa3d630710bb6987c16d9f2284a0`),
+`lib/bio/appl/blast/report.rb` (SHA-256
+`86d9fc9175ffc7ec4ec04af26140be437186eb2f533abea96872c65af120546a`),
+`lib/bio/appl/blast/format0.rb` (SHA-256
+`bdaa706ea5bfc501145f36c6f6c67c5a91b981cd458764d9290bbfd78e853b89`),
+`lib/bio/appl/blast/format8.rb` (SHA-256
+`e5de459c710c3a819f17ed3f6e37ff708dd34b040ab063191418911d01581e0b`),
+`lib/bio/appl/blast/rexml.rb` (SHA-256
+`bfd93b105ccd8608df03e69076b80165ef72b4c7578922a779c3071ad364bf0f`), and
+`lib/bio/appl/blast/ncbioptions.rb` (SHA-256
+`345225a780c91d01ce15b07a5458aeb369f738c8ebf1de765ab1bc07e83d60e1`) were read at the pinned
+commit only to list the fields, legacy layouts, and quirks to cover (such as the left-out
+iterations of `blastall` 2.2.18 XML) and the differences to document; the readers are new code
+for the streaming model, with a line parser for text and tabular reports and libxml2's
+`XML::Reader` for XML. Its tests `test/unit/bio/appl/blast/test_report.rb` (SHA-256
+`5c594a1d27cc0df53fd742624e3432ade45e5b7f0a04715856c3ebb177cc8ceb`),
+`test/unit/bio/appl/test_blast.rb` (SHA-256
+`426dfb0f018d2e50d8b3d49c74c37c8a67964d9e3facabd4ae95b4a9916f65aa`),
+`test/unit/bio/appl/blast/test_ncbioptions.rb` (SHA-256
+`6eb352cc3d4e477a8b79a5ccad49ff12878c5a6897e5ae805cf451a9ecd9fdbf`),
+`test/unit/bio/appl/blast/test_rpsblast.rb` (SHA-256
+`3c64c828275aed53e60e6d03b9cd6f13f33deab55cc38dcad5a23648157e1a7a`),
+`test/unit/bio/appl/bl2seq/test_report.rb` (SHA-256
+`e09fa6635d8ea55f76d4f55bc8aa124937f384b212fa66bfa8c8daa234baa077`),
+`test/network/bio/appl/test_blast.rb` (SHA-256
+`fa79d918dacf14b7067dc739803056a7b042b53eff2cf7f05da8c09323a2b45e`),
+`test/network/bio/appl/blast/test_remote.rb` (SHA-256
+`e5ab96a61b39d1f8ed01f41623b42f0c85c2c4c708534e88ff0822351c71839b`), and the BLAST cases of
+`test/unit/bio/io/flatfile/test_autodetection.rb` were read to inventory their cases (see
+[`coverage.md`](coverage.md#blast)); no test source is copied.
+
+The other files in `spec/fixtures/blast/` are original. `invent.py` writes random (seeded)
+protein and nucleotide sequences, and variants of them made by point changes, insertions,
+deletions, reverse complement, and back-translation, to `proteins.fa`, `protein_queries.fa`,
+`nucleotides.fa`, `nucleotide_queries.fa`, and `translated_queries.fa`; no record comes from a
+database. `generate.sh` searches them with NCBI BLAST+ 2.16.0 (the `ncbi/blast` Docker image,
+pinned by digest `sha256:d7329b9c524e9d16009d6a132c292fc0c255a9eb23f02f4fda211287fcec4699`;
+`VERSION` holds its `-version` output) and writes `blastp`, `blastn`, and `blastx` reports in
+text (`.txt`), XML (`.xml`), tabular (`.tsv`), commented tabular (`.commented.tsv`), and
+commented tabular with named columns (`.fields.commented.tsv`), `blastn.fields.tsv`, and
+PSI-BLAST reports (`psiblast.txt`, `psiblast.xml`, `psiblast.commented.tsv`). BLAST+ is a U.S.
+Government work (NCBI) in the public domain; its output carries no third-party data here. Text
+reports print the time of the run as the database's "Posted date", so regenerating changes
+only that line. No Biopython or BioJava source was consulted. The original files are
+`VERSION`, `blastn.commented.tsv`, `blastn.fields.commented.tsv`,
+`blastn.fields.tsv`, `blastn.tsv`, `blastn.txt`, `blastn.xml`, `blastp.commented.tsv`,
+`blastp.fields.commented.tsv`, `blastp.tsv`, `blastp.txt`, `blastp.xml`, `blastx.commented.tsv`,
+`blastx.fields.commented.tsv`, `blastx.tsv`, `blastx.txt`, `blastx.xml`, `generate.sh`,
+`invent.py`, `nucleotide_queries.fa`, `nucleotides.fa`, `protein_queries.fa`, `proteins.fa`,
+`psiblast.commented.tsv`, `psiblast.txt`, `psiblast.xml`, `translated_queries.fa`.
 
 ## Imported files
 
@@ -151,6 +204,11 @@ must be checked again at release review.
 
 | `test/data/embl/AB090716.embl` | BioRuby BSDL option for the file; the record is ENA/EMBL AB090716.1 (pre-release-87 layout), INSDC data without use restrictions (see below). Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/embl/AB090716.embl` | `0cf0a12b44f6472a021abcf4dc38f2f8a64d6dd4049463056057968e2ce0f0f4` |
 | `test/data/embl/AB090716.embl.rel89` | BioRuby BSDL option for the file; the same record in the release-87+ layout, same INSDC terms. Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/embl/AB090716.embl.rel89` | `ac5f6d55a30fc5f050f0d8ab1f50fb206707385e7b8434daf02dd7ed623f55a0` |
+
+| `test/data/blast/b0002.faa.m0` | BioRuby BSDL option for the file; a `blastall` 2.2.10 text report of E. coli thrA (KEGG GENES `eco:b0002`) searched against itself. The query definition line is KEGG GENES annotation text; re-check its data rights at release review. Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/blast/bioruby/b0002.faa.m0` | `2479b6f0b728c354edbf01fe600cd7884308e1e6a22913a7420e23af75cbfd75` |
+| `test/data/blast/b0002.faa.m7` | BioRuby BSDL option; the same search as XML, same data note. Same required notice files. | `spec/fixtures/blast/bioruby/b0002.faa.m7` | `bb7d1c37f92f8a36527c02efb6f6352294eb1acf688ea6caedb7b934f9817e8f` |
+| `test/data/blast/b0002.faa.m8` | BioRuby BSDL option; the same search as `-m 8` tabular. Same required notice files. | `spec/fixtures/blast/bioruby/b0002.faa.m8` | `6c329cdca78f16508223e98bcbe25cb26e96d8e24180439e1ca913034fd261e6` |
+| `test/data/blast/blastp-multi.m7` | BioRuby BSDL option; a `blastall` 2.2.18 XML report of E. coli K-12 proteins (GenBank AAC77338.1 to AAC77341.1, NCBI) against E. coli O157:H7 Sakai (BA000007, DDBJ), INSDC data without use restrictions. Same required notice files. | `spec/fixtures/blast/bioruby/blastp-multi.m7` | `c99e14d4bcb868f03515051dd8c0c32da98f580e22b9212425b6c775d6b8fa06` |
 
 | `test/data/uniprot/P03589.uniprot` | UniProtKB/Swiss-Prot P03589 (entry version 78), CC BY 4.0 per BioRuby's `LEGAL` and the record's own `CC` notice; attribute the UniProt Consortium and link the license via [`NOTICE`](../NOTICE). Unmodified. | `spec/fixtures/uniprot/P03589.uniprot` | `d7ee59f00a3925284eeca7b526a402c9df32e9db47ea77d7e32bedbec9fd5729` |
 | `test/data/uniprot/P28907.uniprot` | UniProtKB/Swiss-Prot P28907 (entry version 213), CC BY 4.0 as above. Unmodified. | `spec/fixtures/uniprot/P28907.uniprot` | `23fb46703635e35499c4f6aee93fb5e221394f176ec4ee2753ea7f591d116604` |

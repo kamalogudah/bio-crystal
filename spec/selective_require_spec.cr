@@ -214,6 +214,18 @@ private SELECTIVE_PROGRAMS = {
     Bio::Command.query(["true"], Bytes.empty) + result.stderr
     Bio::CommandError.new("x", command: ["a"], signal: Signal::TERM).signal
     CRYSTAL
+  "bio-crystal/bio/blast" => <<-CRYSTAL,
+    reports = Bio::Blast.reports("q1\ts1\t90.0\t10\t1\t0\t1\t10\t1\t10\t1e-5\t20.0\n")
+    hsp = reports.first.hits.first.hsps.first
+    hsp.query_span.to_range.size + hsp.hit_span.to_one_based[0]
+    Bio::Blast::TextReader.new(IO::Memory.new("")).to_a + Bio::Blast::TabularReader.new(IO::Memory.new("")).to_a
+    Bio::Blast.detect(Bytes.empty).try(&.error_name)
+    Bio::Blast::Runner.new("blastp", db: "nr", options: ["-evalue", "1e-5"], format: :text).command
+    CRYSTAL
+  "bio-crystal/bio/blast/xml" => <<-CRYSTAL,
+    Bio::Blast::XMLReader.new(IO::Memory.new("<BlastOutput></BlastOutput>")).to_a
+    Bio::Blast.reports("<BlastOutput></BlastOutput>").size
+    CRYSTAL
   "bio-crystal/bio/db/fasta/defline" => <<-CRYSTAL,
     defline = Bio::FastaDefline.new(">gi|671595|emb|CAA85678.1| rubisco [Perovskia abrotanoides]")
     defline.get("emb")
@@ -282,6 +294,22 @@ describe "selective requires" do
         env: {"CRYSTAL_PATH" => "#{src}#{Process::PATH_DELIMITER}#{default_path}"}, output: output, error: error)
       fail "program failed:\n#{error}" unless status.success?
       output.to_s.should eq(%([] ["phylip", "phylipnon"]))
+    end
+  end
+
+  it "keeps the BLAST XML reader, and libxml2, out of bio-crystal" do
+    default_path = `#{crystal} env CRYSTAL_PATH`.strip
+    File.tempfile("selective", ".cr") do |file|
+      file.puts %(require "bio-crystal")
+      file.puts %(print {{ Bio::Blast.has_constant?("XMLReader") }}, ' ', {{ @top_level.has_constant?("XML") }}, ' ')
+      file.puts %(begin; Bio::Blast.reports("<BlastOutput>"); rescue ex : ArgumentError; print ex.message; end)
+      file.flush
+      output = IO::Memory.new
+      error = IO::Memory.new
+      status = Process.run(crystal, ["run", "--no-color", file.path],
+        env: {"CRYSTAL_PATH" => "#{src}#{Process::PATH_DELIMITER}#{default_path}"}, output: output, error: error)
+      fail "program failed:\n#{error}" unless status.success?
+      output.to_s.should eq(%(false false No reader for BLAST XML; require "bio-crystal/bio/blast/xml"))
     end
   end
 

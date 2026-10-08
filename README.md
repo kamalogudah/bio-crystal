@@ -42,6 +42,7 @@ roadmap is planned, not implemented.
 | Trees and Newick read and write | `Bio::Tree` (immutable rooted tree: `Tree::Node` with name, support, NHX tags, and comments; `Tree::Edge` with branch length; `[&R]`/`[&U]` rooting; parents, children, leaves, ancestors, descendants, paths, lowest common ancestors, distances, total length, distance and adjacency matrices, clades and other subtrees, removing single-child nodes, unrooting), `Bio::Newick::Reader` and `Bio::Newick.parse` (quoted labels, polytomies, comments, Molphy and NHX support, several trees per stream; strict), `Bio::Newick::Writer`, `Tree#to_newick`, `#to_nhx` (lossless round trip; Molphy, label, or NHX support); typed NHX fields and Nexus not yet | available |
 | Multiple alignments | `Bio::Alignment` (immutable named rows of unequal or equal length from strings or sequences; sites, consensus with IUPAC codes and gap modes, ClustalW match lines, `convert_match`/`convert_unmatch`, gap removal, strip, slicing, windows, concatenation), writers for ClustalW, FASTA, PHYLIP (interleaved and sequential), GCG MSF, and MOLPHY, each loaded on its own require; alignment readers not yet | available |
 | External programs | `Bio::Command` (`run` with argument arrays and no shell, captured or streamed stdout, captured stderr, `input:`, `env:`, `chdir:`, `timeout:`; `query`; `Bio::CommandError` with exit status, signal, or timeout and stderr) | available |
+| BLAST reports and BLAST+ | `Bio::Blast` (one `Report` → `Iteration` → `Hit` → `Hsp` model; streaming `TextReader` for `-outfmt 0`, `TabularReader` for `-outfmt 6`/`7` and legacy `-m 8`/`9` with named columns, `XMLReader` for `-outfmt 5` in `bio-crystal/bio/blast/xml`; layout detection; PSI-BLAST rounds; coordinates as `Bio::Span`s), `Bio::Blast::Runner` (BLAST+ programs through `Bio::Command`); RPS-BLAST and bl2seq text, WU-BLAST, XML2/JSON, and remote BLAST not yet | available |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
@@ -528,6 +529,55 @@ lines = Bio::Command.run(["cat", "reads.fa"]) { |stdout| stdout.each_line.count(
 that runs longer (`SIGTERM`, then `SIGKILL` after `kill_after:`, 5 seconds by default) and
 raises `Bio::CommandError` with `timed_out?`. The `Bio::Command` docs list the
 differences from BioRuby. Application wrappers such as local BLAST (Phase 5) build on it.
+
+### BLAST reports
+
+`Bio::Blast` reads text (`-outfmt 0`), tabular (`-outfmt 6` and `7`, legacy `-m 8` and `9`), and
+XML (`-outfmt 5`) reports into one model, `Report` → `Iteration` → `Hit` → `Hsp`, one report per
+query, streaming. No reader needs BLAST+ installed.
+
+```crystal
+require "bio-crystal/bio/blast"
+
+Bio::Blast.open("hits.tsv") do |reader| # layout detected; gzip too
+  reader.each do |report|
+    report.hits.each do |hit|
+      hsp = hit.hsps.first
+      puts [report.query_id, hit.hit_id, hsp.evalue, hsp.bit_score].join('\t')
+      # BLAST's one-based ends in alignment order, e.g. 331 and 20 on a minus frame,
+      # and the zero-based span, e.g. 19...331 with Strand::Reverse.
+      {hsp.query_from, hsp.query_to, hsp.query_span}
+    end
+  end
+end
+
+Bio::Blast.reports(File.read("hits.txt")).map(&.query_def)
+```
+
+Without `# Fields:` comments, name the columns of `-outfmt "6 qseqid sseqid ..."` with
+`Bio::Blast::TabularReader.new(io, fields: %w[qseqid sseqid ...])`. The XML reader links
+libxml2, so it is a separate require:
+
+```crystal
+require "bio-crystal/bio/blast/xml"
+
+Bio::Blast::XMLReader.open("hits.xml") { |reader| reader.each { |report| p report.statistics.kappa } }
+```
+
+`Bio::Blast::Runner` runs a local BLAST+ program without a shell and parses its output while
+it runs (tabular with alignments by default, or `format: :text` or `:xml`):
+
+```crystal
+blast = Bio::Blast::Runner.new("blastp", db: "swissprot", options: ["-evalue", "1e-5"])
+blast.command # => ["blastp", "-db", "swissprot", "-evalue", "1e-5", "-outfmt", "7 qseqid ...", "-query", "-"]
+blast.query(Bio::Sequence.new("MKVLAAGIVALLLAAGCSS", entry_id: "q1")).each do |report|
+  report.hits.each { |hit| puts "#{hit.hit_id}\t#{hit.evalue}" }
+end
+```
+
+A failed run (missing database, bad option, timeout) raises `Bio::CommandError` with BLAST's
+standard error; output that does not parse raises `Bio::ParseError`. `Bio::Blast` lists the
+differences from BioRuby, and `CONTRACTS.md` the coordinate and error rules.
 
 ### Errors
 

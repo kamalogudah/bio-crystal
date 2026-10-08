@@ -24,6 +24,7 @@ require "./bio/alignment/phylip"
 require "./bio/alignment/msf"
 require "./bio/alignment/molphy"
 require "./bio/command"
+require "./bio/blast"
 
 # Public namespace for bio-crystal.
 module Bio
