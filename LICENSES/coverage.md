@@ -904,6 +904,42 @@ response that is not MEDLINE.
 `bio-crystal/bio/ncbi`, `bio-crystal/bio/pubmed`, and `bio-crystal/bio/db/medline` on their
 own.
 
+## Flat-file index
+
+Read at the pinned BioRuby commit; no test source or data copied. BioRuby has no tests for
+`lib/bio/io/flatfile/index.rb`, `indexer.rb`, or `bdb.rb`, so this table lists their behaviours
+instead, checked by [`flat_file_index_spec.cr`](../spec/bio/io/flat_file_index_spec.cr).
+
+| Upstream BioRuby path | Behaviour | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| (none) | Tests for any of the files below | no upstream tests | Crystal specs below. |
+| `lib/bio/io/flatfile/index.rb` | `FlatFileIndex.open`, `search`, `search_namespaces`, `search_primary`, `include?`, `get_by_id`, `namespaces`, `primary_namespace`, `secondary_namespaces`, `close` | adapted | `Bio::FlatFileIndex.open`, `#locate` (with or without a namespace), `#[]`, `#[]?`, `#fetch_all`, `#raw?`, `#includes?`, `#get_by_id`, `#namespaces`, `#close`. Lookups return locations or parsed entries instead of a `Results` hash of strings. |
+| `lib/bio/io/flatfile/index.rb` (`Flat_1`, `DataBank`, `FileID`) | Reading and writing the `flat/1` layout | adapted | Indexes written here open in OBDA readers (extra settings use `bio_crystal_` keys); hand-written OBDA indexes, `\0` padding, and bare format names open here ("opens indexes written by other OBDA implementations", "writes an OBDA flat/1 directory and reopens it", "pads records to a fixed width"). |
+| `lib/bio/io/flatfile/index.rb` (`check_consistency`, `always_check_consistency`) | Rejecting changed sources by file size | adapted | Always on; the modification time is checked too, and every fetched record is split and parsed again to confirm its ID ("stale and truncated sources"). `#stale_sources` lists changed sources. |
+| `lib/bio/io/flatfile/indexer.rb` (`makeindex`, `makeindexFlat`) | Building an index | adapted | `Bio::FlatFileIndex.build`, with the format given as a name, class, or detected. Sorting is in memory, so no external `sort` program or `sort_program` option. |
+| `lib/bio/io/flatfile/indexer.rb` (`update_index`) | Adding sources and re-indexing changed ones | adapted | `Bio::FlatFileIndex.update`. BioRuby appends the new records of a changed file and keeps its old ones; here they are replaced, and stale secondary IDs are dropped ("re-reads changed sources ...", "drops the accessions of an entry another source takes its ID from"). A missing source raises instead of switching to `renew`; build again for that. |
+| `lib/bio/io/flatfile/indexer.rb` (`GenBankParser`, `GenPeptParser`) | GenBank and GenPept namespaces | adapted | Primary `LOCUS` instead of `VERSION`, so entries without a `VERSION` can be indexed; secondary `ACCESSION` and `VERSION`. `GI` is not indexed (NCBI stopped assigning GI numbers in 2016). |
+| `lib/bio/io/flatfile/indexer.rb` (`EMBLParser`, `SPTRParser`) | EMBL and UniProtKB namespaces | adapted | `ID` primary; `AC` and `SV` (EMBL), `AC` (UniProtKB). `DR` is not indexed. |
+| `lib/bio/io/flatfile/indexer.rb` (`FastaFormatParser`) | FASTA namespaces | adapted | Primary `ID` (the first word) instead of a generated `UNIQUE` file:count key, so entries are fetched by ID; duplicate IDs follow `Bio::FlatFileIndex::Duplicates` ("duplicate IDs"). `ACC` holds header accessions; `id_string` and `word` are not indexed. |
+| (none) | FASTQ | new | `ID` primary ("matches the positions FlatFile reports for the same source"). |
+| `lib/bio/io/flatfile/indexer.rb` (`MaXMLSequenceParser`, `MaXMLClusterParser`, `BlastDefaultParser`, `PDBChemicalComponentParser`) | Other formats | unsupported | FANTOM is a planned skip; BLAST reports are not `Bio::DB` entries; PDB is not ported. `Scheme.register` adds a `Bio::DB` format. |
+| `lib/bio/io/flatfile/bdb.rb`, `MAGIC_BDB` | Berkeley DB indexes | skipped | Planned skip: no runtime dependencies in the core shard. Opening one raises `InvalidIndexError` naming it. An SQLite-backed index is planned as a separate optional shard. |
+| `lib/bio/io/flatfile/index.rb` (`DEBUG`) | Debug output | unsupported | Warnings go to the `bio.flat_file_index` `Log`. |
+
+Crystal boundary specs in [`flat_file_index_spec.cr`](../spec/bio/io/flat_file_index_spec.cr)
+check offsets and lengths against the source bytes (leading blank lines, blank lines kept with a
+header-only entry, wrapped FASTQ quality lines) and against `Bio::FlatFile`'s positions; 1,500
+keys with shared prefixes found by binary search; duplicates within and across sources under
+each policy, with nothing written when building fails; reopening an index; replacing an index
+in place; a source that grew, shrank, was deleted, or was rewritten with the same size and time
+(entries swapped, or an offset inside an entry); records past the end of a source; damaged,
+truncated, foreign, and Berkeley DB indexes; updates that add, change, or keep sources, and
+failed updates that leave the index byte-for-byte unchanged; FIFOs (rejected without opening),
+directories, character devices, gzip files, pipes, and non-seekable `IO` wrappers; entries
+without an ID; and malformed sources in strict and lenient mode.
+[`selective_require_spec.cr`](../spec/selective_require_spec.cr) compiles
+`bio-crystal/bio/io/flat_file_index` on its own.
+
 ## Data tables
 
 Upstream tests for `Bio::NucleicAcid`, `Bio::AminoAcid`, and `Bio::CodonTable`, read at the

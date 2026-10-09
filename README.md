@@ -49,6 +49,7 @@ roadmap is planned, not implemented.
 | EMBOSS | `Bio::EMBOSS.run`, `seqret`, `entret`, `revseq`, `transeq`, `needle`, `water` through `Bio::Command`; `Bio::EMBOSS::PairwiseReport` (`srspair` and `pair` alignment reports); other report formats not yet | available |
 | NCBI E-utilities | `Bio::NCBI::REST` in `bio-crystal/bio/ncbi` (EInfo, ESearch with paging, EFetch, ESummary, ELink, EPost; history server `WebEnv`/`query_key`; `email`, `tool`, and API key; shared rate limit of 3 or 10 requests per second; retries with backoff and `Retry-After`; HTTP errors as `Bio::NetworkError`) | available |
 | PubMed and MEDLINE | `Bio::PubMed` in `bio-crystal/bio/pubmed` (search, count, fetch by PMID or history into `Bio::MEDLINE`, text, XML, or `Bio::Reference`), `Bio::MEDLINE` and `Bio::MEDLINE::Reader` (MEDLINE display format, `#reference`) | available |
+| Flat-file index | `Bio::FlatFileIndex` in `bio-crystal/bio/io/flat_file_index` (OBDA `flat/1` index of FASTA, FASTQ, GenBank, GenPept, EMBL, and UniProtKB files: build, incremental `update`, fetch by primary or secondary ID, byte offsets, duplicate-ID policies, stale-source checks; regular uncompressed files only); Berkeley DB indexes not supported, SQLite planned as a separate shard | available |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
@@ -393,6 +394,30 @@ Bio::FlatFile.auto(STDIN) { |file| file.each { |entry| puts entry.entry_id } }
 Detection that finds no format, several, or one without an entry class raises
 `Bio::FormatDetectionError`; pass the class to `open` instead. New formats plug in with a
 `Bio::FlatFile::Splitter` and, for tag-based text, the `Bio::NCBIDB`/`Bio::EMBLDB` bases.
+
+### Flat-file index
+
+`Bio::FlatFileIndex` fetches entries by ID from large files without reading them from the
+start. The index is a directory in the OBDA `flat/1` layout, readable by other OBDA tools.
+
+```crystal
+Bio::FlatFileIndex.build("gb.idx", ["gbpri1.seq", "gbpri2.seq"], format: Bio::GenBank)
+
+Bio::FlatFileIndex.open("gb.idx") do |index|
+  index["SCU49845"].as(Bio::GenBank).definition # by LOCUS name
+  index["U49845.1"].entry_id                    # by ACCESSION or VERSION
+  index.locate("U49845").first.offset           # byte offset, without reading
+end
+
+Bio::FlatFileIndex.update("gb.idx", ["gbpri3.seq"]) # re-reads only new and changed files
+```
+
+Only uncompressed regular files can be indexed; pipes, devices, and gzip files raise
+`Bio::FlatFileIndex::UnseekableSourceError`. A fetch from a file that changed since it was
+indexed raises `StaleSourceError` rather than returning the wrong entry. Duplicate primary IDs
+raise by default; `duplicates: :first` or `:all` keeps them. There is no Berkeley DB backend;
+an SQLite-backed index is planned as a separate optional shard so this one stays
+dependency-free.
 
 ### Nucleotides, amino acids, and genetic codes
 

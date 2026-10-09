@@ -277,6 +277,11 @@ private SELECTIVE_PROGRAMS = {
     Bio::FlatFile.uncompressed(IO::Memory.new("x")).gets_to_end
     Bio::FlatFile::AutoDetect.default.names
     CRYSTAL
+  "bio-crystal/bio/io/flat_file_index" => <<-'CRYSTAL',
+    Bio::FlatFileIndex::Scheme.for(Bio::GenBank).secondary.map(&.name)
+    Bio::FlatFileIndex.scan(IO::Memory.new(">a\nAC\n"), "FASTA") { |entry, offset, length| {entry.entry_id, offset, length} }
+    Bio::FlatFileIndex.open("idx") { |index| index["x"]?.try(&.entry_id) } rescue nil
+    CRYSTAL
   "bio-crystal/bio/db/tagged" => <<-CRYSTAL,
     class Demo < Bio::EMBLDB
       def initialize(text : String)

@@ -233,6 +233,20 @@ source is copied, and BioRuby's `test/data/medline/20146148_modified.medline` is
 the specs restate its cases on the recorded responses below. No Biopython or BioJava source was
 consulted.
 
+`Bio::FlatFileIndex` imports nothing. BioRuby's `lib/bio/io/flatfile/index.rb` (SHA-256
+`d73e284969629cadd7d745abae567d92ffe60df0e76c2dccf1aa498314546b23`),
+`lib/bio/io/flatfile/indexer.rb` (SHA-256
+`07b629888b34645ac50a2b011dcb61506c655648b79580040cead344291bce5b`), and
+`lib/bio/io/flatfile/bdb.rb` (SHA-256
+`a0151a2360d3e2a0604e37b78830c26c9da2f84a29d89015476e35a525a7d26e`) were read at the pinned
+commit only to learn the OBDA `flat/1` on-disk layout (`config.dat` settings, the 4-digit record
+width, space-padded `key_<NS>.key` and `id_<NS>.index` records sorted in byte order), so that
+indexes interoperate, and to list the behaviours to cover and the differences to document (see
+[`coverage.md`](coverage.md#flat-file-index)). No code was translated: the builder, the
+incremental update, source validation, and the duplicate policies are new, and the Berkeley DB
+backend is dropped. BioRuby has no tests for these files. The specs use fixtures already listed
+above and original records written by the specs. No Biopython or BioJava source was consulted.
+
 The files in `spec/fixtures/eutils/` are NCBI's responses to the requests in its `record.sh`,
 which sends only `tool=bio-crystal` (no email address or API key). They are unmodified except
 that each MEDLINE abstract (`AB`, `OAB`, with its continuation lines) is replaced by

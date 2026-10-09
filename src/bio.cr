@@ -30,6 +30,7 @@ require "./bio/phylip"
 require "./bio/meme"
 require "./bio/emboss"
 require "./bio/db/medline"
+require "./bio/io/flat_file_index"
 
 # Public namespace for bio-crystal.
 module Bio
