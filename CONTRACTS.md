@@ -21,6 +21,9 @@ written, and nowhere else:
 | INSDC site `a^a+1` (between two bases) | one-based | `Span.from_one_based(a + 1, a)`, an empty span |
 | BED `chromStart`/`chromEnd` | zero-based, half-open | `Span.new(chromStart, chromEnd)` |
 | BLAST HSP `from`/`to` | one-based, closed, `from > to` on a reverse strand or negative frame | `Span.from_one_based(min, max)`, `Strand::Reverse` if `from > to` |
+| PAML site (codeml empirical Bayes tables, `rates`) | one-based codon or residue of the analysed alignment | `Span.from_one_based(site, site)` |
+| MEME site `Start`, MAST `hit_start`/`hit_end` | one-based, closed, leftmost to rightmost on the given sequence on either strand | `Span.from_one_based(start, end, strand:)` with the `+`/`-` strand, `Unstranded` without one |
+| EMBOSS pairwise alignment line positions | one-based, closed; a line of gaps only repeats the previous position (`0` before the first residue) | `Span.from_one_based(first, last)` of the aligned residues |
 
 `Span#to_one_based` is the exact inverse of `Span.from_one_based`. PDB residue numbers are
 author labels with insertion codes, not sequence coordinates. They get their own model and are
@@ -312,8 +315,8 @@ Specs: [`alignment_spec.cr`](spec/bio/alignment_spec.cr),
 
 ## External programs
 
-Every wrapper that runs a program (local BLAST and the Phase 5 applications) goes through
-`Bio::Command`, so these rules hold for all of them:
+Every wrapper that runs a program (local BLAST, PAML, MAST, EMBOSS, and the other Phase 5
+applications) goes through `Bio::Command`, so these rules hold for all of them:
 
 - **No shell.** A command is the program and its arguments as an array. Each element is
   passed as one literal argument; nothing is quoted, expanded, globbed, or split. The program
@@ -376,6 +379,46 @@ Specs: [`command_spec.cr`](spec/bio/command_spec.cr).
 Specs: [`blast_spec.cr`](spec/bio/blast_spec.cr), [`text_spec.cr`](spec/bio/blast/text_spec.cr),
 [`tabular_spec.cr`](spec/bio/blast/tabular_spec.cr), [`xml_spec.cr`](spec/bio/blast/xml_spec.cr),
 [`runner_spec.cr`](spec/bio/blast/runner_spec.cr), [`bioruby_spec.cr`](spec/bio/blast/bioruby_spec.cr).
+
+## Program reports: PAML, PHYLIP, MEME/MAST, EMBOSS
+
+`Bio::PAML`, `Bio::Phylip`, `Bio::Meme`, and `Bio::EMBOSS` read the reports these programs
+write. Each parser has a typed model; none needs the program installed.
+
+- **Models.** A value the report does not print is `nil`, never a default: codeml's `kappa` of an
+  amino acid model, `omega` of a site-class model, MAST's `score` in MAST 4 lists. Numbers are
+  `Float64` or `Int32`; PAML's `nan` and `-1` "not estimable" values are kept as printed.
+- **Reading.** Report parsers take the text or an `IO` and hold the report in memory, since the
+  programs write each report whole. The PHYLIP readers stream one data set or matrix at a time
+  (`AlignmentReader`, `DistanceMatrixReader`), so bootstrap files of any size stay bounded by
+  one replicate, and take `max_line_size`. Input must be UTF-8.
+- **Errors.** Parsers are strict and have no lenient mode. Malformed input raises
+  `Bio::ParseError` with the format (`PAML codeml`, `PAML baseml`, `PAML yn00`, `PAML rates`,
+  `PAML control`, `PHYLIP`, `PHYLIP distance`, `MEME`, `MAST`, `EMBOSS pair`), the line and byte
+  offset, and the record (taxon, motif, sequence) as `entry_id` when known. Positions a report
+  prints are checked against what they count (EMBOSS line positions against residues, PHYLIP
+  rows against the header length, MEME sites against the motif width).
+- **Coordinates.** Each parser keeps the program's one-based numbers in its fields and offers
+  the zero-based `Bio::Span` (see the table above). PHYLIP names are strict 10-character fields by
+  default (`Bio::Phylip::Names::Relaxed` reads them to the first whitespace); PHYLIP site numbers
+  are one-based and a `Bio::Alignment` counts columns from 0. MEME prints sites in the motif's
+  orientation, reverse complemented on `-`, at the same leftmost position as on `+`.
+- **Control files.** `Bio::PAML::Control` writes `key = value` lines in the order options were
+  set. Keys are a letter and then letters, digits, or `_`; string values are one word without
+  whitespace, control characters, `*` (PAML's comment), or `=`; floats must be finite; lists are
+  numbers. Anything else raises `ArgumentError`, so no value can add an option or hide one.
+- **Runners.** `Bio::PAML::Codeml`, `Baseml`, and `Yn00` write the control file, alignment
+  (PAML's sequential format), and tree into a new temporary directory, run the program there with
+  the control file as its only argument, and remove the directory; `Bio::Meme::Mast` and
+  `Bio::EMBOSS` pass files and options as arguments and parse standard output. All go through
+  `Bio::Command` (see "External programs"); reserved options and file names starting with `-`
+  raise `ArgumentError`. Their specs run the stub programs in `spec/support/command/`. PHYLIP and
+  MEME have no runner: PHYLIP programs take their options as menu answers, and MEME writes a
+  directory of reports.
+
+Specs: [`paml_spec.cr`](spec/bio/paml_spec.cr), [`paml/bioruby_spec.cr`](spec/bio/paml/bioruby_spec.cr),
+[`paml/runner_spec.cr`](spec/bio/paml/runner_spec.cr), [`phylip_spec.cr`](spec/bio/phylip_spec.cr),
+[`meme_spec.cr`](spec/bio/meme_spec.cr), [`emboss_spec.cr`](spec/bio/emboss_spec.cr).
 
 ## Sequence ownership and lifetimes
 

@@ -1,0 +1,11 @@
+# All non-overlapping hits in all sequences from "proteins.fa".
+# sequence_name (strand+/-)motif id alt_id hit_start hit_end score hit_p-value
+prot1 1 WKHGCDPMRL MEME-1 55 64  3550.68 2.93e-14
+prot2 1 WKHGCDPMRL MEME-1 46 55  3724.23 1.41e-14
+prot3 1 WKHGCDPMRL MEME-1 36 45  3643.24 1.82e-14
+prot4 1 WKHGCDPMRL MEME-1 62 71  4013.48 6.28e-15
+prot5 1 WKHGCDPMRL MEME-1 56 65  3330.85 3.58e-13
+prot6 1 WKHGCDPMRL MEME-1 35 44  3724.23 1.41e-14
+prot7 1 WKHGCDPMRL MEME-1 49 58  4013.48 6.28e-15
+prot8 1 WKHGCDPMRL MEME-1 12 21  4013.48 6.28e-15
+# mast -hit_list -nostatus protein/meme.txt proteins.fa

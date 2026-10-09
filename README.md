@@ -43,6 +43,10 @@ roadmap is planned, not implemented.
 | Multiple alignments | `Bio::Alignment` (immutable named rows of unequal or equal length from strings or sequences; sites, consensus with IUPAC codes and gap modes, ClustalW match lines, `convert_match`/`convert_unmatch`, gap removal, strip, slicing, windows, concatenation), writers for ClustalW, FASTA, PHYLIP (interleaved and sequential), GCG MSF, and MOLPHY, each loaded on its own require; alignment readers not yet | available |
 | External programs | `Bio::Command` (`run` with argument arrays and no shell, captured or streamed stdout, captured stderr, `input:`, `env:`, `chdir:`, `timeout:`; `query`; `Bio::CommandError` with exit status, signal, or timeout and stderr) | available |
 | BLAST reports and BLAST+ | `Bio::Blast` (one `Report` → `Iteration` → `Hit` → `Hsp` model; streaming `TextReader` for `-outfmt 0`, `TabularReader` for `-outfmt 6`/`7` and legacy `-m 8`/`9` with named columns, `XMLReader` for `-outfmt 5` in `bio-crystal/bio/blast/xml`; layout detection; PSI-BLAST rounds; coordinates as `Bio::Span`s), `Bio::Blast::Runner` (BLAST+ programs through `Bio::Command`); RPS-BLAST and bl2seq text, WU-BLAST, XML2/JSON, and remote BLAST not yet | available |
+| PAML | `Bio::PAML::Control` (checked control-file builder and parser), `Bio::PAML::Codeml::Report` (codon and amino acid models; site models M0 to M8 with site classes, `Parameters in M7`/`M8`, branch tables, NEB and BEB sites, likelihood ratio tests), `Bio::PAML::Baseml::Report`, `Bio::PAML::Yn00::Report` (NG86, YN00, LWL85, LWL85m, LPB93), `Bio::PAML::Rates`; runners `Bio::PAML::Codeml`, `Baseml`, `Yn00` through `Bio::Command`; several trees or data sets per run not yet | available |
+| PHYLIP | `Bio::Phylip::PhylipFormat` and `AlignmentReader` (interleaved and sequential, strict or relaxed names, bootstrap replicates), `Bio::Phylip::DistanceMatrix` and `DistanceMatrixReader` (square and triangular, written as dnadist); no runner (PHYLIP programs are interactive) | available |
+| MEME suite | `Bio::Meme::MotifFile` (MEME text reports and the minimal motif format: probability matrices, statistics, sites), `Bio::Meme::Mast::Report` (MAST 4 and 5 hit lists), `Bio::Meme::Mast` runner; MEME XML/HTML, FIMO, Tomtom, and a MEME runner not yet | available |
+| EMBOSS | `Bio::EMBOSS.run`, `seqret`, `entret`, `revseq`, `transeq`, `needle`, `water` through `Bio::Command`; `Bio::EMBOSS::PairwiseReport` (`srspair` and `pair` alignment reports); other report formats not yet | available |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
@@ -528,7 +532,7 @@ lines = Bio::Command.run(["cat", "reads.fa"]) { |stdout| stdout.each_line.count(
 `clear_env:`, and `chdir:` are passed to the program. `timeout: 30.minutes` stops a program
 that runs longer (`SIGTERM`, then `SIGKILL` after `kill_after:`, 5 seconds by default) and
 raises `Bio::CommandError` with `timed_out?`. The `Bio::Command` docs list the
-differences from BioRuby. Application wrappers such as local BLAST (Phase 5) build on it.
+differences from BioRuby. Application wrappers (local BLAST, PAML, MAST, EMBOSS) build on it.
 
 ### BLAST reports
 
@@ -578,6 +582,48 @@ end
 A failed run (missing database, bad option, timeout) raises `Bio::CommandError` with BLAST's
 standard error; output that does not parse raises `Bio::ParseError`. `Bio::Blast` lists the
 differences from BioRuby, and `CONTRACTS.md` the coordinate and error rules.
+
+### PAML, PHYLIP, MEME, and EMBOSS
+
+Parsers for the reports of PAML, PHYLIP, the MEME suite, and EMBOSS need none of the programs
+installed. Each keeps the program's one-based positions and gives zero-based `Bio::Span`s.
+
+```crystal
+require "bio-crystal/bio/paml"
+
+report = Bio::PAML::Codeml::Report.open("results.txt") # NSsites = 0 3
+m0, m3 = report.models
+m0.omega                                   # => 0.53444
+m3.classes.map(&.w)                        # => [0.0, 0.22731, 2.88842]
+report.significant                         # => true (M3 against M0 at 1%)
+report.nb_sites.not_nil!.map(&.position)   # => [5, 11, 13, ...]
+
+control = Bio::PAML::Control.new(seqfile: "codons.phy", NSsites: [0, 3], omega: 1.5)
+control.to_s # => "seqfile = codons.phy\nNSsites = 0 3\nomega = 1.5\n"
+control["seqfile"] = "my codons.phy" # raises ArgumentError: PAML would read only "my"
+
+Bio::PAML::Codeml.new({"NSsites" => [0, 3], "seqtype" => 1}).query(alignment, tree) # runs codeml
+```
+
+```crystal
+require "bio-crystal/bio/phylip"
+require "bio-crystal/bio/meme"
+require "bio-crystal/bio/emboss"
+
+Bio::Phylip::PhylipFormat.new(File.read("infile")).alignment.names  # => ["Alpha", "Gamma 1", ...]
+Bio::Phylip::DistanceMatrix.new(File.read("outfile"))["Alpha", "Beta"] # => 0.088872
+
+motif = Bio::Meme::MotifFile.open("meme.txt").motifs.first
+{motif.alt_id, motif.width, motif.evalue} # => {"MEME-1", 12, 4.0e-32}
+Bio::Meme::Mast::Report.open("hits.txt").each { |hit| p({hit.sequence_name, hit.strand, hit.span}) }
+
+aln = Bio::EMBOSS::PairwiseReport.open("needle.txt").alignments.first
+{aln.identity, aln.length, aln.start2, aln.end2} # => {96, 131, 1, 127}
+Bio::EMBOSS.transeq(Bio::Sequence.new("ATGGCCAAGTAA", entry_id: "orf1")).first.seq # runs transeq: "MAK*"
+```
+
+`CONTRACTS.md` lists the coordinate conventions of each report, and each module's docs the
+differences from BioRuby.
 
 ### Errors
 

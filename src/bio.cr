@@ -25,6 +25,10 @@ require "./bio/alignment/msf"
 require "./bio/alignment/molphy"
 require "./bio/command"
 require "./bio/blast"
+require "./bio/paml"
+require "./bio/phylip"
+require "./bio/meme"
+require "./bio/emboss"
 
 # Public namespace for bio-crystal.
 module Bio

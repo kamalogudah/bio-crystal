@@ -575,7 +575,7 @@ written for this shard, so the default suite needs no external bioinformatics bi
 | `FuncTestCommandQuery#test_query_command`, `test_query_command_popen` | adapted | `.query` with no input gives `""`, and with input returns the program's output; `echo_stdin.sh` replaces `sort`. |
 | `FuncTestCommandQuery#test_query_command_open3` | adapted | `run(cmd, input:)` returns both outputs. |
 | `FuncTestCommandChdir` (`call_command`, `call_command_popen`, `query_command`, `query_command_popen` with `:chdir`) | adapted | `chdir:` on `run`, the block form, and `query`; `env.sh` prints `pwd -P` instead of listing a temporary file with `ls`. |
-| `FuncTestCommandBackports#test_remove_entry_secure`, `test_mktmpdir_with_block`, `test_mktmpdir_without_block`, `FuncTestCommandTmpdir` (all 4) | deferred | Temporary directories are not part of the runner; added with the first application wrapper that needs one (BLAST database files). |
+| `FuncTestCommandBackports#test_remove_entry_secure`, `test_mktmpdir_with_block`, `test_mktmpdir_without_block`, `FuncTestCommandTmpdir` (all 4) | deferred | Temporary directories are not part of the runner. `Bio::PAML::Runner`, the first wrapper that needs one, makes and removes its own ([`paml/runner_spec.cr`](../spec/bio/paml/runner_spec.cr) "leaves no temporary directory behind"); a public helper waits for a second user. |
 | `TestCommand#test_command_constants`, `test_escape_shell*`, `test_make_command_line*` | unsupported | No shell strings are built. `Bio::CommandError#message` shows the command with `Process.quote` for display only. |
 | `TestCommand#test_safe_command_line_array*` | unsupported | `Process.new` takes the program and arguments separately, so a one-element command needs no rewriting; `argv[0]` cannot be set. |
 | `TestCommand#test_make_cgi_params_*` | deferred | CGI parameter encoding belongs with the network clients (see `test/network/bio/test_command.rb`). |
@@ -684,6 +684,155 @@ after success, a missing program, and a timeout
 [`selective_require_spec.cr`](../spec/selective_require_spec.cr) compiles `bio-crystal/bio/blast`
 and `bio-crystal/bio/blast/xml` on their own and checks that `require "bio-crystal"` leaves the
 XML reader, and libxml2, out.
+
+## PAML
+
+Read at the pinned BioRuby commit; no test source copied. The specs restate the cases on the
+five BioRuby files imported into `spec/fixtures/paml/bioruby/` (see
+[`provenance.md`](provenance.md)) and add original PAML 4.10.10 reports of an invented codon
+alignment. No spec needs PAML: the runners' specs run
+[`fake_paml.sh`](../spec/support/command/fake_paml.sh), which writes a recorded report to the
+control file's `outfile`. BioRuby has no tests for baseml or yn00, whose report classes are
+empty there.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/appl/paml/test_codeml.rb` | `Bio::PAML::Codeml` construction, parameters, control files, errors | adapted | [`paml/bioruby_spec.cr`](../spec/bio/paml/bioruby_spec.cr) "test_codeml.rb"; per-case status [below](#test_codemlrb). |
+| `test/unit/bio/appl/paml/codeml/test_rates.rb` | `Bio::PAML::Codeml::Rates` | adapted | [`paml/bioruby_spec.cr`](../spec/bio/paml/bioruby_spec.cr) "test_rates.rb". |
+| `test/unit/bio/appl/paml/codeml/test_report.rb` | `Bio::PAML::Codeml::Report` with two site models (M0/M3, M7/M8), `Model`, `PositiveSite(s)` | adapted | [`paml/bioruby_spec.cr`](../spec/bio/paml/bioruby_spec.cr) "codeml/test_report.rb"; per-case status [below](#codemltest_reportrb). |
+| `test/unit/bio/appl/paml/codeml/test_report_single.rb` | Single-model report (`ReportSingle`) | adapted | [`paml/bioruby_spec.cr`](../spec/bio/paml/bioruby_spec.cr) "codeml/test_report_single.rb", through the same `Model` as multi-model reports. |
+
+### `test_codeml.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestCodemlInitialize#test_new_with_one_argument`, `test_new_without_argument` | adapted | `Codeml.new(executable:)` and `#executable`; BioRuby's program is a positional argument. |
+| `TestCodemlInitialize#test_new_with_two_argument`, `test_new_with_parameters` | adapted | Parameters are set over `Codeml::DEFAULTS`. |
+| `TestCodeml#test_parameters` | adapted | `#parameters` is a `Control`; setting a key replaces its value. |
+| `TestCodeml#test_load_parameters` | adapted | `Control.parse`; values are strings, as in BioRuby. |
+| `TestCodeml#test_set_default_parameters` | adapted | Each runner starts from a copy of `DEFAULTS`, which changes to it leave alone. |
+| `TestCodeml#test_dump_parameters` | adapted | `Control#to_s`, byte for byte. |
+| `TestCodemlControlGeneration` (`create_control_file`) | adapted | `Control#write`; the obsolete class method is left out. |
+| `TestControlFileUsage` | adapted | `Control.parse` of `control_file.txt`. |
+| `TestExpectedErrorsThrown#test_error_thrown_if_seqfile_does_not_specified` | adapted | `ArgumentError` (BioRuby: `RuntimeError`). |
+
+### `codeml/test_report.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestCodemlReportM0M3` (`models`, `num_sequences`, `num_codons`, `descr`, `significant`, `nb_sites`) | adapted | As BioRuby. |
+| `TestCodemlReportM0M3#test_header`, `test_footer` | adapted | `header` keeps the leading blank line, so `=~ /seed/` is 1 as upstream; `footer` starts at "Naive Empirical Bayes". |
+| `TestCodemlModelM0M3` (`tree_length`, `lnL`, `omega`, `dN_dS`, `kappa`, `alpha`, `classes`, M3 values) | adapted | `Model#tree_newick` is BioRuby's `tree` string; `Model#tree` parses it. `classes` are `RateClass` records with `p` and `w`. |
+| `TestCodemlModelM0M3#test_to_s`, `test_m3_to_s` | adapted, with a difference | `Model#to_s` includes the `Model N:` heading, so the specs check that it contains the model's name rather than its offset. |
+| `TestCodemlPositiveSiteM0M3`, `TestCodemlPositiveSitesM0M3` (`position`, `probability`, `dN_dS`, `p`, `w`, `to_a`, `graph`, `graph_omega`) | adapted | `to_a` is a tuple. |
+| `TestCodemlReportM7M8` (`models`, `significant`, `nb_sites`, `sites`, graphs) | adapted | As BioRuby. |
+
+### PAML boundary specs
+
+[`paml_spec.cr`](../spec/bio/paml_spec.cr) checks, on PAML 4.10.10 output: control files in
+order, from named options or a hash, with lists, booleans, floats, removal, merging, and
+round trips; values that would add an option or a comment (spaces, `*`, `=`, newlines, control
+characters), bad names, and non-finite floats raising `ArgumentError`; parsing comments,
+spacing, and repeated keys; codeml site models M0, M1a, M2a, M3, M7, and M8 and a single model
+without a heading, with header, likelihood, tree, kappa, omega, every site class, `Parameters
+in M7`/`M8`, the branch table, NEB and BEB tables with standard errors and significance stars,
+graphs, likelihood ratio tests, and unsupported pairs; aaml with gamma categories; baseml's
+rate matrix and gamma; yn00's Nei-Gojobori matrix, Yang-Nielsen table, and LWL85, LWL85m, and
+LPB93 estimates, with `nan` and `-1` kept; and aaml and baseml rates files. Malformed input
+raises `Bio::ParseError` with the format and line: control lines without `=`, bad keys, empty
+values; reports without a model, models without `lnL`, bad numbers, site, branch, and class
+rows; yn00 without its tables, malformed rows, unknown sequence numbers; rates without a site
+table or with short rows; input that is not UTF-8.
+[`paml/runner_spec.cr`](../spec/bio/paml/runner_spec.cr) checks the files a run writes (control
+file, PAML sequential alignment, tree file with branch marks kept and support dropped,
+`aaRatefile`), absolute paths for existing relative files, the program's other files (`rates`),
+names and rows PAML cannot read, failures (nonzero exit with standard error, no `outfile`, a
+missing program), an `outfile` that is not a report, and that the temporary directory is
+removed.
+
+## PHYLIP
+
+BioRuby has no tests for `lib/bio/appl/phylip/alignment.rb` or `distance_matrix.rb`, read at
+the pinned commit only to list the behaviours to cover; no upstream data is imported. The specs
+use invented alignments and PHYLIP 3.697 output for them. PHYLIP programs are interactive, so
+there is no runner.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| (none) | `Bio::Phylip::PhylipFormat`, `Bio::Phylip::DistanceMatrix` | no upstream tests | [`phylip_spec.cr`](../spec/bio/phylip_spec.cr) covers both, below. |
+
+### PHYLIP boundary specs
+
+[`phylip_spec.cr`](../spec/bio/phylip_spec.cr) checks interleaved and sequential alignments
+with strict names that contain spaces, protein gaps, what `Bio::Alignment`'s PHYLIP writers
+write, sequential rows whose continuation lines are not indented, a forced layout, relaxed
+names, ignored digits and spaces and kept `.` and `?`, and seqboot's bootstrap replicates; and
+square, lower-triangular, and upper-triangular distance matrices with continuation lines,
+protdist's columns, relaxed names, dnadist's matrices for several replicates, and writing square
+and lower-triangular matrices byte for byte as dnadist does. Malformed input raises
+`Bio::ParseError` with the line and byte: bad headers, rows of the wrong length, too few rows,
+non-ASCII residues, a second data set or matrix where one is expected, bad distances, rows that
+fit no shape, and overlong lines.
+
+## MEME and MAST
+
+Read at the pinned BioRuby commit; no test source copied. The specs restate the cases on the
+MAST hit list imported into `spec/fixtures/meme/bioruby/` (see [`provenance.md`](provenance.md))
+and add original MEME suite 5.5.9 output of invented sequences with planted motifs. No spec needs
+the MEME suite: the MAST runner's specs run
+[`fake_report.sh`](../spec/support/command/fake_report.sh).
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/appl/meme/test_motif.rb` | `Bio::Meme::Motif` (a MAST hit) | adapted, with a difference | `Bio::Meme::Mast::Hit` in [`meme_spec.cr`](../spec/bio/meme_spec.cr) "test_motif.rb". `strand` is a `Bio::Strand`; `length` counts both ends (21, BioRuby 20). |
+| `test/unit/bio/appl/meme/mast/test_report.rb` | `Bio::Meme::Mast::Report` hit lists | adapted | [`meme_spec.cr`](../spec/bio/meme_spec.cr) "mast/test_report.rb"; bad data raises `Bio::ParseError` (BioRuby: `RuntimeError`). |
+| `test/unit/bio/appl/meme/test_mast.rb` | `Bio::Meme::Mast` options and command | adapted (partial) | Per-case status [below](#test_mastrb). |
+
+### `test_mast.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_config_defaults`, `test_command_to_be_run` | adapted | `#command` always has `-hit_list` and `-nostatus`, then the files. |
+| `test_minimal_config`, `test_more_config` | adapted | The files are arguments and options an array (`options: ["-dna"]`). |
+| `test_check_options_with_valid_opts`, `test_check_options_with_invalid_opts`, `test_check_options_with_empty_opts` | adapted, with a difference | Options are passed through as arguments; reserved ones, empty file names, and names starting with `-` raise `ArgumentError` when the runner is built. Files are not checked for existence (MAST reports a missing file as a `Bio::CommandError`). |
+| `test_run` | no upstream assertions | Empty upstream. [`meme_spec.cr`](../spec/bio/meme_spec.cr) "runs MAST and parses its hit list" runs a recorded hit list through the runner. |
+
+### MEME and MAST boundary specs
+
+[`meme_spec.cr`](../spec/bio/meme_spec.cr) checks MEME text reports for DNA (both strands) and
+protein, and MEME's minimal motif format: version, alphabet, strands, background, identifiers,
+width, sites, llr, E-value, probability matrices, regular expressions, sites with flanks
+(including one at a sequence start), MEME 4 headings without an alternative name, and that
+every planted site comes back with its strand and one-based coordinates and its sequence at
+`Site#span`; and MAST 5 hit lists on both strands, one strand, and proteins, MAST 4 and
+BioRuby's six-field lists, and that MAST finds every planted site. Malformed input raises
+`Bio::ParseError` with the line: a motif without a matrix, short or missing matrix rows, bad
+numbers, malformed site rows and strands, sites of the wrong width, wrong field counts, and
+hits that end before they start. The runner's specs check the argument array, reserved
+options, file names that look like options, and failures.
+
+## EMBOSS
+
+BioRuby has no tests for `lib/bio/appl/emboss.rb`, read at the pinned commit only to list the
+behaviours to cover. The specs use EMBOSS 6.6.0 output of invented sequences, and the runner's
+specs run [`fake_report.sh`](../spec/support/command/fake_report.sh); no spec needs EMBOSS.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| (none) | `Bio::EMBOSS.run`, `seqret`, `entret` | no upstream tests | [`emboss_spec.cr`](../spec/bio/emboss_spec.cr). `Bio::EMBOSS.new(command_line)` and `#exec`, which ran a shell string, are unsupported. |
+
+### EMBOSS boundary specs
+
+[`emboss_spec.cr`](../spec/bio/emboss_spec.cr) checks needle reports in the `srspair` and
+`pair` formats and water reports: header, command line, names, matrix, penalties, identity,
+similarity, gaps, score, sequences and markup column for column, one-based positions and
+zero-based spans, local alignments, and lines of gaps only at the start and end. Malformed
+reports raise `Bio::ParseError` with the line: no alignment, positions that do not match the
+residues, malformed sequence lines, lines of different lengths, missing names, and bad numbers.
+The runner's specs check argument arrays (shell metacharacters stay literal), program names,
+reserved options, addresses that look like options, standard input for seqret, revseq, and
+transeq, that EMBOSS's recorded revseq and transeq output matches bio-crystal's own reverse
+complement and translation, needle and water defaults, and failures.
 
 ## Data tables
 

@@ -226,6 +226,30 @@ private SELECTIVE_PROGRAMS = {
     Bio::Blast::XMLReader.new(IO::Memory.new("<BlastOutput></BlastOutput>")).to_a
     Bio::Blast.reports("<BlastOutput></BlastOutput>").size
     CRYSTAL
+  "bio-crystal/bio/paml" => <<-CRYSTAL,
+    Bio::PAML::Control.new(seqfile: "codons.phy", NSsites: [0, 3]).to_s
+    Bio::PAML::Codeml::Report.new("").models.first.lnl rescue nil
+    Bio::PAML::Baseml::Report.new("").kappa rescue nil
+    Bio::PAML::Yn00::Report.new("").yang_nielsen rescue nil
+    Bio::PAML::Rates.new("").size rescue nil
+    Bio::PAML::Codeml.new({"model" => 0}).command
+    Bio::PAML::Runner.sequential(Bio::Alignment.new([{"a", "ATG"}]))
+    CRYSTAL
+  "bio-crystal/bio/phylip" => <<-CRYSTAL,
+    Bio::Phylip::PhylipFormat.new("1 3\na         ACG\n").alignment.size
+    Bio::Phylip::AlignmentReader.new("").to_a
+    Bio::Phylip::DistanceMatrix.new("1\na         0.0\n").to_s(:lower)
+    Bio::Phylip::DistanceMatrixReader.new("").to_a
+    CRYSTAL
+  "bio-crystal/bio/meme" => <<-CRYSTAL,
+    Bio::Meme::MotifFile.new("").motifs.map(&.sites.map(&.span))
+    Bio::Meme::Mast::Report.new("").hits.map(&.span)
+    Bio::Meme::Mast.new("meme.txt", "db.fa").command
+    CRYSTAL
+  "bio-crystal/bio/emboss" => <<-CRYSTAL,
+    Bio::EMBOSS.command("seqret", ["-sequence", "a.fa"])
+    Bio::EMBOSS::PairwiseReport.new("").alignments.map(&.span1) rescue nil
+    CRYSTAL
   "bio-crystal/bio/db/fasta/defline" => <<-CRYSTAL,
     defline = Bio::FastaDefline.new(">gi|671595|emb|CAA85678.1| rubisco [Perovskia abrotanoides]")
     defline.get("emb")

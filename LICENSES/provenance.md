@@ -9,7 +9,7 @@ every file or biological record in its tree has the same rights.
 
 | Project | Commit | Boundary and source of terms | Imported here |
 | --- | --- | --- | --- |
-| [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures, the 51 FASTQ example files of Cock et al. (2010), two GenBank/GenPept records, two EMBL records, three CC BY 4.0 UniProtKB records, four BLAST reports, and their license/notice files below. |
+| [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures, the 51 FASTQ example files of Cock et al. (2010), two GenBank/GenPept records, two EMBL records, three CC BY 4.0 UniProtKB records, four BLAST reports, five PAML codeml outputs and control files, one MAST hit list, and their license/notice files below. |
 | [Biopython](https://github.com/biopython/biopython) | `590285be7eaed8a21e5fc14290a66e591ea70ed8` | [`LICENSE.rst`](https://github.com/biopython/biopython/blob/590285be7eaed8a21e5fc14290a66e591ea70ed8/LICENSE.rst) says the Biopython License Agreement applies by default; some individual files explicitly offer BSD 3-Clause as an alternative. Inspect each header, fixture origin, and any bundled data terms before copying. | None. |
 | [NCBI genetic codes](https://ftp.ncbi.nlm.nih.gov/entrez/misc/data/gc.prt) | `gc.prt` Version 4.6 (`Last-Modified: Wed, 10 Jun 2020 17:12:15 GMT`), pinned by the SHA-256 below because the FTP file has no commit history | Data produced by NCBI, a U.S. Government agency, and not subject to copyright in the United States; the [NCBI policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) asks that NCBI be credited as the source. The file names its original contributors in its header comments, which are kept. | `gc.prt` and the codon tables transcribed from it (below). |
 | [BioJava](https://github.com/biojava/biojava) | `8f151db1d376ed0311979bd6bc2131f0eea11c1a` | [`LICENSE`](https://github.com/biojava/biojava/blob/8f151db1d376ed0311979bd6bc2131f0eea11c1a/LICENSE) is LGPL-2.1. Module or data files can have additional notices. | None. |
@@ -129,6 +129,88 @@ only that line. No Biopython or BioJava source was consulted. The original files
 `invent.py`, `nucleotide_queries.fa`, `nucleotides.fa`, `protein_queries.fa`, `proteins.fa`,
 `psiblast.commented.tsv`, `psiblast.txt`, `psiblast.xml`, `translated_queries.fa`.
 
+PAML, PHYLIP, MEME/MAST, and EMBOSS reports (`Bio::PAML`, `Bio::Phylip`, `Bio::Meme`,
+`Bio::EMBOSS`) import six BioRuby fixtures (listed below) and no code. BioRuby's
+`lib/bio/appl/paml/common.rb` (SHA-256
+`f51e3d86da609f98b69d5b9ad2e3ee16d6e4ed9085966cc5e973dfac1204d050`),
+`lib/bio/appl/paml/common_report.rb` (SHA-256
+`a6bf1e607f9d94f754900c1e5d14d1a42dbaf70b9f123ef8f37cefd5bcef7163`),
+`lib/bio/appl/paml/codeml.rb` (SHA-256
+`c2bf12cf6488e7d2f3d6f10c8cf762f4865c8bdf8f2630d9aabb7374f2336143`),
+`lib/bio/appl/paml/codeml/report.rb` (SHA-256
+`e68c2fb738adbb7e5acfc86c413e64407e0ae99f761de934e195210ef0e2a94b`),
+`lib/bio/appl/paml/codeml/rates.rb` (SHA-256
+`12567fe7006ba7132a429618989bf69bfe47e2ffbdc9b5d86c06b0bcb91bda5d`),
+`lib/bio/appl/paml/baseml.rb` (SHA-256
+`57e1ba4b3a8b914c9165e6ac4c99e9c8d3229bc6bab99c4befc99e0fbe4c8808`),
+`lib/bio/appl/paml/baseml/report.rb` (SHA-256
+`9a4c272ea61596c13451459b6dcf3b386a3149ca20f972bd1b2ac0177ab82734`),
+`lib/bio/appl/paml/yn00.rb` (SHA-256
+`17fc612d7db16c1035adc7979da1d611a667210fb0a6bc94f50e7b6b600649cb`),
+`lib/bio/appl/paml/yn00/report.rb` (SHA-256
+`bd7d8221c4272671781bf8f07a4405f30bb0b1ac804c0077da34cdb361678fff`),
+`lib/bio/appl/phylip/alignment.rb` (SHA-256
+`74ab9a941fc46def4555c416d5502eaf884d8fe7da4499b14a57df98c5d15ec2`),
+`lib/bio/appl/phylip/distance_matrix.rb` (SHA-256
+`24455644af9afe549c082972df362c5caa3d3eea3db29b2298f975a05d3c6626`),
+`lib/bio/appl/meme/mast.rb` (SHA-256
+`049a1b347bca7ab4da381faa5462a083b8179f1a9da0f78910d8257202545475`),
+`lib/bio/appl/meme/mast/report.rb` (SHA-256
+`76c792a5489122379fb2babc428df70a6dffcfb0c98c36ab84b4377a601d6ac7`),
+`lib/bio/appl/meme/motif.rb` (SHA-256
+`7176b41894d500bb58fb39b86ba1e71601b5d8edb4f0054347c6a529ae6e8e19`), and
+`lib/bio/appl/emboss.rb` (SHA-256
+`deb9645f09998c1f6f5dbef7a97a2e5fb491328634ab4d50f09b2f1afa8ec2e1`) were read at the pinned
+commit only to list the fields, defaults, and quirks to cover and the differences to document;
+the parsers are new code that reads each report's layout line by line, and the runners are
+built on `Bio::Command`. BioRuby's baseml and yn00 reports are empty classes, and it has no
+MEME report parser or EMBOSS report parser, so those parsers follow the programs' own output,
+checked against the fixtures below. The control-file defaults of `Bio::PAML::Codeml`,
+`Baseml`, and `Yn00` are the values BioRuby chose (parameter names and numbers, not code). Its
+tests `test/unit/bio/appl/paml/test_codeml.rb` (SHA-256
+`2655e4d54333730df3da5f2e8a50b6334372afeb1ef76ac4b9e5d4298cb6383a`),
+`test/unit/bio/appl/paml/codeml/test_rates.rb` (SHA-256
+`6ca9a122158df0a041e5bdadc966ad813e00a39003ee8cfa0b7e21a52fd536a6`),
+`test/unit/bio/appl/paml/codeml/test_report.rb` (SHA-256
+`e63b924619d50a7e31ac08b2c63396e7229259808af11d742f45e6f5c5a91a3b`),
+`test/unit/bio/appl/paml/codeml/test_report_single.rb` (SHA-256
+`5d7a42b3817bab81a0d90dd657aa1bb74e4fe4fb75501e63cd53f34bdcd99521`),
+`test/unit/bio/appl/meme/test_mast.rb` (SHA-256
+`950ddde79bcfdeb37c3c43cad0a2a60cab27df5539c1eb088f4411464808133e`),
+`test/unit/bio/appl/meme/test_motif.rb` (SHA-256
+`008a325ed4d51b674aceb8b04fc630a08858a6f19c7cf6fb4a98bc5b17b1f39d`), and
+`test/unit/bio/appl/meme/mast/test_report.rb` (SHA-256
+`60e9fcfe36ef69e95511954056361f86cbd8ca764552b7ccb8e57e7e95361473`) were read to inventory
+their cases (see [`coverage.md`](coverage.md#paml)); no test source is copied. BioRuby has no
+PHYLIP or EMBOSS tests. No Biopython or BioJava source was consulted.
+
+The other files in `spec/fixtures/paml/`, `spec/fixtures/phylip/`, `spec/fixtures/meme/`, and
+`spec/fixtures/emboss/` are original. Each directory's `invent.py` writes random (seeded)
+sequences, or variants of them made by point changes, insertions, and deletions, and its
+`generate.sh` runs the program on them in a container image pinned by digest, recording the
+program's version in `VERSION`: PAML 4.10.10
+(`quay.io/biocontainers/paml@sha256:0cc80584314881e9695926a4c0c83fa396dd9d261c8a7d67a27615bdf9ca259d`;
+the codon alignment itself is simulated by PAML's `evolver`), PHYLIP 3.697
+(`quay.io/biocontainers/phylip@sha256:567ca7014610bee983b4b773c14f95e3466e60edcb30e73d6296f586786768aa`),
+the MEME suite 5.5.9
+(`quay.io/biocontainers/meme@sha256:d7190afc62a2a1e2a050ab165274014b4d5a8ef559f8bbced405c57d2bf86353`),
+and EMBOSS 6.6.0
+(`quay.io/biocontainers/emboss@sha256:a9bf499a690de7950a3f553793ea45daa947c63946a43edaefdbcfb0e9960a97`).
+The program outputs carry no third-party data: their sequences are the invented ones, and
+their text is the programs' own report layout. The original files are, in `paml/`:
+`VERSION`, `aaml.rates`, `aaml.txt`, `baseml.rates`, `baseml.txt`, `codeml-m0.txt`,
+`codeml-m0m3.txt`, `codeml-m1m2.txt`, `codeml-m7m8.txt`, `codeml.ctl`, `codons.phy`,
+`generate.sh`, `invent.py`, `proteins.phy`, `species.tree`, `yn00.txt`; in `phylip/`:
+`VERSION`, `dna.boot.dist`, `dna.boot.phy`, `dna.dist`, `dna.interleaved.phy`,
+`dna.lower.dist`, `dna.sequential.phy`, `generate.sh`, `invent.py`, `protein.dist`,
+`protein.phy`; in `meme/`: `VERSION`, `dna.mast.txt`, `dna.meme.txt`, `dna.motifs.txt`,
+`dna.norc.mast.txt`, `generate.sh`, `invent.py`, `planted.tsv`, `protein.mast.txt`,
+`protein.meme.txt`, `proteins.fa`, `sequences.fa`; in `emboss/`: `VERSION`, `dna.fa`,
+`dna_end.fa`, `dnas.fa`, `generate.sh`, `invent.py`, `needle.endgaps.txt`, `needle.pair.txt`,
+`needle.txt`, `protein.fa`, `proteins.fa`, `revseq.fa`, `seqret.embl`, `transeq.fa`, `water.txt`.
+PAML and MEME reports print the time a run took and EMBOSS alignment reports the time of the
+run (`Rundate`), so regenerating changes only those lines.
+
 ## Imported files
 
 All checksums are SHA-256 of the exact upstream bytes. The selected BioRuby
@@ -209,7 +291,12 @@ must be checked again at release review.
 | `test/data/blast/b0002.faa.m7` | BioRuby BSDL option; the same search as XML, same data note. Same required notice files. | `spec/fixtures/blast/bioruby/b0002.faa.m7` | `bb7d1c37f92f8a36527c02efb6f6352294eb1acf688ea6caedb7b934f9817e8f` |
 | `test/data/blast/b0002.faa.m8` | BioRuby BSDL option; the same search as `-m 8` tabular. Same required notice files. | `spec/fixtures/blast/bioruby/b0002.faa.m8` | `6c329cdca78f16508223e98bcbe25cb26e96d8e24180439e1ca913034fd261e6` |
 | `test/data/blast/blastp-multi.m7` | BioRuby BSDL option; a `blastall` 2.2.18 XML report of E. coli K-12 proteins (GenBank AAC77338.1 to AAC77341.1, NCBI) against E. coli O157:H7 Sakai (BA000007, DDBJ), INSDC data without use restrictions. Same required notice files. | `spec/fixtures/blast/bioruby/blastp-multi.m7` | `c99e14d4bcb868f03515051dd8c0c32da98f580e22b9212425b6c775d6b8fa06` |
-
+| `test/data/paml/codeml/control_file.txt` | BioRuby BSDL option for the file; a codeml control file (parameter names and values, no sequence data). Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/paml/bioruby/control_file.txt` | `1dea05cfccc9947e7730d1997d3a4ddb7be6c18792b4d09e6b56460420567366` |
+| `test/data/paml/codeml/output.txt` | BioRuby BSDL option for the file; an AAML (codeml, PAML 4 June 2007) report on PAML's `abglobin.aa` example, five alpha and beta globin sequences printed in the report. The sequences come from PAML's example data; re-check their data rights at release review. Same required notice files. | `spec/fixtures/paml/bioruby/output.txt` | `aa4dfcbc3cbbf663558c2129d338285ca1d541a29ad0104c55765b552bfdb3f5` |
+| `test/data/paml/codeml/rates` | BioRuby BSDL option for the file; the codeml rates file of an AAML run on four yeast proteins (`FYDL177C`, `PYDL177C`, `MYDL177C`, `BYDL177C`, orthologues of S. cerevisiae YDL177C), whose alignment columns it prints. Re-check the data rights of the sequences at release review. Same required notice files. | `spec/fixtures/paml/bioruby/rates` | `613b284a3821ed6c1cc2f6f03db46b509cb045ac45763fe66e1ca7c0b15af081` |
+| `test/data/paml/codeml/models/results0-3.txt` | BioRuby BSDL option for the file; a codeml report (models M0 and M3) on six Phytophthora infestans coding sequences (`PITG_23253T0` to `PITG_23293T0`, Broad Institute T30-4 genome annotation), printed in the report. Re-check their data rights at release review. Same required notice files. | `spec/fixtures/paml/bioruby/results0-3.txt` | `b7689667764422c4c0c118e245cd88d58519482eb92debdf445f53b5db5ac154` |
+| `test/data/paml/codeml/models/results7-8.txt` | BioRuby BSDL option for the file; the same sequences under models M7 and M8, same data note. Same required notice files. | `spec/fixtures/paml/bioruby/results7-8.txt` | `37d4a57c457c55ac5e09b585c7020cdbb79a765833e85b41674c26aea9032f01` |
+| `test/data/meme/mast.out` | BioRuby BSDL option for the file; a MAST 4 hit list naming eleven PDB chains by NCBI identifier (for example `gi\|33357914\|pdb\|1P85\|M`), with motif numbers, positions, and p-values but no sequence. Same required notice files. | `spec/fixtures/meme/bioruby/mast.out` | `0b4335e26f7f1e3558443ed2d6c96e3f1403bda23599b41bfc54d403ad674222` |
 | `test/data/uniprot/P03589.uniprot` | UniProtKB/Swiss-Prot P03589 (entry version 78), CC BY 4.0 per BioRuby's `LEGAL` and the record's own `CC` notice; attribute the UniProt Consortium and link the license via [`NOTICE`](../NOTICE). Unmodified. | `spec/fixtures/uniprot/P03589.uniprot` | `d7ee59f00a3925284eeca7b526a402c9df32e9db47ea77d7e32bedbec9fd5729` |
 | `test/data/uniprot/P28907.uniprot` | UniProtKB/Swiss-Prot P28907 (entry version 213), CC BY 4.0 as above. Unmodified. | `spec/fixtures/uniprot/P28907.uniprot` | `23fb46703635e35499c4f6aee93fb5e221394f176ec4ee2753ea7f591d116604` |
 | `test/data/uniprot/P49144.uniprot` | UniProtKB/Swiss-Prot P49144 (entry version 127), CC BY 4.0 as above. Unmodified. | `spec/fixtures/uniprot/P49144.uniprot` | `2ea799f5c09ad8a8a532776fc157aa60101bfe3b5dd9e73ad312cda4f2af8b9e` |
@@ -463,7 +550,8 @@ upstream record.
    lines, edit headers, or strip trailing whitespace. Preserve required license
    and copyright text in `NOTICE` and `LICENSES/`, and link it from the row.
 5. Verify each destination against its recorded checksum (`sha256sum
-   spec/fixtures/fasta/* spec/fixtures/ncbi/* spec/fixtures/fastq/* spec/fixtures/genbank/* spec/fixtures/embl/* spec/fixtures/uniprot/*` for the current set). Add the upstream test case to
+   spec/fixtures/fasta/* spec/fixtures/ncbi/* spec/fixtures/fastq/* spec/fixtures/genbank/* spec/fixtures/embl/* spec/fixtures/uniprot/*
+   spec/fixtures/blast/bioruby/* spec/fixtures/paml/bioruby/* spec/fixtures/meme/bioruby/*` for the current set). Add the upstream test case to
    the [coverage table](coverage.md) with `passed`, `adapted`,
    `unsupported`, or `deferred` and a reason. Add Crystal boundary specs as the
    relevant parser or writer is implemented. Keep network specs tagged

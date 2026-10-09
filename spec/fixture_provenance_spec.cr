@@ -111,3 +111,30 @@ describe "BLAST fixture provenance" do
     files.each { |name| manifest.should contain("`#{name}`") }
   end
 end
+
+describe "PAML, PHYLIP, MEME, and EMBOSS fixture provenance" do
+  it "matches every BioRuby file to its row and checksum in LICENSES/provenance.md" do
+    manifest = File.read(File.expand_path("../LICENSES/provenance.md", __DIR__))
+    {"paml" => {"test/data/paml/codeml", ["control_file.txt", "output.txt", "rates", "results0-3.txt", "results7-8.txt"]},
+     "meme" => {"test/data/meme", ["mast.out"]}}.each do |directory, (upstream, expected)|
+      rows = manifest.scan(%r{^\| `#{upstream}/(?:models/)?([^`]+)` \|.*\| `spec/fixtures/#{directory}/bioruby/\1` \| `([0-9a-f]{64})` \|$}m)
+        .to_h { |match| {match[1], match[2]} }
+      files = Dir.children(File.join(FIXTURES_ROOT, directory, "bioruby")).sort
+
+      files.should eq(expected)
+      rows.keys.sort!.should eq(files)
+      files.each do |name|
+        Digest::SHA256.hexdigest(File.read(fixture_path(directory, "bioruby", name))).should eq(rows[name])
+      end
+    end
+  end
+
+  it "lists every original fixture in LICENSES/provenance.md" do
+    manifest = File.read(File.expand_path("../LICENSES/provenance.md", __DIR__))
+    %w[paml phylip meme emboss].each do |directory|
+      files = Dir.children(File.join(FIXTURES_ROOT, directory)).reject(&.== "bioruby")
+      files.should_not be_empty
+      files.each { |name| manifest.should contain("`#{name}`") }
+    end
+  end
+end

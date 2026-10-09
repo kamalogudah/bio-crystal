@@ -1,0 +1,82 @@
+########################################
+# Program: needle
+# Rundate: Thu  8 Oct 2026 19:53:10
+# Commandline: needle
+#    -asequence protein.fa
+#    -bsequence proteins.fa
+#    -gapopen 10
+#    -gapextend 0.5
+#    -auto
+#    -stdout
+# Align_format: srspair
+# Report_file: stdout
+########################################
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: protA
+# 2: protB1
+# Matrix: EBLOSUM62
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 131
+# Identity:      96/131 (73.3%)
+# Similarity:   101/131 (77.1%)
+# Gaps:          15/131 (11.5%)
+# Score: 470.5
+# 
+#
+#=======================================
+
+protA              1 MQ----ACACVTDIPCGIVVIDYVMQEV--FDMKYWRYDLEDPRVMDLYC     44
+                     ||    |||||||||||||||.||..|.  :||||||||||.|||||| |
+protB1             1 MQKNRFACACVTDIPCGIVVIFYVQAETPPYDMKYWRYDLEQPRVMDL-C     49
+
+protA             45 ALFPMWTFQRDLTCPTKD-IMHCE---NQTCSGMQGSSHYDPDWTDAMGI     90
+                     ||||.| ||.||||||.: :||||   |||||.|||  |||||||..|||
+protB1            50 ALFPAW-FQYDLTCPTGEVVMHCEDYSNQTCSLMQG--HYDPDWTANMGI     96
+
+protA             91 FKSRKAFIQARWA-IECGAFHQGSAHYVWLG    120
+                     .||||.||:|||| ||||||||.||||.|:|
+protB1            97 CKSRKTFIKARWALIECGAFHQYSAHYYWIG    127
+
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: protA
+# 2: protB2
+# Matrix: EBLOSUM62
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 160
+# Identity:      59/160 (36.9%)
+# Similarity:    69/160 (43.1%)
+# Gaps:          51/160 (31.9%)
+# Score: 133.0
+# 
+#
+#=======================================
+
+protA              1 MQACA-CVTDI-----PCGIVVIDYV---MQEVFDMKYWRYDLEDPRVMD     41
+                     |.|.| |.|.:     .||||:||||   .|||.:..    |..||||..
+protB2             1 MHAQAGCRTAVEWIKCECGIVMIDYVDDPQQEVDNYN----DERDPRVGR     46
+
+protA             42 LYCALFPM--WTFQRD-LTCPTK--DIMHCEN-QTCS----GMQ-GSSHY     80
+                     | .|||.|  |.|||| ||.||.  |:.|..| ||.:    ||. ||:::
+protB2            47 L-MALFAMWHWVFQRDWLTLPTVFIDMPHVPNCQTSATFDQGMNVGSAYF     95
+
+protA             81 D---PDWTDAMGIFKSRKAFIQARWAIECGAFHQGSAHYVWLG-------    120
+                     .   ..|||.||.|| ||.|||     :|.....|:.....|.       
+protB2            96 FFVLAYWTDHMGNFK-RKPFIQ-----KCARNPSGAQEPRILDHQPFAKV    139
+
+protA            120 ----------    120
+                               
+protB2           140 AHVATHWEQL    149
+
+
+#---------------------------------------
+#---------------------------------------

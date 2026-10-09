@@ -1,0 +1,86 @@
+########################################
+# Program: water
+# Rundate: Thu  8 Oct 2026 19:53:11
+# Commandline: water
+#    -asequence dna.fa
+#    -bsequence dnas.fa
+#    -gapopen 10
+#    -gapextend 0.5
+#    -auto
+#    -stdout
+# Align_format: srspair
+# Report_file: stdout
+########################################
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: dnaA
+# 2: dnaB1
+# Matrix: EDNAFULL
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 176
+# Identity:     130/176 (73.9%)
+# Similarity:   130/176 (73.9%)
+# Gaps:          30/176 (17.0%)
+# Score: 476.0
+# 
+#
+#=======================================
+
+dnaA               1 TCATCGGAGTC-GAGTGACCCTCCC--------TAAACGCCCACGGTC--     39
+                     ||.||||||.| |.||||.||||||        ||||| |.|.|.|||  
+dnaB1              1 TCGTCGGAGACGGGGTGAACCTCCCGGCATCTTTAAAC-CTCGCCGTCAT     49
+
+dnaA              40 -------CAA-GCATAGGTGGACCTGGTGAGTACAGACA-ACT---TGGT     77
+                            ||| |||||||||||||||||.||||||||.| |||   ||||
+dnaB1             50 GAGTTCTCAAGGCATAGGTGGACCTGGTCAGTACAGAGACACTTTATGGT     99
+
+dnaA              78 TGAAAACTCCATAGCACTTACTGGAGGGTAGCTGG-CCCTAACGG----T    122
+                     |.||||||||||||||||||||||||.||| |||| ||||.||||    |
+dnaB1            100 TCAAAACTCCATAGCACTTACTGGAGCGTA-CTGGCCCCTCACGGATCTT    148
+
+dnaA             123 AAGTCGTCAAAATTTTGAAGTTACTA    148
+                     |||||||||.|||||.||||.|.|||
+dnaB1            149 AAGTCGTCATAATTTCGAAGATGCTA    174
+
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: dnaA
+# 2: dnaB2
+# Matrix: EDNAFULL
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 174
+# Identity:     111/174 (63.8%)
+# Similarity:   111/174 (63.8%)
+# Gaps:          43/174 (24.7%)
+# Score: 301.5
+# 
+#
+#=======================================
+
+dnaA               1 TCAT--CGGAGTCGAGTGACCCTCCCTAAACGCCCAC-GGTCCAAGCATA     47
+                     ||||  ||||..|||||| .|||||||..|.||||.| ||||| |||| |
+dnaB2              1 TCATGGCGGATCCGAGTG-GCCTCCCTCTAAGCCCTCGGGTCC-AGCA-A     47
+
+dnaA              48 GGTGGACCTGGTGA---------GTACAGACAACTT--GGTTGAAAACTC     86
+                     ||..||.| |||.|         ||||     ||||  |||||  |||||
+dnaB2             48 GGACGAGC-GGTAATTGTATATGGTAC-----ACTTGCGGTTG--AACTC     89
+
+dnaA              87 CATAGCACTTACTGGAGGGTAGCTG-GC--CCTA--------ACGGTAAG    125
+                       ||||.|....|||||||||||.| ||  ||||        ||||||||
+dnaB2             90 --TAGCGCAGGATGGAGGGTAGCCGCGCAACCTAGACAGTGGACGGTAAG    137
+
+dnaA             126 TCG-TCAAAATTTTGAAGTTACTA    148
+                     ||| ||||    ||.|.||.||||
+dnaB2            138 TCGTTCAA----TTTATGTGACTA    157
+
+
+#---------------------------------------
+#---------------------------------------

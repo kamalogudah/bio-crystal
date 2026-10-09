@@ -1,0 +1,145 @@
+
+Estimated rates for sites from AAML.
+((((alpha: 0.086105, beta: 0.363182): 0.189467, gamma: 0.742846): 0.000004, delta: 0.365737): 0.000004, epsilon: 0.379115, zeta: 0.322117);
+
+Frequencies and rates for categories (K=4)
+rate:  0.00151  0.05648  0.47002  3.47199
+freq:  0.25000  0.25000  0.25000  0.25000
+
+   Site  Freq   Data    Rate (posterior mean & category)
+
+      1     2  AAAAAA    0.088     1
+      2     5  IIIIII    0.077     1
+      3     5  RRRRRR    0.104     1
+      4     4  QQQQQQ    0.069     1
+      5     1  AADTAA    1.072     3
+      6     3  TTTTTT    0.084     1
+      7     4  QQQQQQ    0.069     1
+      8     5  NNNNNN    0.077     1
+      9     9  LLLLLL    0.112     1
+     10     1  GRGGGG    1.052     3
+     11     1  HNSDRT    3.460     4
+     12     3  TTTTTT    0.084     1
+     13     1  LPRSLL    3.353     4
+     14     3  YYYYYY    0.107     1
+     15     2  AAAAAA    0.088     1
+     16     1  AVAAAA    0.382     3
+     17     1  KEKKKK    0.343     3
+     18     4  EEEEEE    0.095     1
+     19     5  RRRRRR    0.104     1
+     20     1  KIKKNK    0.576     3
+     21     5  NNNNNN    0.077     1
+     22     5  NNNNNN    0.077     1
+     23     1  PPSSSS    0.401     3
+     24     1  GGDGSG    2.590     4
+     25     1  VVNLLP    3.400     4
+     26     1  LLALLS    2.573     4
+     27     9  LLLLLL    0.112     1
+     28     3  TTTTTT    0.084     1
+     29     5  NNNNNN    0.077     1
+     30     1  YVSHNY    3.439     4
+     31     9  LLLLLL    0.112     1
+     32     6  SSSSSS    0.077     1
+     33     3  YYYYYY    0.107     1
+     34     1  MIQDND    3.429     4
+     35     5  RRRRRR    0.104     1
+     36     1  FDNVAV    3.464     4
+     37     9  LLLLLL    0.112     1
+     38     3  MMMMMM    0.070     1
+     39     1  CCGFCC    2.991     4
+     40     1  PIPPLP    2.846     4
+     41     2  DDDDDD    0.094     1
+     42     4  QQQQQQ    0.069     1
+     43     1  LLRPLV    3.324     4
+     44     1  QLFTPP    3.463     4
+     45     4  EEEEEE    0.095     1
+     46     1  KKKKKK    0.071     1
+     47     2  GGGGGG    0.157     1
+     48     1  VVVVAV    0.393     3
+     49     5  IIIIII    0.077     1
+     50     1  AIMGVV    3.397     4
+     51     4  EEEEEE    0.095     1
+     52     1  RRQRRG    1.328     3
+     53     9  LLLLLL    0.112     1
+     54     5  NNNNNN    0.077     1
+     55     4  EEEEEE    0.095     1
+     56     1  LLSFCS    3.344     4
+     57     1  EEVEEE    0.475     3
+     58     1  KEARER    3.442     4
+     59     2  DDDDDD    0.094     1
+     60     1  TTKIIV    2.859     4
+     61     1  VADVVV    1.589     3
+     62     9  LLLLLL    0.112     1
+     63     9  LLLLLL    0.112     1
+     64     4  HHHHHH    0.086     1
+     65     5  RRRRRR    0.104     1
+     66     3  CCCCCC    0.154     1
+     67     3  YYYYYY    0.107     1
+     68     1  RCLPTP    3.462     4
+     69     1  RNGANM    3.468     4
+     70     3  CCCCCC    0.154     1
+     71     3  VVVVVV    0.086     1
+     72     9  LLLLLL    0.112     1
+     73     6  SSSSSS    0.077     1
+     74     1  LLLLFA    2.154     4
+     75     2  FFFFFF    0.107     1
+     76     4  HHHHHH    0.086     1
+     77     5  IIIIII    0.077     1
+     78     5  RRRRRR    0.104     1
+     79     1  GGGGRG    1.053     3
+     80     2  GGGGGG    0.157     1
+     81     1  RLLLLL    0.692     3
+     82     3  MMMMMM    0.070     1
+     83     1  RRRRRC    0.523     3
+     84     1  NNEDEL    3.193     4
+     85     3  VVVVVV    0.086     1
+     86     1  SYGDES    3.446     4
+     87     1  GFNVAG    3.467     4
+     88     4  HHHHHH    0.086     1
+     89     1  HHHRHH    0.388     3
+     90     3  VVVVVV    0.086     1
+     91     3  MMMMMM    0.070     1
+     92     4  HHHHHH    0.086     1
+     93     2  WWWWWW    0.144     1
+     94     6  SSSSSS    0.077     1
+     95     1  MMMIMM    0.341     3
+     96     1  TIPTTT    0.966     3
+     97     2  WWWWWW    0.144     1
+     98     4  QQQQQQ    0.069     1
+     99     1  PPPPPP    0.133     1
+    100     3  CCCCCC    0.154     1
+    101     1  ATAGYA    2.815     4
+    102     1  PMLPPQ    3.393     4
+    103     5  IIIIII    0.077     1
+    104     6  SSSSSS    0.077     1
+    105     6  SSSSSS    0.077     1
+    106     1  MMRRGA    3.259     4
+    107     1  TTTATT    0.379     3
+    108     1  VVVVVA    0.392     3
+    109     9  LLLLLL    0.112     1
+    110     1  WWRWLW    2.409     4
+    111     1  TAFCRS    3.465     4
+    112     1  CCCSCC    0.863     3
+    113     6  SSSSSS    0.077     1
+    114     5  IIIIII    0.077     1
+    115     1  NTSIVT    3.324     4
+    116     1  HHHHHQ    0.376     3
+    117     2  FFFFFF    0.107     1
+    118     1  SSYRPV    3.446     4
+    119     1  VQIPLR    3.469     4
+    120     1  RRGPWP    3.424     4
+    121     1  RCWQWG    3.463     4
+    122     1  EKGGDG    3.301     4
+    123     1  SHDHHP    3.127     4
+    124     1  ATKASS    3.263     4
+    125     1  EQNSTR    3.453     4
+    126     1  PPRPPP    0.877     3
+    127     1  SRRRRK    1.359     3
+    128     1  CCYCCC    1.142     3
+    129     1  LLLPIL    1.966     4
+    130     1  RRKQRQ    1.998     4
+
+lnL =  -1144.936553
+
+mean(r^)=   1.1058  var(r^)=   1.8807
+Accuracy of rate prediction: corr(r^,r) =   0.6656

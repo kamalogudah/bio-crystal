@@ -1,0 +1,48 @@
+########################################
+# Program: needle
+# Rundate: Thu  8 Oct 2026 19:53:11
+# Commandline: needle
+#    -asequence dna_end.fa
+#    -bsequence dna.fa
+#    -gapopen 10
+#    -gapextend 0.5
+#    -endweight
+#    -auto
+#    -stdout
+# Align_format: srspair
+# Report_file: stdout
+########################################
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: dnaEnd
+# 2: dnaA
+# Matrix: EDNAFULL
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 150
+# Identity:      30/150 (20.0%)
+# Similarity:    30/150 (20.0%)
+# Gaps:         120/150 (80.0%)
+# Score: 80.5
+# 
+#
+#=======================================
+
+dnaEnd             0 --------------------------------------------------      0
+                                                                       
+dnaA               1 TCATCGGAGTCGAGTGACCCTCCCTAAACGCCCACGGTCCAAGCATAGGT     50
+
+dnaEnd             0 --------------------------------------------------      0
+                                                                       
+dnaA              51 GGACCTGGTGAGTACAGACAACTTGGTTGAAAACTCCATAGCACTTACTG    100
+
+dnaEnd             1 --------------------GTAAGTCGTCAAAATTTTGAAGTTACTAAG     30
+                                         ||||||||||||||||||||||||||||||
+dnaA             101 GAGGGTAGCTGGCCCTAACGGTAAGTCGTCAAAATTTTGAAGTTACTAAG    150
+
+
+#---------------------------------------
+#---------------------------------------

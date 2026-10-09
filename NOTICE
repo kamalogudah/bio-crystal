@@ -83,5 +83,15 @@ reports search E. coli thrA, whose definition line is KEGG GENES annotation
 text (eco:b0002); blastp-multi.m7 searches NCBI GenBank and DDBJ protein
 records (INSDC data, without restriction on use or distribution).
 
+The PAML files in spec/fixtures/paml/bioruby/ (control_file.txt,
+output.txt, rates, results0-3.txt, and results7-8.txt) and the MAST hit
+list in spec/fixtures/meme/bioruby/ (mast.out) are copied byte-for-byte
+from BioRuby's test/data/paml/codeml/ and test/data/meme/ at the same
+commit, under the same BSDL option. They are output of PAML (codeml) and
+MAST. The codeml reports print the sequences analysed: PAML's abglobin
+example (alpha and beta globins), four yeast YDL177C orthologues, and six
+Phytophthora infestans coding sequences (Broad Institute T30-4
+annotation). The hit list names PDB chains by NCBI identifier.
+
 See LICENSES/provenance.md for source links, exact per-file checksums, and
 the release review requirement for the underlying sequence data.
