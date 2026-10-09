@@ -420,6 +420,46 @@ Specs: [`paml_spec.cr`](spec/bio/paml_spec.cr), [`paml/bioruby_spec.cr`](spec/bi
 [`paml/runner_spec.cr`](spec/bio/paml/runner_spec.cr), [`phylip_spec.cr`](spec/bio/phylip_spec.cr),
 [`meme_spec.cr`](spec/bio/meme_spec.cr), [`emboss_spec.cr`](spec/bio/emboss_spec.cr).
 
+## Remote services: NCBI E-utilities
+
+`Bio::NCBI::REST` is the E-utilities client and `Bio::PubMed` builds on it. Both are separate
+requires (`bio-crystal/bio/ncbi`, `bio-crystal/bio/pubmed`), not part of `require
+"bio-crystal"`, because `HTTP::Client` links OpenSSL and the responses are read with libxml2.
+Later web clients (TogoWS, EBI dbfetch) follow the same rules.
+
+- **Requests.** Every request is a form-encoded POST carrying `tool`, `email` (when known), and
+  `api_key` (when set); defaults come from `Bio::NCBI.default_email`/`default_tool`/
+  `default_api_key`, which read `NCBI_EMAIL` and `NCBI_API_KEY` at startup. Options without a
+  keyword argument go in `params:`; a key the method sets itself raises `ArgumentError`. ID lists
+  are sent in batches and an empty list sends nothing.
+- **Rate limit.** 3 requests per second without an API key and 10 with one, through a
+  `RateLimiter` shared by every client in the process that uses the same key, so concurrent
+  fibers stay within NCBI's limit together. Retries wait for it too.
+- **Retries.** No response (`Bio::NCBI::Transport::Error`) and HTTP 429, 500, 502, 503, and 504
+  are retried `max_retries` times (3), waiting `Retry-After` seconds when sent, else
+  `retry_delay` (1 s) doubled per attempt, capped at `max_retry_delay` (1 min). Other statuses
+  are not retried.
+- **Errors.** A failed request raises `Bio::NetworkError` with `url` (the request as a URL,
+  `api_key` redacted, values over 100 characters shortened), `status_code` (`nil` without a
+  response, 200 for an `<ERROR>` NCBI reports in a successful XML response), `server_message`
+  (the JSON `error`, the `<ERROR>` texts, or the start of an HTML page), `attempts`, and the
+  transport error as `cause`. ESummary logs the IDs it has no summary for as warnings on
+  `bio.ncbi` and raises only when it returns no summary at all. A response that is not the
+  expected XML raises `Bio::ParseError` with format `E-utilities XML`; external DTDs are never
+  loaded.
+- **Results.** Typed values (`SearchResult`, `DbInfo`, `DocSum`, `LinkSet`, `History`); IDs are
+  strings. A `History` names its database, and passing it with another raises `ArgumentError`.
+- **MEDLINE.** `Bio::MEDLINE` (in `require "bio-crystal"`) reads the MEDLINE display format
+  strictly: a line that is neither a `TAG - value` field nor an indented continuation raises
+  `Bio::ParseError` with format `MEDLINE`, the line number, and the PMID. Missing fields are
+  `nil` or empty arrays. `Bio::MEDLINE::Reader` streams blank-line separated records.
+- **Tests.** The default specs never reach NCBI: `ReplayTransport` replays the responses in
+  `spec/fixtures/eutils` (recorded by its `record.sh`) and checks each request's form, and
+  `FakeClock` checks rate limits and backoff without sleeping. Live specs use `network_it`.
+
+Specs: [`ncbi/rest_spec.cr`](spec/bio/ncbi/rest_spec.cr), [`pubmed_spec.cr`](spec/bio/pubmed_spec.cr),
+[`db/medline_spec.cr`](spec/bio/db/medline_spec.cr).
+
 ## Sequence ownership and lifetimes
 
 - `Bio::Sequence`, the strings it holds, and its lists (features, references, quality scores,

@@ -18,7 +18,7 @@ roadmap is planned, not implemented.
 | Area | Public API | Status |
 | --- | --- | --- |
 | Namespace and version | `Bio`, `Bio::VERSION` | available |
-| Errors | `Bio::Error`, `Bio::ParseError`, `Bio::FormatDetectionError`, `Bio::NetworkError`, `Bio::CommandError` | available |
+| Errors | `Bio::Error`, `Bio::ParseError`, `Bio::FormatDetectionError`, `Bio::NetworkError` (URL, status, server message, attempts), `Bio::CommandError` | available |
 | Upstream provenance | [`LICENSES/provenance.md`](LICENSES/provenance.md), [`NOTICE`](NOTICE) | available |
 | Sequence record | `Bio::Sequence` (residues, identifiers, accessions, organism, features, references, database links, quality scores, topology; slicing, `subseq`, `window_search`, `composition`, `total`, `randomize`, `splice`, complements, translation) | available |
 | Coordinates | `Bio::Span`, `Bio::Strand`, `Bio::Topology` (zero-based, half-open; one-based conversion) | available |
@@ -47,6 +47,8 @@ roadmap is planned, not implemented.
 | PHYLIP | `Bio::Phylip::PhylipFormat` and `AlignmentReader` (interleaved and sequential, strict or relaxed names, bootstrap replicates), `Bio::Phylip::DistanceMatrix` and `DistanceMatrixReader` (square and triangular, written as dnadist); no runner (PHYLIP programs are interactive) | available |
 | MEME suite | `Bio::Meme::MotifFile` (MEME text reports and the minimal motif format: probability matrices, statistics, sites), `Bio::Meme::Mast::Report` (MAST 4 and 5 hit lists), `Bio::Meme::Mast` runner; MEME XML/HTML, FIMO, Tomtom, and a MEME runner not yet | available |
 | EMBOSS | `Bio::EMBOSS.run`, `seqret`, `entret`, `revseq`, `transeq`, `needle`, `water` through `Bio::Command`; `Bio::EMBOSS::PairwiseReport` (`srspair` and `pair` alignment reports); other report formats not yet | available |
+| NCBI E-utilities | `Bio::NCBI::REST` in `bio-crystal/bio/ncbi` (EInfo, ESearch with paging, EFetch, ESummary, ELink, EPost; history server `WebEnv`/`query_key`; `email`, `tool`, and API key; shared rate limit of 3 or 10 requests per second; retries with backoff and `Retry-After`; HTTP errors as `Bio::NetworkError`) | available |
+| PubMed and MEDLINE | `Bio::PubMed` in `bio-crystal/bio/pubmed` (search, count, fetch by PMID or history into `Bio::MEDLINE`, text, XML, or `Bio::Reference`), `Bio::MEDLINE` and `Bio::MEDLINE::Reader` (MEDLINE display format, `#reference`) | available |
 | Other BioRuby modules | — | planned for 0.4.0 to 1.x; see `plan.md` §4 |
 | Biopython / BioJava additions | — | planned for 2.x; see `plan.md` §5 |
 
@@ -625,6 +627,36 @@ Bio::EMBOSS.transeq(Bio::Sequence.new("ATGGCCAAGTAA", entry_id: "orf1")).first.s
 `CONTRACTS.md` lists the coordinate conventions of each report, and each module's docs the
 differences from BioRuby.
 
+### NCBI E-utilities and PubMed
+
+The E-utilities client and PubMed link OpenSSL and libxml2, so they are separate requires.
+Requests are rate limited (3 per second, or 10 with an API key, shared by every client in the
+process), retried on HTTP 429 and 5xx with backoff, and failures raise `Bio::NetworkError`
+with the request URL (API key redacted), status, and NCBI's message.
+
+```crystal
+require "bio-crystal/bio/pubmed"
+
+Bio::NCBI.default_email = "me@example.org" # or set NCBI_EMAIL; NCBI_API_KEY sets the key
+pubmed = Bio::PubMed.new
+pubmed.count("bioruby")                         # => 8
+pmids = pubmed.esearch("bioruby", limit: 5)     # => ["31278684", ...]
+pubmed.efetch(pmids).each { |record| puts "#{record.pmid}\t#{record.title}" }
+pubmed.references(["20739307"]).first.pages     # => "2617-2619"
+
+ncbi = Bio::NCBI::REST.new
+result = ncbi.esearch("nuccore", "Mycoplasma genitalium[orgn] AND complete genome", retmax: 0, use_history: true)
+ncbi.efetch("nuccore", result.history.not_nil!, rettype: "fasta", batch_size: 50) { |chunk| print chunk }
+ncbi.esummary("pubmed", [20739307]).first["Title"].value # => "BioRuby: bioinformatics software ..."
+ncbi.elink("pubmed", [20739307], db: "pmc").first.ids_for("pubmed_pmc") # => ["2951089"]
+```
+
+`Bio::MEDLINE` itself has no network dependency and is part of `require "bio-crystal"`:
+
+```crystal
+Bio::MEDLINE::Reader.open("pubmed.txt") { |reader| reader.each { |record| p record.reference } }
+```
+
 ### Errors
 
 ```crystal
@@ -677,6 +709,9 @@ Benchmark method and recorded results are in [`bench/README.md`](bench/README.md
   block and closes it afterwards.
 - `network_it "description" { ... }`: an example tagged `network`. It stays pending unless
   `BIO_NETWORK=1` is set, so a plain `crystal spec` never touches the network.
+- `ReplayTransport`, `FakeClock`, and `replay_client`: an E-utilities client that answers from
+  the recorded responses in `spec/fixtures/eutils` (re-recorded by its `record.sh`) and checks
+  rate limits and backoff on a fake clock, without sleeping or touching the network.
 
 ## Contributing
 

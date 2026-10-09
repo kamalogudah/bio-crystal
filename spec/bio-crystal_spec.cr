@@ -38,6 +38,16 @@ describe Bio::NetworkError do
     error.status_code.should eq(503)
     error.message.to_s.should contain("HTTP 503")
   end
+
+  it "retains the server's message, the attempts, and the cause" do
+    cause = IO::TimeoutError.new("read timed out")
+    error = Bio::NetworkError.new("Request failed", url: "https://example.org", status_code: 429,
+      server_message: "API rate limit exceeded", attempts: 4, cause: cause)
+
+    {error.server_message, error.attempts, error.cause}.should eq({"API rate limit exceeded", 4, cause})
+    error.message.should eq("Request failed (URL https://example.org, HTTP 429, 4 attempts, server: API rate limit exceeded)")
+    Bio::NetworkError.new("Request failed", attempts: 1).message.should eq("Request failed")
+  end
 end
 
 describe Bio::CommandError do

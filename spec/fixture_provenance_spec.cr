@@ -138,3 +138,25 @@ describe "PAML, PHYLIP, MEME, and EMBOSS fixture provenance" do
     end
   end
 end
+
+describe "NCBI E-utilities fixture provenance" do
+  it "matches every recorded response to its row and checksum in LICENSES/provenance.md" do
+    manifest = File.read(File.expand_path("../LICENSES/provenance.md", __DIR__))
+    rows = manifest.scan(%r{^\| `([^`]+)` \|.*\| `spec/fixtures/eutils/\1` \| `([0-9a-f]{64})` \|$}m)
+      .to_h { |match| {match[1], match[2]} }
+    files = Dir.children(File.join(FIXTURES_ROOT, "eutils")).reject("record.sh").sort!
+
+    files.size.should eq(21)
+    rows.keys.sort!.should eq(files)
+    files.each do |name|
+      Digest::SHA256.hexdigest(File.read(fixture_path("eutils", name))).should eq(rows[name])
+    end
+  end
+
+  it "keeps no MEDLINE abstract and no client address" do
+    Dir.glob(File.join(FIXTURES_ROOT, "eutils", "*.txt")).each do |path|
+      File.read(path).scan(/^(?:AB|OAB) *- ([^\n]*)$/m).map(&.[1]).uniq!.should eq(["(Abstract omitted from this fixture; see PubMed.)"])
+    end
+    File.read(fixture_path("eutils", "http429.json")).should contain(%("api-key":"192.0.2.1"))
+  end
+end

@@ -563,7 +563,7 @@ written for this shard, so the default suite needs no external bioinformatics bi
 | --- | --- | --- | --- |
 | `test/functional/bio/test_command.rb` | Running programs: arguments, standard input, working directory; temporary directories | adapted (partial) | [`command_spec.cr`](../spec/bio/command_spec.cr); per-case status below. |
 | `test/unit/bio/test_command.rb` | Shell escaping, command-line strings, CGI parameters | unsupported | No command is passed through a shell, so there is nothing to escape; per-case status below. |
-| `test/network/bio/test_command.rb` | `read_uri`, `start_http`, `new_http`, `post_form`, `post` | deferred | HTTP helpers belong with the network clients (`Bio::NetworkError`), not the process runner. |
+| `test/network/bio/test_command.rb` | `read_uri`, `start_http`, `new_http`, `post_form`, `post` | unsupported | Crystal's `HTTP::Client` covers these; the network clients post through `Bio::NCBI::Transport` (see [NCBI E-utilities](#ncbi-e-utilities-pubmed-and-medline)), not the process runner. |
 
 ### `test_command.rb` cases
 
@@ -578,7 +578,7 @@ written for this shard, so the default suite needs no external bioinformatics bi
 | `FuncTestCommandBackports#test_remove_entry_secure`, `test_mktmpdir_with_block`, `test_mktmpdir_without_block`, `FuncTestCommandTmpdir` (all 4) | deferred | Temporary directories are not part of the runner. `Bio::PAML::Runner`, the first wrapper that needs one, makes and removes its own ([`paml/runner_spec.cr`](../spec/bio/paml/runner_spec.cr) "leaves no temporary directory behind"); a public helper waits for a second user. |
 | `TestCommand#test_command_constants`, `test_escape_shell*`, `test_make_command_line*` | unsupported | No shell strings are built. `Bio::CommandError#message` shows the command with `Process.quote` for display only. |
 | `TestCommand#test_safe_command_line_array*` | unsupported | `Process.new` takes the program and arguments separately, so a one-element command needs no rewriting; `argv[0]` cannot be set. |
-| `TestCommand#test_make_cgi_params_*` | deferred | CGI parameter encoding belongs with the network clients (see `test/network/bio/test_command.rb`). |
+| `TestCommand#test_make_cgi_params_*` | unsupported | `URI::Params` encodes form bodies; `Bio::NCBI::REST` builds its requests with it. |
 
 ### External program boundary specs
 
@@ -833,6 +833,76 @@ The runner's specs check argument arrays (shell metacharacters stay literal), pr
 reserved options, addresses that look like options, standard input for seqret, revseq, and
 transeq, that EMBOSS's recorded revseq and transeq output matches bio-crystal's own reverse
 complement and translation, needle and water defaults, and failures.
+
+## NCBI E-utilities, PubMed, and MEDLINE
+
+Read at the pinned BioRuby commit; no test source or data copied. BioRuby has no tests for
+`lib/bio/io/ncbirest.rb`; its PubMed tests are network tests. The specs restate every case on
+responses recorded from NCBI for this shard ([`spec/fixtures/eutils/`](../spec/fixtures/eutils);
+see [`provenance.md`](provenance.md)) through a replaying transport, and repeat the PubMed
+cases live in examples tagged `network`.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| (none) | `Bio::NCBI::REST`: `einfo`, `esearch`, `esearch_count`, `efetch`, the `ESearch` and `EFetch` shortcut modules | no upstream tests | [`ncbi/rest_spec.cr`](../spec/bio/ncbi/rest_spec.cr). The shortcut modules (`ESearch.nucest`, `EFetch.protein`, ...) are unsupported: pass the database and `rettype`. |
+| `test/network/bio/io/test_pubmed.rb` | `Bio::PubMed`: `esearch`, `efetch`, `search`, `query`, `pmfetch` as instance and class methods | adapted (partial) | [`pubmed_spec.cr`](../spec/bio/pubmed_spec.cr), offline and `network`; per-case status [below](#test_pubmedrb). |
+| `test/unit/bio/db/test_medline.rb` | `Bio::MEDLINE` fields, authors, `reference` | adapted | [`db/medline_spec.cr`](../spec/bio/db/medline_spec.cr); per-case status [below](#test_medlinerb). |
+
+### `test_pubmed.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_esearch` | adapted | "returns PMIDs as strings" and the live "searches, counts, and pages": PMIDs are integer strings. |
+| `test_esearch_count` | adapted | `#count`, which sends `rettype=count`. |
+| `test_esearch_retmax_retstart` | adapted | Live: `search(retstart:, retmax:)` pages are disjoint and cover 35 PMIDs. Offline, `REST#esearch_ids` pages are checked request by request ([`ncbi/rest_spec.cr`](../spec/bio/ncbi/rest_spec.cr) "#esearch_ids"). |
+| `test_efetch`, `test_efetch_str`, `test_efetch_multiple` | adapted | "parses one MEDLINE record per PMID, given as strings or integers": `efetch` returns `Bio::MEDLINE` records rather than their text (`efetch_text` gives the text). |
+| `test_efetch_single_xml`, `test_efetch_multiple_xml` | adapted | `efetch_xml` asks for `retmode=xml` and returns one `PubmedArticleSet` per batch. |
+| `test_search` | adapted | `search` returns a `Bio::NCBI::SearchResult` page of 20 PMIDs by default, as BioRuby's 20-ID `search` did. |
+| `test_query`, `test_query_single_str`, `test_query_multiple`, `test_pmfetch`, `test_pmfetch_str` | unsupported | Deprecated in BioRuby in favour of `efetch`; `efetch_text(pmids).join("\n")` gives the same text. |
+| `FuncTestPubmedClassMethod` (all of the above as class methods) | unsupported | No class-method forms: a `Bio::PubMed` holds its client, whose email, key, and rate limiter it uses. |
+
+### `test_medline.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestMEDLINE_20146148#test_self_new`, `test_pmid`, `test_ta`, `test_vi`, `test_ip`, `test_pg`, `test_pages`, `test_dp`, `test_year`, `test_ti`, `test_ab`, `test_so`, `test_mh`, `test_ad`, `test_doi`, `test_pii`, `test_pt` | adapted | "a PubMed record (20739307)": the same fields on a recorded record instead of BioRuby's modified 20146148 record; `pages` also checks the expansion `2617-9` to `2617-2619`. `year` is an `Int32`. |
+| `test_ui` | adapted | A missing `UI` is `nil`, not `""`. |
+| `test_au`, `test_authors` | adapted | `au` is an array (BioRuby joins it with newlines); `authors` as BioRuby formats them. |
+| `test_reference` | adapted | `#reference` equals a `Bio::Reference` built field by field. |
+| `TestMEDLINE#test_authors` | adapted | "the AGILE record (16734914)", recorded from PubMed today (which spells one author `Kuhlmman`). |
+| `test_authors_with_suffix`, `test_authors_with_last_name_all_caps` | adapted | "#authors", with the same one-line records. |
+
+### E-utilities and MEDLINE boundary specs
+
+[`ncbi/rest_spec.cr`](../spec/bio/ncbi/rest_spec.cr) checks each request's endpoint and form
+(`tool`, `email`, `api_key`, custom tool and base URL, extra parameters, and parameters the
+client sets itself, which raise); invalid IDs, ranges, batch sizes, and utility names, which
+send nothing; EInfo lists and database descriptions; ESearch pages, counts, translations,
+phrases not found, history sessions (new and existing, and a history of another database);
+`esearch_ids` paging to the end, to a limit, a partial last page, and `limit: 0`; EFetch
+batches of mixed string and integer IDs, the block form, an empty list, history paging, a
+slice, and a set of unknown size; ESummary items, lists, nested items, missing items, partial
+errors logged as warnings, and all-error responses; ELink link sets, per-ID requests, and
+history links; EPost counts and sessions; `<ERROR>` responses (status 200) and HTTP 400 with
+NCBI's message; malformed XML, missing elements, and bad numbers as `Bio::ParseError`; the
+redacted API key and shortened ID lists in error URLs; retries after 502, 503, and 429 with
+`Retry-After`, exponential backoff capped by `max_retry_delay`, exhausted retries with the
+attempt count, HTML error pages, connection failures with the cause, `max_retries: 0`, and
+404 not retried; the rate limit at 3 requests per second on a fake clock, no wait after an
+idle period, retries spaced too, 10 per second with a key, limiters shared per key,
+concurrent fibers on the system clock, and invalid rates. `HTTPTransport` is checked against a
+local `HTTP::Server` (form body, content type, status and headers kept), a refused
+connection, and a non-HTTP URL.
+[`db/medline_spec.cr`](../spec/bio/db/medline_spec.cr) checks continuation lines, repeated
+fields, CRLF, surrounding blank lines, empty values, malformed lines with their line number and
+PMID, two records in one string, `pages` on single and multiple ranges, `doi` from `LID`,
+author names without initials and with multi-word surnames, and the reader across tiny reads,
+several blank lines, empty input, and line numbers over the whole input.
+[`pubmed_spec.cr`](../spec/bio/pubmed_spec.cr) checks a PMID PubMed does not have and a
+response that is not MEDLINE.
+[`selective_require_spec.cr`](../spec/selective_require_spec.cr) compiles
+`bio-crystal/bio/ncbi`, `bio-crystal/bio/pubmed`, and `bio-crystal/bio/db/medline` on their
+own.
 
 ## Data tables
 

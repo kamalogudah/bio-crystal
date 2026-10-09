@@ -1,0 +1,305 @@
+
+PMID- 31278684
+OWN - NLM
+STAT- MEDLINE
+DCOM- 20200108
+LR  - 20200514
+IS  - 1940-6029 (Electronic)
+IS  - 1064-3745 (Print)
+IS  - 1064-3745 (Linking)
+VI  - 1910
+DP  - 2019
+TI  - Sharing Programming Resources Between Bio* Projects.
+PG  - 747-766
+LID - 10.1007/978-1-4939-9074-0_25 [doi]
+AB  - (Abstract omitted from this fixture; see PubMed.)
+FAU - Bonnal, Raoul J P
+AU  - Bonnal RJP
+AD  - Istituto Nazionale Genetica Molecolare INGM Romeo ed Enrica Invernizzi, Milan, 
+      Italy.
+FAU - Yates, Andrew
+AU  - Yates A
+AD  - European Molecular Biology Laboratory, European Bioinformatics Institute, 
+      Wellcome Genome Campus, Hinxton, Cambridge, UK.
+FAU - Goto, Naohisa
+AU  - Goto N
+AD  - Department of Genome Informatics, Genome Information Research Center, Research 
+      Institute for Microbial Diseases, Osaka University, Osaka, Japan.
+FAU - Gautier, Laurent
+AU  - Gautier L
+AD  - DMAC, Center for Biological Sequence Analysis, Department of Systems Biology, 
+      Technical University of Denmark, Kongens Lyngby, Denmark.
+FAU - Willis, Scooter
+AU  - Willis S
+AD  - Department of Computer & Information Science & Engineering, University of 
+      Florida, Gainesville, FL, USA.
+FAU - Fields, Christopher
+AU  - Fields C
+AD  - Institute for Genomic Biology, University of Illinois at Urbana-Champaign, 
+      Urbana, IL, USA.
+FAU - Katayama, Toshiaki
+AU  - Katayama T
+AD  - Database Center for Life Science, Joint Support-Center for Data Science Research, 
+      Research Organization of Information and Systems, Chiba, Japan.
+FAU - Prins, Pjotr
+AU  - Prins P
+AD  - Department of Genetics, Center for Molecular Medicine, University Medical Center 
+      Utrecht, Utrecht University, Utrecht, The Netherlands. pjotr2018@thebird.nl.
+LA  - eng
+PT  - Journal Article
+PL  - United States
+TA  - Methods Mol Biol
+JT  - Methods in molecular biology (Clifton, N.J.)
+JID - 9214969
+SB  - IM
+MH  - *Computational Biology/methods
+MH  - *Programming Languages
+MH  - *Software
+MH  - User-Computer Interface
+MH  - Web Browser
+PMC - PMC7212028
+MID - EMS86284
+OTO - NOTNLM
+OT  - Bioinformatics
+OT  - EMBOSS
+OT  - Java
+OT  - PAML
+OT  - Perl
+OT  - Python
+OT  - R
+OT  - RPC
+OT  - Ruby
+OT  - Web services
+EDAT- 2019/07/07 06:00
+MHDA- 2020/01/09 06:00
+PMCR- 2020/05/11
+CRDT- 2019/07/07 06:00
+PHST- 2019/07/07 06:00 [entrez]
+PHST- 2019/07/07 06:00 [pubmed]
+PHST- 2020/01/09 06:00 [medline]
+PHST- 2020/05/11 00:00 [pmc-release]
+AID - 10.1007/978-1-4939-9074-0_25 [doi]
+PST - ppublish
+SO  - Methods Mol Biol. 2019;1910:747-766. doi: 10.1007/978-1-4939-9074-0_25.
+
+PMID- 25431153
+OWN - NLM
+STAT- MEDLINE
+DCOM- 20150916
+LR  - 20191027
+IS  - 1875-5453 (Electronic)
+IS  - 1389-2002 (Linking)
+VI  - 15
+IP  - 5
+DP  - 2014
+TI  - Review and research analysis of computational target methods using BioRuby and in 
+      silico screening of herbal lead compounds against pancreatic cancer using R 
+      programming.
+PG  - 535-43
+AB  - (Abstract omitted from this fixture; see PubMed.)
+FAU - Jayadeepa, R M
+AU  - Jayadeepa RM
+FAU - Ray, Ankita
+AU  - Ray A
+FAU - Naik, Dhaval
+AU  - Naik D
+FAU - Sanyal, Debendra Nath
+AU  - Sanyal DN
+FAU - Shah, Disha
+AU  - Shah D
+AD  - Institute of Computational Biology, Bangalore, India. jayadeepa.r.m@gmail.com.
+LA  - eng
+PT  - Journal Article
+PL  - Netherlands
+TA  - Curr Drug Metab
+JT  - Current drug metabolism
+JID - 100960533
+RN  - 0 (Coumarins)
+RN  - 0 (Plant Preparations)
+RN  - 0K6L725GNS (wedelolactone)
+RN  - 8R1V1STN48 (Catechin)
+RN  - EC 2.7.11.22 (Cyclin-Dependent Kinase 4)
+SB  - IM
+MH  - Catechin/chemistry/pharmacology
+MH  - *Computer Simulation
+MH  - Coumarins/chemistry/pharmacology
+MH  - Cyclin-Dependent Kinase 4/antagonists & inhibitors/*chemistry
+MH  - Drug Delivery Systems/*methods
+MH  - Drug Screening Assays, Antitumor/*methods
+MH  - Humans
+MH  - Molecular Docking Simulation
+MH  - Pancreatic Neoplasms/*drug therapy
+MH  - Plant Preparations/*chemistry/therapeutic use
+MH  - *Software
+EDAT- 2014/11/29 06:00
+MHDA- 2015/09/17 06:00
+CRDT- 2014/11/29 06:00
+PHST- 2013/10/16 00:00 [received]
+PHST- 2013/12/17 00:00 [revised]
+PHST- 2014/01/27 00:00 [accepted]
+PHST- 2014/11/29 06:00 [entrez]
+PHST- 2014/11/29 06:00 [pubmed]
+PHST- 2015/09/17 06:00 [medline]
+AID - CDM-63577 [pii]
+AID - 10.2174/138920021505141126103546 [doi]
+PST - ppublish
+SO  - Curr Drug Metab. 2014;15(5):535-43. doi: 10.2174/138920021505141126103546.
+
+PMID- 23749959
+OWN - NLM
+STAT- MEDLINE
+DCOM- 20131220
+LR  - 20211021
+IS  - 1367-4811 (Electronic)
+IS  - 1367-4803 (Print)
+IS  - 1367-4803 (Linking)
+VI  - 29
+IP  - 15
+DP  - 2013 Aug 1
+TI  - SVGenes: a library for rendering genomic features in scalable vector graphic 
+      format.
+PG  - 1890-2
+LID - 10.1093/bioinformatics/btt294 [doi]
+AB  - (Abstract omitted from this fixture; see PubMed.)
+FAU - Etherington, Graham J
+AU  - Etherington GJ
+AD  - The Sainsbury Laboratory, Norwich Research Park, Norwich, NR4 7UH, UK.
+FAU - MacLean, Daniel
+AU  - MacLean D
+LA  - eng
+PT  - Journal Article
+PT  - Research Support, Non-U.S. Gov't
+DEP - 20130606
+PL  - England
+TA  - Bioinformatics
+JT  - Bioinformatics (Oxford, England)
+JID - 9808944
+SB  - IM
+MH  - *Computer Graphics
+MH  - Genomics/*methods
+MH  - Internet
+MH  - *Software
+PMC - PMC3712214
+EDAT- 2013/06/12 06:00
+MHDA- 2013/12/21 06:00
+PMCR- 2013/06/06
+CRDT- 2013/06/11 06:00
+PHST- 2013/06/11 06:00 [entrez]
+PHST- 2013/06/12 06:00 [pubmed]
+PHST- 2013/12/21 06:00 [medline]
+PHST- 2013/06/06 00:00 [pmc-release]
+AID - btt294 [pii]
+AID - 10.1093/bioinformatics/btt294 [doi]
+PST - ppublish
+SO  - Bioinformatics. 2013 Aug 1;29(15):1890-2. doi: 10.1093/bioinformatics/btt294. 
+      Epub 2013 Jun 6.
+
+PMID- 22994508
+OWN - NLM
+STAT- MEDLINE
+DCOM- 20130318
+LR  - 20211021
+IS  - 1471-2105 (Electronic)
+IS  - 1471-2105 (Linking)
+VI  - 13
+DP  - 2012 Sep 21
+TI  - The Ruby UCSC API: accessing the UCSC genome database using Ruby.
+PG  - 240
+LID - 10.1186/1471-2105-13-240 [doi]
+AB  - (Abstract omitted from this fixture; see PubMed.)
+FAU - Mishima, Hiroyuki
+AU  - Mishima H
+AD  - Department of Human Genetics, Nagasaki University Graduate School of Biomedical 
+      Sciences, 1-12-4 Sakamoto, Nagasaki, Nagasaki, 852-8523, Japan. 
+      hmishima@nagasaki-u.ac.jp
+FAU - Aerts, Jan
+AU  - Aerts J
+FAU - Katayama, Toshiaki
+AU  - Katayama T
+FAU - Bonnal, Raoul J P
+AU  - Bonnal RJ
+FAU - Yoshiura, Koh-ichiro
+AU  - Yoshiura K
+LA  - eng
+PT  - Journal Article
+PT  - Research Support, Non-U.S. Gov't
+DEP - 20120921
+PL  - England
+TA  - BMC Bioinformatics
+JT  - BMC bioinformatics
+JID - 100965194
+SB  - IM
+MH  - Animals
+MH  - *Databases, Genetic
+MH  - Genome
+MH  - *Genomics
+MH  - Humans
+MH  - Internet
+MH  - Invertebrates/genetics
+MH  - *Software
+MH  - Vertebrates/genetics
+PMC - PMC3542311
+EDAT- 2012/09/22 06:00
+MHDA- 2013/03/19 06:00
+PMCR- 2012/09/21
+CRDT- 2012/09/22 06:00
+PHST- 2012/04/08 00:00 [received]
+PHST- 2012/09/17 00:00 [accepted]
+PHST- 2012/09/22 06:00 [entrez]
+PHST- 2012/09/22 06:00 [pubmed]
+PHST- 2013/03/19 06:00 [medline]
+PHST- 2012/09/21 00:00 [pmc-release]
+AID - 1471-2105-13-240 [pii]
+AID - 10.1186/1471-2105-13-240 [doi]
+PST - epublish
+SO  - BMC Bioinformatics. 2012 Sep 21;13:240. doi: 10.1186/1471-2105-13-240.
+
+PMID- 22399473
+OWN - NLM
+STAT- MEDLINE
+DCOM- 20120703
+LR  - 20120308
+IS  - 1940-6029 (Electronic)
+IS  - 1064-3745 (Linking)
+VI  - 856
+DP  - 2012
+TI  - Sharing programming resources between Bio* projects through remote procedure call 
+      and native call stack strategies.
+PG  - 513-27
+LID - 10.1007/978-1-61779-585-5_21 [doi]
+AB  - (Abstract omitted from this fixture; see PubMed.)
+FAU - Prins, Pjotr
+AU  - Prins P
+AD  - Laboratory of Nematology, Wageningen University, Wageningen, The Netherlands. 
+      pjotr.prins@wur.nl
+FAU - Goto, Naohisa
+AU  - Goto N
+FAU - Yates, Andrew
+AU  - Yates A
+FAU - Gautier, Laurent
+AU  - Gautier L
+FAU - Willis, Scooter
+AU  - Willis S
+FAU - Fields, Christopher
+AU  - Fields C
+FAU - Katayama, Toshiaki
+AU  - Katayama T
+LA  - eng
+PT  - Journal Article
+PL  - United States
+TA  - Methods Mol Biol
+JT  - Methods in molecular biology (Clifton, N.J.)
+JID - 9214969
+SB  - IM
+MH  - Computational Biology/*methods
+MH  - Programming Languages
+MH  - *Software
+EDAT- 2012/03/09 06:00
+MHDA- 2012/07/04 06:00
+CRDT- 2012/03/09 06:00
+PHST- 2012/03/09 06:00 [entrez]
+PHST- 2012/03/09 06:00 [pubmed]
+PHST- 2012/07/04 06:00 [medline]
+AID - 10.1007/978-1-61779-585-5_21 [doi]
+PST - ppublish
+SO  - Methods Mol Biol. 2012;856:513-27. doi: 10.1007/978-1-61779-585-5_21.

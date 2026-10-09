@@ -67,15 +67,26 @@ module Bio
   end
 
   # A remote request failed.
+  #
+  # `url` is the request as a URL, with secrets such as API keys redacted;
+  # `status_code` is the last HTTP status, `nil` if no response arrived (the
+  # connection failure is the `cause`). `server_message` is the service's own
+  # explanation, taken from the response body, and `attempts` counts the
+  # requests made, retries included. `message` repeats the known fields.
   class NetworkError < Error
     getter url : String?
     getter status_code : Int32?
+    getter server_message : String?
+    getter attempts : Int32?
 
-    def initialize(message : String, *, @url : String? = nil, @status_code : Int32? = nil)
+    def initialize(message : String, *, @url : String? = nil, @status_code : Int32? = nil,
+                   @server_message : String? = nil, @attempts : Int32? = nil, cause : Exception? = nil)
       details = [] of String
       details << "URL #{@url}" if @url
       details << "HTTP #{@status_code}" if @status_code
-      super(details.empty? ? message : "#{message} (#{details.join(", ")})")
+      details << "#{@attempts} attempts" if (attempts = @attempts) && attempts > 1
+      details << "server: #{@server_message}" if @server_message
+      super(details.empty? ? message : "#{message} (#{details.join(", ")})", cause)
     end
   end
 

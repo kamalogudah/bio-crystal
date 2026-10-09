@@ -29,6 +29,7 @@ require "./bio/paml"
 require "./bio/phylip"
 require "./bio/meme"
 require "./bio/emboss"
+require "./bio/db/medline"
 
 # Public namespace for bio-crystal.
 module Bio

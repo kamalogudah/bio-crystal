@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eLinkResult PUBLIC "-//NLM//DTD elink 20101123//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20101123/elink.dtd">
+<eLinkResult>
+<LinkSet>
+	<DbFrom>pubmed</DbFrom>
+	<IdList>
+		<Id>20739307</Id>
+		<Id>16734914</Id>
+	</IdList>
+	<LinkSetDbHistory>
+		<DbTo>pmc</DbTo>
+		<LinkName>pubmed_pmc</LinkName>
+		<QueryKey>1</QueryKey>
+	</LinkSetDbHistory>
+	<WebEnv>MCID_6ac8d67292ce56386b06473c</WebEnv>
+</LinkSet>
+</eLinkResult>

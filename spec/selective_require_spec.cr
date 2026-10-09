@@ -235,6 +235,20 @@ private SELECTIVE_PROGRAMS = {
     Bio::PAML::Codeml.new({"model" => 0}).command
     Bio::PAML::Runner.sequential(Bio::Alignment.new([{"a", "ATG"}]))
     CRYSTAL
+  "bio-crystal/bio/db/medline" => <<-CRYSTAL,
+    record = Bio::MEDLINE.new("PMID- 1\nAU  - Goto N\nPG  - 2617-9")
+    record.authors.first + record.pages.to_s + record.reference.pubmed.to_s
+    Bio::MEDLINE::Reader.new("").to_a
+    CRYSTAL
+  "bio-crystal/bio/ncbi" => <<-CRYSTAL,
+    client = Bio::NCBI::REST.new(email: "me@example.org", requests_per_second: 1.0, max_retries: 0)
+    client.rate_limiter.interval + client.retry_delay
+    Bio::NCBI::History.new("pubmed", "MCID_x", 1, 8).count
+    Bio::NetworkError.new("x", status_code: 429, attempts: 2).server_message
+    CRYSTAL
+  "bio-crystal/bio/pubmed" => <<-CRYSTAL,
+    Bio::PubMed.new(Bio::NCBI::REST.new(api_key: "k")).rest.api_key
+    CRYSTAL
   "bio-crystal/bio/phylip" => <<-CRYSTAL,
     Bio::Phylip::PhylipFormat.new("1 3\na         ACG\n").alignment.size
     Bio::Phylip::AlignmentReader.new("").to_a
@@ -334,6 +348,23 @@ describe "selective requires" do
         env: {"CRYSTAL_PATH" => "#{src}#{Process::PATH_DELIMITER}#{default_path}"}, output: output, error: error)
       fail "program failed:\n#{error}" unless status.success?
       output.to_s.should eq(%(false false No reader for BLAST XML; require "bio-crystal/bio/blast/xml"))
+    end
+  end
+
+  it "keeps the NCBI clients, and OpenSSL, out of bio-crystal" do
+    default_path = `#{crystal} env CRYSTAL_PATH`.strip
+    File.tempfile("selective", ".cr") do |file|
+      file.puts %(require "bio-crystal")
+      file.puts %(print {{ Bio.has_constant?("NCBI") }}, ' ', {{ Bio.has_constant?("PubMed") }}, ' ')
+      file.puts %(print {{ @top_level.has_constant?("HTTP") }}, ' ', {{ @top_level.has_constant?("OpenSSL") }}, ' ')
+      file.puts %(print Bio::MEDLINE.new("PMID- 1").pmid)
+      file.flush
+      output = IO::Memory.new
+      error = IO::Memory.new
+      status = Process.run(crystal, ["run", "--no-color", file.path],
+        env: {"CRYSTAL_PATH" => "#{src}#{Process::PATH_DELIMITER}#{default_path}"}, output: output, error: error)
+      fail "program failed:\n#{error}" unless status.success?
+      output.to_s.should eq("false false false false 1")
     end
   end
 

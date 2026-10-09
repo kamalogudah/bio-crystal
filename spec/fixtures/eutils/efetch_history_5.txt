@@ -1,0 +1,166 @@
+
+PMID- 20739307
+OWN - NLM
+STAT- MEDLINE
+DCOM- 20110216
+LR  - 20211020
+IS  - 1367-4811 (Electronic)
+IS  - 1367-4803 (Print)
+IS  - 1367-4803 (Linking)
+VI  - 26
+IP  - 20
+DP  - 2010 Oct 15
+TI  - BioRuby: bioinformatics software for the Ruby programming language.
+PG  - 2617-9
+LID - 10.1093/bioinformatics/btq475 [doi]
+AB  - (Abstract omitted from this fixture; see PubMed.)
+FAU - Goto, Naohisa
+AU  - Goto N
+AD  - Department of Genome Informatics, Genome Information Research Center, Research 
+      Institute for Microbial Diseases, Osaka University, Japan.
+FAU - Prins, Pjotr
+AU  - Prins P
+FAU - Nakao, Mitsuteru
+AU  - Nakao M
+FAU - Bonnal, Raoul
+AU  - Bonnal R
+FAU - Aerts, Jan
+AU  - Aerts J
+FAU - Katayama, Toshiaki
+AU  - Katayama T
+LA  - eng
+PT  - Journal Article
+PT  - Research Support, Non-U.S. Gov't
+DEP - 20100825
+PL  - England
+TA  - Bioinformatics
+JT  - Bioinformatics (Oxford, England)
+JID - 9808944
+SB  - IM
+MH  - Computational Biology
+MH  - Databases, Factual
+MH  - MEDLINE
+MH  - Phylogeny
+MH  - *Programming Languages
+MH  - Sequence Analysis, Protein
+MH  - *Software
+PMC - PMC2951089
+EDAT- 2010/08/27 06:00
+MHDA- 2011/02/17 06:00
+PMCR- 2010/08/25
+CRDT- 2010/08/27 06:00
+PHST- 2010/08/27 06:00 [entrez]
+PHST- 2010/08/27 06:00 [pubmed]
+PHST- 2011/02/17 06:00 [medline]
+PHST- 2010/08/25 00:00 [pmc-release]
+AID - btq475 [pii]
+AID - 10.1093/bioinformatics/btq475 [doi]
+PST - ppublish
+SO  - Bioinformatics. 2010 Oct 15;26(20):2617-9. doi: 10.1093/bioinformatics/btq475. 
+      Epub 2010 Aug 25.
+
+PMID- 20015970
+OWN - NLM
+STAT- MEDLINE
+DCOM- 20100422
+LR  - 20240104
+IS  - 1362-4962 (Electronic)
+IS  - 0305-1048 (Print)
+IS  - 0305-1048 (Linking)
+VI  - 38
+IP  - 6
+DP  - 2010 Apr
+TI  - The Sanger FASTQ file format for sequences with quality scores, and the 
+      Solexa/Illumina FASTQ variants.
+PG  - 1767-71
+LID - 10.1093/nar/gkp1137 [doi]
+AB  - (Abstract omitted from this fixture; see PubMed.)
+FAU - Cock, Peter J A
+AU  - Cock PJ
+AD  - Plant Pathology, SCRI, Invergowrie, Dundee DD2 5DA, UK. peter.cock@scri.ac.uk
+FAU - Fields, Christopher J
+AU  - Fields CJ
+FAU - Goto, Naohisa
+AU  - Goto N
+FAU - Heuer, Michael L
+AU  - Heuer ML
+FAU - Rice, Peter M
+AU  - Rice PM
+LA  - eng
+GR  - BB/D018358/1/Biotechnology and Biological Sciences Research Council/United 
+      Kingdom
+GR  - BBR/G02264X/1/Biotechnology and Biological Sciences Research Council/United 
+      Kingdom
+PT  - Historical Article
+PT  - Journal Article
+PT  - Research Support, Non-U.S. Gov't
+PT  - Review
+DEP - 20091216
+PL  - England
+TA  - Nucleic Acids Res
+JT  - Nucleic acids research
+JID - 0411011
+SB  - IM
+MH  - Computational Biology/history
+MH  - History, 20th Century
+MH  - History, 21st Century
+MH  - *Sequence Analysis, DNA/history/standards
+MH  - *Software
+PMC - PMC2847217
+EDAT- 2009/12/18 06:00
+MHDA- 2010/04/23 06:00
+PMCR- 2009/12/16
+CRDT- 2009/12/18 06:00
+PHST- 2009/12/18 06:00 [entrez]
+PHST- 2009/12/18 06:00 [pubmed]
+PHST- 2010/04/23 06:00 [medline]
+PHST- 2009/12/16 00:00 [pmc-release]
+AID - gkp1137 [pii]
+AID - 10.1093/nar/gkp1137 [doi]
+PST - ppublish
+SO  - Nucleic Acids Res. 2010 Apr;38(6):1767-71. doi: 10.1093/nar/gkp1137. Epub 2009 
+      Dec 16.
+
+PMID- 14693808
+OWN - NLM
+STAT- MEDLINE
+DCOM- 20040519
+LR  - 20191210
+IS  - 1367-4803 (Print)
+IS  - 1367-4803 (Linking)
+VI  - 20
+IP  - 1
+DP  - 2004 Jan 1
+TI  - Light-weight integration of molecular biological databases.
+PG  - 51-7
+AB  - (Abstract omitted from this fixture; see PubMed.)
+FAU - Philippi, Stephan
+AU  - Philippi S
+AD  - Department of Computer Science, University of Koblenz, P.O. Box 201 106, 56016 
+      Koblenz, Germany. philippi@uni-koblenz.de
+LA  - eng
+PT  - Evaluation Study
+PT  - Journal Article
+PL  - England
+TA  - Bioinformatics
+JT  - Bioinformatics (Oxford, England)
+JID - 9808944
+SB  - IM
+MH  - Computational Biology/*methods/standards
+MH  - Database Management Systems/*standards
+MH  - Databases, Factual/*standards
+MH  - Hypermedia
+MH  - Information Storage and Retrieval/*methods/*standards
+MH  - Pilot Projects
+MH  - Software
+MH  - Systems Integration
+MH  - *User-Computer Interface
+EDAT- 2003/12/25 05:00
+MHDA- 2004/05/20 05:00
+CRDT- 2003/12/25 05:00
+PHST- 2003/12/25 05:00 [pubmed]
+PHST- 2004/05/20 05:00 [medline]
+PHST- 2003/12/25 05:00 [entrez]
+AID - 10.1093/bioinformatics/btg372 [doi]
+PST - ppublish
+SO  - Bioinformatics. 2004 Jan 1;20(1):51-7. doi: 10.1093/bioinformatics/btg372.

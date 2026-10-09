@@ -12,6 +12,7 @@ every file or biological record in its tree has the same rights.
 | [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures, the 51 FASTQ example files of Cock et al. (2010), two GenBank/GenPept records, two EMBL records, three CC BY 4.0 UniProtKB records, four BLAST reports, five PAML codeml outputs and control files, one MAST hit list, and their license/notice files below. |
 | [Biopython](https://github.com/biopython/biopython) | `590285be7eaed8a21e5fc14290a66e591ea70ed8` | [`LICENSE.rst`](https://github.com/biopython/biopython/blob/590285be7eaed8a21e5fc14290a66e591ea70ed8/LICENSE.rst) says the Biopython License Agreement applies by default; some individual files explicitly offer BSD 3-Clause as an alternative. Inspect each header, fixture origin, and any bundled data terms before copying. | None. |
 | [NCBI genetic codes](https://ftp.ncbi.nlm.nih.gov/entrez/misc/data/gc.prt) | `gc.prt` Version 4.6 (`Last-Modified: Wed, 10 Jun 2020 17:12:15 GMT`), pinned by the SHA-256 below because the FTP file has no commit history | Data produced by NCBI, a U.S. Government agency, and not subject to copyright in the United States; the [NCBI policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) asks that NCBI be credited as the source. The file names its original contributors in its header comments, which are kept. | `gc.prt` and the codon tables transcribed from it (below). |
+| [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/) | Responses recorded 2026-10-09 by `spec/fixtures/eutils/record.sh` (PubMed build `Build-2026.10.08.23.37`), pinned by the SHA-256s below because the service has no versions | Responses produced by NCBI, a U.S. Government agency, and not subject to copyright in the United States; the [NCBI policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) asks that NCBI be credited. PubMed citations are NLM data, but publishers may hold copyright in abstracts, so every `AB`/`OAB` field is replaced by a placeholder. | 21 recorded responses in `spec/fixtures/eutils/` (below). |
 | [BioJava](https://github.com/biojava/biojava) | `8f151db1d376ed0311979bd6bc2131f0eea11c1a` | [`LICENSE`](https://github.com/biojava/biojava/blob/8f151db1d376ed0311979bd6bc2131f0eea11c1a/LICENSE) is LGPL-2.1. Module or data files can have additional notices. | None. |
 
 The BioJava **clean-room rule** is: use its public feature list as a checklist
@@ -211,6 +212,38 @@ their text is the programs' own report layout. The original files are, in `paml/
 PAML and MEME reports print the time a run took and EMBOSS alignment reports the time of the
 run (`Rundate`), so regenerating changes only those lines.
 
+`Bio::MEDLINE` is a Crystal port of BioRuby's `lib/bio/db/medline.rb` (SHA-256
+`4c78a0c7db33b0b7ccedc9fc6b3446c1edd8bef9686b1422d71c63c3b59dd454`; Copyright (C) 2001, 2005
+Toshiaki Katayama) under its BSDL option, recorded above, so that the tag accessors, the author
+formatting (`"Kane DW"` to `"Kane, D. W."`, suffixes, capitalised surnames), and the page
+expansion give the same results; the strict line parser, the reader, and the documented
+differences are new. `Bio::NCBI::REST` and `Bio::PubMed` import nothing: BioRuby's
+`lib/bio/io/ncbirest.rb` (SHA-256
+`b11b32639908c0ce9c36abf990ec306024d326d42b27d2ebb29a3337aa9bcd15`) and `lib/bio/io/pubmed.rb`
+(SHA-256 `32e55d50fb999afa66a146de25e427300aa3d06c73cfcc42d06381b58a2bd9ac`) were read at the
+pinned commit only to list the behaviours to cover (paging, batching, the 1/3 s interval, the
+`tool`/`email` parameters) and the differences to document; the client follows NCBI's
+E-utilities documentation (<https://www.ncbi.nlm.nih.gov/books/NBK25499/>), including its
+usage guidelines and rate limits. BioRuby's `test/unit/bio/db/test_medline.rb` (SHA-256
+`94d4833973182a17886f12c68ad36947cc4390df5cb46fc6bd786f7453daf4bc`) and
+`test/network/bio/io/test_pubmed.rb` (SHA-256
+`fa33d027557b40a80da40d34df16f32e8a0c00af6ee0e7fea589a43d80b3c692`) were read to inventory
+their cases (see [`coverage.md`](coverage.md#ncbi-e-utilities-pubmed-and-medline)); no test
+source is copied, and BioRuby's `test/data/medline/20146148_modified.medline` is not imported:
+the specs restate its cases on the recorded responses below. No Biopython or BioJava source was
+consulted.
+
+The files in `spec/fixtures/eutils/` are NCBI's responses to the requests in its `record.sh`,
+which sends only `tool=bio-crystal` (no email address or API key). They are unmodified except
+that each MEDLINE abstract (`AB`, `OAB`, with its continuation lines) is replaced by
+`(Abstract omitted from this fixture; see PubMed.)`, and that the client address NCBI echoes
+in `http429.json` is replaced by the documentation address `192.0.2.1`. `http429.json` (one of
+six parallel EInfo requests) and `http502.html` (a transient gateway error) were captured by
+hand with the same requests and cannot be re-recorded on demand. Bibliographic data (titles,
+author names, affiliations, MeSH headings) are kept as NCBI serves them. Re-recording changes
+the files, as PubMed grows and `WebEnv` values differ per session; update the checksums below
+and the specs that name values.
+
 ## Imported files
 
 All checksums are SHA-256 of the exact upstream bytes. The selected BioRuby
@@ -353,6 +386,33 @@ as its content is in no way modified", a condition this MIT shard does not take 
 fixture. The cases that read it are restated with original text (see
 [`coverage.md`](coverage.md#uniprotkb)). The EMBL and UniProtKB specs
 ([`spec/bio/db/embl/`](../spec/bio/db/embl)) read all five files.
+
+
+### NCBI E-utilities recorded responses
+
+| Recorded response | Request | Destination | SHA-256 |
+| --- | --- | --- | --- |
+| `efetch_bad_db.xml` | EFetch from an unknown database (HTTP 400). | `spec/fixtures/eutils/efetch_bad_db.xml` | `eb29917ef110d5398d873c25668518b4738b7e1e777963a0cef6c22e2dde0448` |
+| `efetch_history_0.txt` | EFetch MEDLINE from that history, `retstart=0`, `retmax=5`; abstracts replaced. | `spec/fixtures/eutils/efetch_history_0.txt` | `4d4546ee17e37fcbad6c2b5f0a556d49e85a7288aeb4af4fd181d5d1da8d0e59` |
+| `efetch_history_5.txt` | The same, `retstart=5`, `retmax=3`; abstracts replaced. | `spec/fixtures/eutils/efetch_history_5.txt` | `27bfd9f35ef61c8a460f4e0e8df3de66ac825f643c43f7cf71a937fc61eb502e` |
+| `efetch_medline.txt` | EFetch MEDLINE of PMIDs 20739307 and 16734914; abstracts replaced. | `spec/fixtures/eutils/efetch_medline.txt` | `4b49d111eea3fff18e3a02784456b630a13dcba9b3ce8f2d02c1946e79683f4c` |
+| `einfo.xml` | EInfo database list. | `spec/fixtures/eutils/einfo.xml` | `7762bbbe5dff952c569e127b33c6d7a0667a3d4efc6042117474650da26e67be` |
+| `einfo_pubmed.xml` | EInfo for `db=pubmed`. | `spec/fixtures/eutils/einfo_pubmed.xml` | `d8c87c791b1b1a5efb4f7dfadf8f6e5dba5d731fe22fda6863dc964f36434203` |
+| `elink.xml` | ELink `pubmed_pmc` of PMIDs 20739307 and 16734914. | `spec/fixtures/eutils/elink.xml` | `321d8e77c6993fcbbae0a7ec27531bf4f5113c6bcbd067a002028d36ef198062` |
+| `elink_history.xml` | The same with `cmd=neighbor_history`. | `spec/fixtures/eutils/elink_history.xml` | `b25333c687bd84d6fdf04b94727d61e1149e19f37e529b6e095a9428ccf4b342` |
+| `epost.xml` | EPost of PMIDs 20739307 and 16734914. | `spec/fixtures/eutils/epost.xml` | `a4cd49c4928b4bcd8724534f3786b90201799640f39b7a7bb0d9b1b59ed1497d` |
+| `epost_invalid.xml` | EPost of an invalid ID (`<ERROR>`s). | `spec/fixtures/eutils/epost_invalid.xml` | `f1bc7ea36d76b906f71d0b02a18a77c2673ed35ca0a6657f882a6cc735964fd6` |
+| `esearch_bioruby_0.xml` | ESearch `term=bioruby`, `retmax=3`, `retstart=0`. | `spec/fixtures/eutils/esearch_bioruby_0.xml` | `1be8c2d108f8e87d313ca17cf037f6715664fc4b51ca2d570394263ad0e40117` |
+| `esearch_bioruby_3.xml` | The same, `retstart=3`. | `spec/fixtures/eutils/esearch_bioruby_3.xml` | `b410f9d87f742c78c35f413b5fa53d515170ea355b1a0bddf9e5692459d5fe0b` |
+| `esearch_bioruby_6.xml` | The same, `retstart=6`. | `spec/fixtures/eutils/esearch_bioruby_6.xml` | `c2d855da63346652be4df099c9e01d7503608cb75f20d3704cd7775e9f9bf2ab` |
+| `esearch_count.xml` | ESearch `rettype=count`. | `spec/fixtures/eutils/esearch_count.xml` | `404434bd7ae5cd89bbab536b3827864899ac6b0694e45ee044552a9c08aef0a9` |
+| `esearch_empty_term.xml` | ESearch with an empty term (an `<ERROR>`). | `spec/fixtures/eutils/esearch_empty_term.xml` | `6879d61fa619c835d7c91b3bfbeed94b97414cf22de985fc45a2c2e343168f1a` |
+| `esearch_history.xml` | ESearch `usehistory=y`. | `spec/fixtures/eutils/esearch_history.xml` | `0143f4b3ef4226cb561346cc81b95106e48a64658ce6f405f1c3c7cbb4d8590e` |
+| `esearch_not_found.xml` | ESearch with a phrase that matches nothing. | `spec/fixtures/eutils/esearch_not_found.xml` | `ef94cdde21d1b2351630f62bb385a51b1e8bf52516abc450e36b5e6594b95fb8` |
+| `esummary.xml` | ESummary (version 1.0) of PMIDs 20739307 and 16734914. | `spec/fixtures/eutils/esummary.xml` | `36e725758ce2e9f2da846d038b264a9113b95f837bea3d033d3d33beb9fca074` |
+| `esummary_partial.xml` | ESummary of 20739307 and an unknown UID. | `spec/fixtures/eutils/esummary_partial.xml` | `0c52fae7a57f7238e7cbc9dd866e30c9d04c9c99aa502c08cb34c65146ee29b1` |
+| `http429.json` | A real HTTP 429 body, captured by hand; client address replaced by `192.0.2.1`. | `spec/fixtures/eutils/http429.json` | `8835a129758e08d61aaf1719f1bff5a9eaff3bd436db098bb2b0679737600f42` |
+| `http502.html` | A real HTTP 502 page from NCBI, captured by hand. | `spec/fixtures/eutils/http502.html` | `8128514a9917b6dcdf20f7ee24d6b00a27b2a6aa0f971acb988f358f25ac4005` |
 
 ## Transcribed data
 

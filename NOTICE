@@ -93,5 +93,16 @@ example (alpha and beta globins), four yeast YDL177C orthologues, and six
 Phytophthora infestans coding sequences (Broad Institute T30-4
 annotation). The hit list names PDB chains by NCBI identifier.
 
+The MEDLINE record parser in src/bio/db/medline.cr is ported from BioRuby's
+lib/bio/db/medline.rb (Copyright (C) 2001, 2005 Toshiaki Katayama) at the same
+commit, under the same BSDL option.
+
+The files in spec/fixtures/eutils/ are responses recorded from the NCBI
+Entrez Programming Utilities (E-utilities) on 2026-10-09, with MEDLINE
+abstracts replaced by a placeholder. Source: National Center for
+Biotechnology Information (NCBI) and the U.S. National Library of Medicine
+(PubMed), https://eutils.ncbi.nlm.nih.gov/. As works of the U.S. Government
+they are not subject to copyright in the United States.
+
 See LICENSES/provenance.md for source links, exact per-file checksums, and
 the release review requirement for the underlying sequence data.
