@@ -70,7 +70,7 @@ module Bio
       # Breaks after a `,` where one fits, otherwise at the width; a reader
       # joins location lines without whitespace.
       private def wrap_location(text : String) : Array(String)
-        hard_wrap(text, 0) { |index| text[index - 1] == ',' }
+        hard_wrap(text, 0) { |before| before == ',' }
       end
 
       private def wrap_qualifier(qualifier : Bio::Feature::Qualifier) : Array(String)
@@ -85,46 +85,61 @@ module Bio
         elsif qualifier.quoted?
           hard_wrap(text, minimum) { false }
         else
-          hard_wrap(text, minimum) { |index| text[index - 1] == ',' }
+          hard_wrap(text, minimum) { |before| before == ',' }
         end
       end
 
       # Cuts *text* into lines of at most `#width` characters, preferring a
-      # cut where the block returns `true` (it gets the index the next line
-      # would start at). No line starts with `/`, which would read as a new
-      # qualifier, and no cut comes before *minimum*.
-      private def hard_wrap(text : String, minimum : Int32, & : Int32 -> Bool) : Array(String)
+      # cut where the block returns `true` (it gets the character before the
+      # cut). No line starts with `/`, which would read as a new qualifier,
+      # and no cut comes before *minimum*.
+      #
+      # Works on an array of characters: indexing a non-ASCII `String` by
+      # character is linear, which made long values quadratic.
+      private def hard_wrap(text : String, minimum : Int32, & : Char -> Bool) : Array(String)
+        chars = text.chars
         lines = [] of String
         start = 0
-        while text.size - start > width
+        while chars.size - start > width
           limit = start + width
-          cut = (Math.max(start + 1, minimum)..limit).reverse_each.find { |index| text[index] != '/' && yield index }
-          cut ||= (Math.max(start + 1, minimum)..limit).reverse_each.find { |index| text[index] != '/' }
+          cut = (Math.max(start + 1, minimum)..limit).reverse_each.find { |index| chars[index] != '/' && yield chars[index - 1] }
+          cut ||= (Math.max(start + 1, minimum)..limit).reverse_each.find { |index| chars[index] != '/' }
           break unless cut
-          lines << text[start...cut]
+          lines << chars[start...cut].join
           start = cut
         end
-        lines << text[start..]
+        lines << chars[start..].join
         lines
       end
 
       # Breaks at single spaces only, dropping the space: a reader joins the
       # lines with one space. A word longer than `#width` stays whole.
       private def word_wrap(text : String, minimum : Int32) : Array(String)
+        chars = text.chars
         breaks = [] of Int32
-        (minimum...text.size - 1).each do |index|
-          breaks << index if text[index] == ' ' && text[index - 1] != ' ' && text[index + 1] != ' '
+        (minimum...chars.size - 1).each do |index|
+          breaks << index if chars[index] == ' ' && chars[index - 1] != ' ' && chars[index + 1] != ' '
         end
         lines = [] of String
         start = 0
-        while text.size - start > width
-          fitting = breaks.select { |index| start < index <= start + width }
-          cut = fitting.last? || breaks.find { |index| index > start }
+        # The first break after `start`; breaks only move forward.
+        next_break = 0
+        while chars.size - start > width
+          while next_break < breaks.size && breaks[next_break] <= start
+            next_break += 1
+          end
+          cut = nil
+          index = next_break
+          while index < breaks.size && breaks[index] <= start + width
+            cut = breaks[index]
+            index += 1
+          end
+          cut ||= breaks[next_break]?
           break unless cut
-          lines << text[start...cut]
+          lines << chars[start...cut].join
           start = cut + 1
         end
-        lines << text[start..]
+        lines << chars[start..].join
         lines
       end
     end

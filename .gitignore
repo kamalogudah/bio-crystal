@@ -14,3 +14,6 @@
 /bench/baselines/.venv/
 /bench/baselines/.bundle/
 __pycache__/
+
+# Fuzzer output (bin/fuzz); minimized cases go to spec/fixtures/fuzz/
+/fuzz/findings/

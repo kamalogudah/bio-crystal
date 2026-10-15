@@ -7,7 +7,7 @@ module Bio
       start = head.index { |byte| !byte.unsafe_chr.ascii_whitespace? } || return
       stop = head.index('\n'.ord.to_u8, start) || return
       line = String.new(head[start, stop - start]).rstrip
-      return unless line.starts_with?("ID ")
+      return unless line.starts_with?("ID ") && line.valid_encoding?
       /\d+ (BP|AA)\.\z/.match(line).try(&.[1])
     end
 

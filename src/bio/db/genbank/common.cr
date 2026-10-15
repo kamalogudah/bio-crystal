@@ -225,10 +225,13 @@ module Bio
       end
 
       # The `BASE COUNT` field (obsolete since GenBank release 138.0) as
-      # counts by base. Empty if there is none.
+      # counts by base. Empty if there is none; counts too large for an
+      # `Int32` are left out.
       def basecount : Hash(String, Int32)
         counts = {} of String => Int32
-        get("BASE COUNT").try(&.scan(/(\d+) (\w)/).each { |match| counts[match[2]] = match[1].to_i32 })
+        get("BASE COUNT").try(&.scan(/(\d+) (\w)/).each do |match|
+          match[1].to_i32?.try { |count| counts[match[2]] = count }
+        end)
         counts
       end
 

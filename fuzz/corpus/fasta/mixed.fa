@@ -1,0 +1,12 @@
+>seq1 first record
+ACGTACGTNN
+acgtrykmsw
+
+>sp|P00001|TEST_HUMAN Test protein OS=Homo sapiens OX=9606 GN=TST PE=1 SV=2
+MKVLAAGI*
+-..-
+>gi|5|ref|NP_000002.2| example [Homo sapiens]
+MSGE
+>empty
+>last no newline
+AC

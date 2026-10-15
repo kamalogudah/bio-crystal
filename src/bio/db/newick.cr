@@ -151,6 +151,11 @@ module Bio
       @label = IO::Memory.new
       # The comments of the node being read, with their positions.
       @comments = [] of {String, Int64, Int64}
+      # The children read so far of every open `(`, with their branch lengths,
+      # one list for the whole tree: each open list is the tail from its start
+      # in `@open`. No per-node arrays, so deep or wide trees stay small.
+      @pending = [] of {Node, Float64?}
+      @open = [] of Int32
       @closer : IO?
       @input : FlatFile::Buffer
 
@@ -206,11 +211,6 @@ module Bio
         raise error("Expected the end of the input after the tree, found #{describe(peek)}") if peek
       end
 
-      # A node whose children are being read.
-      private class Frame
-        getter children = [] of {Node, Float64?}
-      end
-
       private alias Node = Tree::Node
       private alias Edge = Tree::Edge
 
@@ -224,14 +224,15 @@ module Bio
         rooted = take_rooting
 
         edges = [] of Edge
-        stack = [] of Frame
+        @pending.clear
+        @open.clear
         loop do
           # A node starts here: open lists until a leaf. Comments before a
           # `(` belong to no node; those before a leaf's label are its own.
           skip_space(@comments)
           while peek == '('.ord
             advance
-            stack << Frame.new
+            @open << @pending.size
             @comments.clear
             skip_space(@comments)
           end
@@ -239,11 +240,8 @@ module Bio
 
           # Close every list that ends after this node.
           loop do
-            frame = stack.last?
-            unless frame
-              return finish_tree(node, distance, edges, rooted)
-            end
-            frame.children << {node, distance}
+            return finish_tree(node, distance, edges, rooted) if @open.empty?
+            @pending << {node, distance}
             skip_space
             case byte = peek
             when ','.ord
@@ -252,13 +250,12 @@ module Bio
               break
             when ')'.ord
               advance
-              stack.pop
               @comments.clear
-              node, distance = read_node(frame.children, edges)
+              node, distance = read_node(@open.pop, edges)
             when nil
-              raise error("Unexpected end of input: #{stack.size} unclosed '('")
+              raise error("Unexpected end of input: #{@open.size} unclosed '('")
             when ';'.ord
-              raise error("Unexpected ';': #{stack.size} unclosed '('")
+              raise error("Unexpected ';': #{@open.size} unclosed '('")
             else
               raise error("Expected ',' or ')' after a node, found #{describe(byte)}")
             end
@@ -303,9 +300,10 @@ module Bio
       end
 
       # Reads a node's label, branch length, and comments (after any already
-      # in `@comments`), then builds it with its *children* (`nil` for a
-      # leaf), adding their edges to *edges*.
-      private def read_node(children : Array({Node, Float64?})?, edges : Array(Edge)) : {Node, Float64?}
+      # in `@comments`), then builds it with its children, the entries of
+      # `@pending` from *children* on (`nil` for a leaf), adding their edges
+      # to *edges* and removing them from `@pending`.
+      private def read_node(children : Int32?, edges : Array(Edge)) : {Node, Float64?}
         comments = @comments
         skip_space(comments)
         label_line = @input.line_number
@@ -348,7 +346,13 @@ module Bio
 
         node = Node.new(name, support: support, nhx: nhx || Slice({String, String}).empty,
           comments: kept || Slice(String).empty)
-        children.try &.each { |(child, length)| edges << Edge.new(node, child, length) }
+        if children
+          (children...@pending.size).each do |i|
+            child, length = @pending.unsafe_fetch(i)
+            edges << Edge.new(node, child, length)
+          end
+          @pending.pop(@pending.size - children)
+        end
         {node, distance}
       end
 

@@ -155,14 +155,14 @@ module Bio
     # it said it is unrooted (`[&U]`), `nil` if it did not say.
     getter rooted : Bool?
 
-    # Shared by every leaf; never changed.
-    private NO_EDGES = [] of Edge
-
+    # Everything is indexed by preorder position. The node at index `i > 0`
+    # has the parent edge `@edges[i - 1]`, its parent at `@parents[i]`, and its
+    # clade at `@nodes[i...@clade_ends[i]]`; its first child, if any, is at
+    # `i + 1` and each next sibling at the previous one's clade end. A few
+    # `Int32`s per node, with no per-node arrays, keep large trees small.
     @index : Hash(Node, Int32)
-    @parent_edges : Array(Edge?)
-    @child_edges : Array(Array(Edge))
+    @parents : Array(Int32)
     @depths : Array(Int32)
-    # The clade of the node at preorder index `i` is `@nodes[i...@clade_ends[i]]`.
     @clade_ends : Array(Int32)
 
     # Builds a tree rooted at *root* from *edges*. Children keep the order of
@@ -176,51 +176,80 @@ module Bio
       if (value = @root_distance) && !value.finite?
         raise ArgumentError.new("Branch length must be finite, not #{value}")
       end
+      list = edges.is_a?(Indexable(Edge)) ? edges : edges.to_a
 
-      children = Hash(Node, Array(Edge)).new
-      has_parent = Set(Node).new
-      count = 0
-      edges.each do |edge|
+      # Number the nodes as they are first seen (the root is 0) and link each
+      # node's edges in order: `first`/`last` by node, `following` by edge.
+      ids = Hash(Node, Int32).new(initial_capacity: list.size + 1)
+      ids[@root] = 0
+      parent_edge = [-1]
+      first = [-1]
+      last = [-1]
+      following = Array(Int32).new(list.size, -1)
+      child_ids = Array(Int32).new(list.size)
+      list.each_with_index do |edge, e|
         raise ArgumentError.new("An edge leads to the root #{edge.child.inspect}") if edge.child.same?(@root)
-        unless has_parent.add?(edge.child)
-          raise ArgumentError.new("Node #{edge.child.inspect} has more than one parent")
+        parent = ids.put_if_absent(edge.parent, ids.size)
+        if parent == parent_edge.size
+          parent_edge << -1
+          first << -1
+          last << -1
         end
-        (children[edge.parent] ||= [] of Edge) << edge
-        count += 1
+        child = ids.put_if_absent(edge.child, ids.size)
+        if child == parent_edge.size
+          parent_edge << -1
+          first << -1
+          last << -1
+        end
+        raise ArgumentError.new("Node #{edge.child.inspect} has more than one parent") unless parent_edge[child] == -1
+        parent_edge[child] = e
+        child_ids << child
+        if last[parent] == -1
+          first[parent] = e
+        else
+          following[last[parent]] = e
+        end
+        last[parent] = e
       end
 
-      nodes = Array(Node).new(count + 1)
-      ordered_edges = Array(Edge).new(count)
-      @index = Hash(Node, Int32).new(initial_capacity: count + 1)
-      @parent_edges = Array(Edge?).new(count + 1)
-      @child_edges = Array(Array(Edge)).new(count + 1)
-      @depths = Array(Int32).new(count + 1)
+      count = list.size + 1
+      nodes = Array(Node).new(count)
+      ordered_edges = Array(Edge).new(list.size)
+      @parents = Array(Int32).new(count)
+      @depths = Array(Int32).new(count)
+      @clade_ends = Array(Int32).new(count, 0)
 
-      # Iterative preorder, so a deep tree cannot overflow the stack.
-      stack = [{@root, nil.as(Edge?), 0}]
-      while entry = stack.pop?
-        node, parent_edge, depth = entry
-        @index[node] = nodes.size
-        nodes << node
-        ordered_edges << parent_edge if parent_edge
-        @parent_edges << parent_edge
-        @depths << depth
-        out = children[node]? || NO_EDGES
-        @child_edges << out
-        out.reverse_each { |edge| stack << {edge.child, edge.as(Edge?), depth + 1} }
+      # Iterative preorder, so a deep tree cannot overflow the stack. Each
+      # stack entry is the next edge to follow below a node and that node's
+      # preorder index; the node's clade ends when its entry is popped.
+      nodes << @root
+      @parents << -1
+      @depths << 0
+      stack = [{first[0], 0}]
+      while entry = stack.last?
+        e, at = entry
+        if e == -1
+          stack.pop
+          @clade_ends[at] = nodes.size
+          next
+        end
+        stack[-1] = {following[e], at}
+        edge = list[e]
+        index = nodes.size
+        raise ArgumentError.new("#{count - index} edge(s) are not connected to the root") if index == count
+        nodes << edge.child
+        ordered_edges << edge
+        @parents << at
+        @depths << stack.size
+        stack << {first[child_ids[e]], index}
       end
 
-      if nodes.size != count + 1
-        raise ArgumentError.new("#{count + 1 - nodes.size} edge(s) are not connected to the root")
+      if nodes.size != count
+        raise ArgumentError.new("#{count - nodes.size} edge(s) are not connected to the root")
       end
-
-      # A clade ends where its last child's clade ends; children come later in
-      # preorder, so one backward pass finds every end.
-      @clade_ends = Array(Int32).new(nodes.size, 0)
-      (nodes.size - 1).downto(0) do |i|
-        last = @child_edges[i].last?
-        @clade_ends[i] = last ? @clade_ends[@index[last.child]] : i + 1
-      end
+      # Renumber in preorder, reusing the table.
+      nodes.each_with_index { |node, i| ids[node] = i }
+      @index = ids
       @nodes = Bio.read_only(nodes)
       @edges = Bio.read_only(ordered_edges)
     end
@@ -247,7 +276,8 @@ module Bio
 
     # The edge from the parent of *node* to *node*, or `nil` for the root.
     def parent_edge(node : Node) : Edge?
-      @parent_edges[index(node)]
+      i = index(node)
+      i == 0 ? nil : @edges[i - 1]
     end
 
     # The children of *node*, in order.
@@ -257,31 +287,38 @@ module Bio
 
     # The edges from *node* to its children, in order.
     def child_edges(node : Node) : Array(Edge)
-      @child_edges[index(node)].dup
+      result = [] of Edge
+      each_child(index(node)) { |j| result << @edges[j - 1] }
+      result
     end
 
     # Returns `true` if *node* has no children.
     def leaf?(node : Node) : Bool
-      @child_edges[index(node)].empty?
+      leaf_at?(index(node))
     end
 
     # The nodes without children, in preorder. A tree of one node is its own
     # leaf.
     def leaves : Array(Node)
-      @nodes.select { |node| @child_edges[@index[node]].empty? }
+      result = [] of Node
+      @nodes.each_with_index { |node, i| result << node if leaf_at?(i) }
+      result
     end
 
     # Every node in postorder: children, in order, before their parent.
     def postorder : Array(Node)
       result = Array(Node).new(size)
-      stack = [{@root, false}]
+      children = [] of Int32
+      stack = [{0, false}]
       while entry = stack.pop?
-        node, expanded = entry
+        i, expanded = entry
         if expanded
-          result << node
+          result << @nodes[i]
         else
-          stack << {node, true}
-          @child_edges[@index[node]].reverse_each { |edge| stack << {edge.child, false} }
+          stack << {i, true}
+          children.clear
+          each_child(i) { |j| children << j }
+          children.reverse_each { |j| stack << {j, false} }
         end
       end
       result
@@ -295,10 +332,10 @@ module Bio
     # The ancestors of *node*, from its parent up to the root.
     def ancestors(node : Node) : Array(Node)
       result = [] of Node
-      current = index(node)
-      while edge = @parent_edges[current]
-        result << edge.parent
-        current = @index[edge.parent]
+      current = @parents[index(node)]
+      while current >= 0
+        result << @nodes[current]
+        current = @parents[current]
       end
       result
     end
@@ -313,7 +350,7 @@ module Bio
     # leaf. (BioRuby's `leaves(node)` gives no leaves for a leaf.)
     def leaves(node : Node) : Array(Node)
       i = index(node)
-      (i...@clade_ends[i]).compact_map { |j| @nodes[j] if @child_edges[j].empty? }
+      (i...@clade_ends[i]).compact_map { |j| @nodes[j] if leaf_at?(j) }
     end
 
     # The nodes joined to *node* by an edge: its parent, if any, then its
@@ -330,7 +367,9 @@ module Bio
     # root.
     def degree(node : Node) : Int32
       i = index(node)
-      @child_edges[i].size + (@parent_edges[i] ? 1 : 0)
+      count = i == 0 ? 0 : 1
+      each_child(i) { count += 1 }
+      count
     end
 
     # The edge joining *a* and *b* in either direction, or `nil` if they are
@@ -435,7 +474,9 @@ module Bio
       end
       matrix = Array.new(list.size) { Array(T?).new(list.size, nil) }
       list.each_with_index do |node, i|
-        edge = @parent_edges[@index[node]] || next
+        k = @index[node]
+        next if k == 0
+        edge = @edges[k - 1]
         j = positions[edge.parent]? || next
         value = yield edge
         matrix[i][j] = value
@@ -469,7 +510,7 @@ module Bio
       edges = [] of Edge
       order.each(within: 1..) do |k|
         edge = edge_above(k)
-        unless chosen.includes?(@index[edge.parent])
+        unless chosen.includes?(@parents[k])
           raise ArgumentError.new("Nodes #{@nodes[top].inspect} and #{@nodes[k].inspect} are not connected through the given nodes")
         end
         edges << edge
@@ -489,7 +530,7 @@ module Bio
       list.each do |node|
         current = @index[node]
         until current == top || !chosen.add?(current)
-          current = @index[edge_above(current).parent]
+          current = parent_index(current)
         end
       end
       subtree(chosen.map { |k| @nodes[k] })
@@ -506,9 +547,10 @@ module Bio
     def remove_nonsense_nodes : Tree
       top = 0
       chain = 0.0.as(Float64?)
-      while (below = @child_edges[top]).size == 1
-        chain = add_lengths(chain, below.first.distance)
-        top = @index[below.first.child]
+      while only_child?(top)
+        # The only child is the next node in preorder.
+        chain = add_lengths(chain, @edges[top].distance)
+        top += 1
       end
       # A `nil` root distance means no branch is written above the root, so
       # it adds nothing; any unknown branch in the chain makes the sum unknown.
@@ -516,16 +558,15 @@ module Bio
 
       edges = [] of Edge
       (top + 1...@clade_ends[top]).each do |k|
-        next if @child_edges[k].size == 1
+        next if only_child?(k)
         edge = edge_above(k)
         length = edge.distance
-        parent = @index[edge.parent]
-        while @child_edges[parent].size == 1
-          up = edge_above(parent)
-          length = add_lengths(length, up.distance)
-          parent = @index[up.parent]
+        parent = @parents[k]
+        while only_child?(parent)
+          length = add_lengths(length, edge_above(parent).distance)
+          parent = @parents[parent]
         end
-        edges << (parent == @index[edge.parent] ? edge : Edge.new(@nodes[parent], @nodes[k], length))
+        edges << (parent == @parents[k] ? edge : Edge.new(@nodes[parent], @nodes[k], length))
       end
       Tree.new(@nodes[top], edges, root_distance: above, rooted: @rooted)
     end
@@ -537,7 +578,7 @@ module Bio
     # `unroot` does in ape). The removed node's name, support, and
     # annotations are lost. Any other tree keeps its shape.
     def unroot : Tree
-      below = @child_edges[0]
+      below = child_edges(@root)
       gone = below.size == 2 ? below.find { |edge| !leaf?(edge.child) } : nil
       return Tree.new(@root, @edges, root_distance: @root_distance, rooted: false) unless gone
       other = below.find! { |edge| !edge.child.same?(gone.child) }
@@ -586,12 +627,34 @@ module Bio
     end
 
     private def parent_index(i : Int32) : Int32
-      @index[edge_above(i).parent]
+      raise IndexError.new("The root has no parent") if i == 0
+      @parents[i]
     end
 
     # The edge above the node at preorder index *i*, which is not the root.
     private def edge_above(i : Int32) : Edge
-      @parent_edges[i] || raise IndexError.new("The root has no parent edge")
+      raise IndexError.new("The root has no parent edge") if i == 0
+      @edges[i - 1]
+    end
+
+    # Yields the preorder index of each child of the node at index *i*, in
+    # order.
+    private def each_child(i : Int32, & : Int32 ->) : Nil
+      j = i + 1
+      stop = @clade_ends[i]
+      while j < stop
+        yield j
+        j = @clade_ends[j]
+      end
+    end
+
+    private def leaf_at?(i : Int32) : Bool
+      @clade_ends[i] == i + 1
+    end
+
+    # Returns `true` if the node at index *i* has exactly one child.
+    private def only_child?(i : Int32) : Bool
+      i + 1 < @clade_ends[i] && @clade_ends[i + 1] == @clade_ends[i]
     end
 
     private def root_distance_at(i : Int32) : Float64?

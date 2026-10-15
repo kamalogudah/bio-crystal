@@ -726,6 +726,8 @@ builds the example and the benchmark, and pipes the example's output back into i
 specs run nightly in a separate workflow.
 
 Benchmark method and recorded results are in [`bench/README.md`](bench/README.md).
+Every performance or memory optimization, with its before-and-after measurements, is logged in
+[`optimization.md`](optimization.md).
 
 ### Spec helpers
 
