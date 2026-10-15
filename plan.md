@@ -329,14 +329,19 @@ All network specs tagged `network`, plus recorded-response fixtures so the defau
 runs offline.
 
 ### Phase 7 — Hardening and 1.0.0
-- [ ] Support the defined 1.0 core: sequence data and operations; locations and features;
+- [x] Support the defined 1.0 core: sequence data and operations; locations and features;
       streaming FASTA, FASTQ, GenBank, and EMBL readers and writers; a GFF3 reader;
       basic alignment and tree models; Newick input/output. Document unsupported subformats.
-- [ ] Publish a module and upstream-test coverage table with passed, adapted,
+      *(Audited: all listed modules implemented and green; unsupported subformats are in
+      [`MIGRATION.md`](MIGRATION.md).)*
+- [x] Publish a module and upstream-test coverage table with passed, adapted,
       unsupported, and deferred statuses and reasons. Every supported API passes its
       applicable tests; deferred BioRuby modules are not represented as ported.
-- [ ] API documentation and examples for every supported public type; a migration guide
+      *([`LICENSES/coverage.md`](LICENSES/coverage.md) now opens with a Phase 1–6 summary
+      table: upstream path, local API, example counts, status, and reason.)*
+- [x] API documentation and examples for every supported public type; a migration guide
       records deliberate differences from BioRuby.
+      *([`MIGRATION.md`](MIGRATION.md); `crystal docs` builds the API reference.)*
 - [ ] Publish the benchmark protocol, raw results, throughput, and peak memory in README.
 - [ ] Fuzz supported parsers with malformed input; failures are typed parse errors rather
       than process crashes or unbounded reads.
@@ -348,9 +353,11 @@ labels above are planning targets and can be reassigned after the 1.0 core is re
 
 ### BioRuby module coverage checklist (maintain actual status)
 
-Maintain a table in the README or `docs/coverage.md` with upstream path, local API,
-status (`ported`, `adapted`, `deferred`, `skipped`), test counts, and reason. Start with
-all Phase 1–6 entries marked `deferred` and update them only when implemented and tested.
+The table lives in [`LICENSES/coverage.md`](LICENSES/coverage.md) (the module summary and the
+per-case tables), with upstream path, local API, status (`ported`, `adapted`, `deferred`,
+`skipped`), Crystal example counts, and reason. [`MIGRATION.md`](MIGRATION.md) holds the
+BioRuby API differences and the deferred/replaced/skipped lists. Update both only when
+behavior is implemented and tested.
 Planned skips: `compat/features.rb`, `compat/references.rb`, `sequence/compat.rb`,
 `io/das.rb`, `io/hinv.rb`, `io/flatfile/bdb.rb`, `db/fantom.rb`. Planned replacements:
 `io/fastacmd.rb` → `blastdbcmd`; `appl/blast/rexml.rb` → `XML::Reader` parser.

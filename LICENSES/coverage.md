@@ -8,6 +8,60 @@ link each Crystal spec and give a reason for any unsupported behavior. The pinne
 in [`provenance.md`](provenance.md). No upstream test
 source has been copied.
 
+The deliberate API differences behind these statuses, and the modules and
+subformats that are not ported, are collected in
+[`MIGRATION.md`](../MIGRATION.md).
+
+## Module coverage summary (Phase 1–6)
+
+This table is the audit entry point. `Crystal examples` is the number of
+examples each module's spec files contribute to `crystal spec --tag '~network'`
+(1,940 in total). Reproduce the counts with:
+
+```sh
+crystal spec --tag '~network' --junit_output=./junit   # one XML per run
+```
+
+Status vocabulary (see `plan.md` §4):
+
+- **adapted** — the upstream behavior is checked by a Crystal spec restated
+  with original test data; `(partial)` marks cases still deferred or unsupported.
+- **ported** — a new implementation with no applicable upstream test (the
+  format or service is checked against original fixtures and its specification).
+- **deferred** — planned, not implemented yet; not represented as ported.
+- **replaced** — a new public API stands in for the BioRuby one.
+- **skipped** — deliberately not ported.
+
+| Phase | Module | Upstream BioRuby tests | Local API | Crystal examples | Status | Reason |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 (0.2.0) | Data tables | `test/unit/bio/data/test_na.rb`, `test_aa.rb`, `test_codontable.rb` | `Bio::NucleicAcid`, `Bio::AminoAcid`, `Bio::CodonTable` | 61 | adapted | Immutable lookup modules, not mutable `NAMES`/`WEIGHT`/`TABLES` hashes; tables follow NCBI `gc.prt` 4.6. [below](#data-tables) |
+| 1 (0.2.0) | Sequence records and operations | `test/unit/bio/test_sequence.rb`, `sequence/test_na.rb`, `test_aa.rb`, `test_common.rb`, `test_compat.rb`, `test_ruby3.rb` | `Bio::Sequence`, `Bio::Sequence::NA`, `::AA`, `::Common` | 115 | adapted | `NA`/`AA` are immutable values, not `String` subclasses; no `!` methods or element assignment. [below](#sequence-operations) |
+| 1 (0.2.0) | Quality scores and masking | `test/unit/bio/sequence/test_quality_score.rb`, `test_sequence_masker.rb` | `Bio::Sequence::QualityScore`, `QualityScoreType`, `SequenceMasker` | 46 | adapted | Scale modules convert single values; the scale is a record field, not a mixin. [below](#test_quality_scorerb) |
+| 1 (0.2.0) | Output formats and adapters | (no upstream test) | `Bio::Sequence::Format`, `Bio::Sequence::Adapter` | 25 | ported | Explicit registration replaces `method_missing` formatter lookup; typed options. [below](#sequence-output-formats-and-adapters) |
+| 1 (0.2.0) | Locations and coordinates | `test/unit/bio/test_location.rb` | `Bio::Locations`, `Bio::Location`, `Bio::Span`, `Bio::Strand`, `Bio::LocationError` | 78 | adapted | Zero-based half-open spans; `Locations` is a tree, not a flattened one-based list. [below](#test_locationrb) |
+| 1 (0.2.0) | Features, links, and references | `test/unit/bio/test_feature.rb`, `sequence/test_dblink.rb`, `test_reference.rb` | `Bio::Feature`, `Feature::Qualifier`, `Bio::Sequence::DBLink`, `Bio::Reference` | 47 | adapted (partial) | Immutable features (`with_qualifier`); `Bio::Features` not ported; `Bio::Reference` is basic. [below](#features-and-database-links) |
+| 2 (0.3.0) | FlatFile framework and detection | `test_flatfile.rb`, `io/flatfile/test_splitter.rb`, `test_buffer.rb`, `test_autodetection.rb` | `Bio::FlatFile`, `FlatFile::Reader`, `Splitter`, `Delimited`, `AutoDetect`, `Bio::FormatDetector`, `Bio::DB`, `Bio::NCBIDB`, `Bio::EMBLDB`, `Bio::KEGGDB` | 108 | adapted (partial) | No seeking; bounded-memory streaming; typed detection errors; `BufferedInputStream` deferred. [below](#flatfile-framework) |
+| 2 (0.3.0) | FASTA | `test/unit/bio/db/test_fasta.rb`, `fasta/test_fasta_to_biosequence.rb`, `test_defline.rb`, `test_defline_misc.rb`, `test_qual.rb`, `test_format_qual.rb` | `Bio::Fasta::Reader`, `::Writer`, `::Formatter`, `Bio::FastaFormat`, `Bio::FastaDefline`, `Bio::FastaNumericFormat`, `Bio::Fasta::QualWriter` | 194 | adapted | Entries keep their raw header instead of rewriting it as BioRuby does. [below](#fasta) |
+| 2 (0.3.0) | FASTQ | `test/unit/bio/db/test_fastq.rb` | `Bio::Fastq`, `Bio::Fastq::Reader`, `::Writer`, `::Splitter`, `::Encoding`, `::Formatter` | 137 | adapted | The encoding is an explicit reader option, never guessed or defaulted. [below](#fastq) |
+| 2 (0.3.0) | GenBank and GenPept | `test/unit/bio/db/genbank/test_genbank.rb`, `test_genpept.rb`, `test_common.rb` | `Bio::GenBank`, `Bio::GenPept`, `Bio::GenBank::Locus`, `Bio::GenBank::Writer`, `Bio::RefSeq`, `Bio::DDBJ` | 122 | adapted | Eager parsing; missing fields are `nil`; qualifiers keep their text. [below](#genbank) |
+| 2 (0.3.0) | EMBL and UniProtKB | `test/unit/bio/db/embl/test_embl.rb`, `test_embl_rel89.rb`, `test_embl_new_part.rb`, `test_embl_to_bioseq.rb`, `test_common.rb`, `test_uniprotkb*.rb`, `test_uniprot.rb` | `Bio::EMBL`, `Bio::EMBL::Writer`, `Bio::UniProtKB`, `Bio::SPTR`, `Bio::SwissProt`, `Bio::TrEMBL`, `Bio::UniProt` | 138 | adapted (partial) | UniProtKB is read-only; structured `CC` topic readers and evidence tags are deferred. [below](#embl-and-uniprotkb) |
+| 3 (0.4.0) | GFF3 | `test/unit/bio/db/test_gff.rb` (GFF3 cases) | `Bio::GFF3::Reader`, `::Record`, `::Block`, `::Feature`, `::Attribute`, `::Target`, `::SequenceRegion`, `::Directive` | 83 | adapted (partial) | GFF1, GFF2, GTF, and the GFF3 writer are deferred. [below](#gff3) |
+| 3 (0.4.0) | Trees and Newick | `test/unit/bio/test_tree.rb`, `test/unit/bio/db/test_newick.rb` | `Bio::Tree`, `Tree::Node`, `Tree::Edge`, `Bio::Newick::Reader/Writer`, `Bio::Newick.parse` | 145 | adapted (partial) | Immutable rooted tree; reshaping returns a new tree; Nexus is deferred. [below](#trees-and-newick) |
+| 4 (0.5.0) | Multiple alignments | `test/unit/bio/test_alignment.rb` | `Bio::Alignment`, `Alignment::Row`, `::Site`, `::Names`, `::Format` | 157 | adapted (partial) | Immutable alignment; `!` mutators become new values; readers are deferred. [below](#alignments) |
+| 5 (0.6.0) | External programs | `test/unit/bio/test_command.rb`, `test/functional/bio/test_command.rb`, `test/network/bio/test_command.rb` | `Bio::Command`, `Command::Result`, `Command::Input`, `Bio::CommandError` | 43 | adapted (partial) | Argument arrays, never a shell; no shell-escaping, temp-dir, or HTTP helpers. [below](#external-programs) |
+| 5 (0.6.0) | BLAST | `test/unit/bio/appl/blast/test_report.rb`, `test_blast.rb`, `test_ncbioptions.rb`, `test_rpsblast.rb`, `bl2seq/test_report.rb`, network tests | `Bio::Blast`, `Blast::Report`, `::Iteration`, `::Hit`, `::Hsp`, `::Reader`, `::TextReader`, `::TabularReader`, `::XMLReader`, `::Runner` | 110 | adapted (partial) | One model per layout; BLAST+ `Runner` replaces `blastall`; RPS-BLAST, bl2seq, remote, and WU-BLAST deferred/skipped. [below](#blast) |
+| 5 (0.7.0) | PAML | `test_codeml.rb`, `codeml/test_rates.rb`, `codeml/test_report.rb`, `test_report_single.rb` | `Bio::PAML::Control`, `::Codeml`, `::Baseml`, `::Yn00`, `::Rates`, `::Report`, `::Model`, sites | 63 | adapted | Typed values and checked control files; baseml and yn00 reports are new. [below](#paml) |
+| 5 (0.7.0) | PHYLIP | (no upstream test) | `Bio::Phylip::PhylipFormat`, `::AlignmentReader`, `::DistanceMatrix`, `::DistanceMatrixReader` | 23 | ported | No upstream tests; checked against PHYLIP 3.697 output. [below](#phylip) |
+| 5 (0.7.0) | MEME and MAST | `meme/test_motif.rb`, `mast/test_report.rb`, `test_mast.rb` | `Bio::Meme::MotifFile`, `::Motif`, `::Site`, `::Mast`, `::Mast::Report`, `::Mast::Hit` | 26 | adapted | `Bio::Meme::Motif` is a MEME motif (BioRuby's was a MAST hit); MEME reader is new. [below](#meme-and-mast) |
+| 5 (0.7.0) | EMBOSS | (no upstream test) | `Bio::EMBOSS`, `EMBOSS::PairwiseReport` | 20 | ported | No upstream tests; argument arrays and typed errors; pairwise parser is new. [below](#emboss) |
+| 6 (0.8.0) | NCBI E-utilities | (no upstream test) | `Bio::NCBI::REST`, `::SearchResult`, `::DbInfo`, `::DocSum`, `::LinkSet`, `::History`, `::RateLimiter`, `::Transport` | 55 | ported | Typed results replace regexp scanning; shortcut modules not ported. [below](#ncbi-e-utilities-pubmed-and-medline) |
+| 6 (0.8.0) | PubMed and MEDLINE | `test/network/bio/io/test_pubmed.rb`, `test/unit/bio/db/test_medline.rb` | `Bio::PubMed`, `Bio::MEDLINE`, `Bio::MEDLINE::Reader` | 32 | adapted (partial) | Deprecated `search`/`query`/`pmfetch` and class-method forms are unsupported. [below](#ncbi-e-utilities-pubmed-and-medline) |
+| 6 (0.8.0) | Flat-file index | (no upstream test) | `Bio::FlatFileIndex` | 37 | ported | OBDA `flat/1` read/write; Berkeley DB backend skipped. [below](#flat-file-index) |
+| All | Benchmarks and provenance | (no upstream benchmark or test) | `bench/`, `spec/fixture_provenance_spec.cr` | 19 | ported | Original corpus generators and provenance checks. [below](#benchmarks) |
+| All | Selective requires | (no upstream test) | `bio-crystal/<module>` entry points | 44 | ported | Each module compiles with only its own `require`. |
+| All | Package and spec helpers | (no upstream test) | `Bio`, `Bio::VERSION`, `spec/spec_helper.cr` | 12 | ported | Version/re-exports and the helper suite. |
+| | **Total** | | | **1,940** | 0 failures, 1 pending | Pending: local-BLAST+ example, off by default. |
+
 ## FASTA
 
 | Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |

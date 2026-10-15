@@ -8,7 +8,10 @@ Later versions add selected [Biopython](https://github.com/biopython/biopython) 
 [BioJava](https://github.com/biojava/biojava) features. The core shard uses only the Crystal
 standard library; integrations that need other shards will ship separately.
 
-See [`plan.md`](plan.md) for the full roadmap.
+See [`plan.md`](plan.md) for the full roadmap. Coverage of the BioRuby core (upstream tests,
+local API, Crystal example counts, and per-case reasons) is audited in
+[`LICENSES/coverage.md`](LICENSES/coverage.md); the deliberate API differences and the modules
+and subformats that are not ported are in [`MIGRATION.md`](MIGRATION.md).
 
 ## Status
 
@@ -758,7 +761,10 @@ Rules specific to this project:
   copy or translate its source, tests, or fixtures.
 - **Coverage**: when porting a module, inventory the relevant upstream tests and record each one
   as `passed`, `adapted`, `unsupported`, or `deferred`, with a reason, in
-  [`LICENSES/coverage.md`](LICENSES/coverage.md).
+  [`LICENSES/coverage.md`](LICENSES/coverage.md), and keep its row in the Phase 1–6 summary
+  table (upstream path, local API, Crystal example count, status) current.
+- **Migration**: record any deliberate API difference from BioRuby, and any newly deferred or
+  skipped subformat, in [`MIGRATION.md`](MIGRATION.md).
 - **Network**: write specs that contact remote services with `network_it`, so the default run stays
   offline.
 - **Shared contracts**: new types and parsers follow [`CONTRACTS.md`](CONTRACTS.md). A parser
