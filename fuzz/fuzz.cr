@@ -133,18 +133,35 @@ module Fuzz
     counts = Hash(String, Int64).new(0_i64)
     findings = 0
     report = ->(label : String, input : Bytes) do
-      outcome, problem = run_one(target, input)
-      if problem
-        findings += 1
-        path = save(target, input)
-        STDERR.puts "FINDING #{label}: #{problem.size > 2000 ? problem[0, 2000] + "..." : problem}\n  saved #{path.relative_to(ROOT)} (#{input.size} bytes)"
-        counts["finding"] += 1
-      else
-        counts[outcome.to_s.downcase] += 1
-      end
+      findings += 1 if report_case(target, label, input, counts)
     end
 
     started = Time.instant
+    dispatch(target, args, report)
+    File.delete?(FINDINGS / "current-#{target}")
+    elapsed = (Time.instant - started).total_seconds.round(1)
+    summary = %w[parsed rejected unwritable finding].map { |key| "#{counts[key]} #{key}" }.join(", ")
+    puts "#{target}: #{summary} in #{elapsed} s; heap #{GC.stats.heap_size // (1024 * 1024)} MiB"
+    exit 1 if findings > 0
+  end
+
+  # Runs one input and records its outcome. Returns `true` if it was a finding.
+  private def self.report_case(target : String, label : String, input : Bytes, counts : Hash(String, Int64)) : Bool
+    outcome, problem = run_one(target, input)
+    if problem
+      path = save(target, input)
+      STDERR.puts "FINDING #{label}: #{problem.size > 2000 ? problem[0, 2000] + "..." : problem}\n  saved #{path.relative_to(ROOT)} (#{input.size} bytes)"
+      counts["finding"] += 1
+      true
+    else
+      counts[outcome.to_s.downcase] += 1
+      false
+    end
+  end
+
+  # Runs the corpus, stress cases, one iteration, or replay files named by
+  # *args*, reporting each input.
+  private def self.dispatch(target : String, args : Array(String), report : Proc(String, Bytes, Nil)) : Nil
     case args[1]?
     when "--stress"
       stress(target).each { |(name, input)| report.call("stress #{name.inspect}", input) }
@@ -166,11 +183,6 @@ module Fuzz
           mutated(target, inputs, seed, index))
       end
     end
-    File.delete?(FINDINGS / "current-#{target}")
-    elapsed = (Time.instant - started).total_seconds.round(1)
-    summary = %w[parsed rejected unwritable finding].map { |key| "#{counts[key]} #{key}" }.join(", ")
-    puts "#{target}: #{summary} in #{elapsed} s; heap #{GC.stats.heap_size // (1024 * 1024)} MiB"
-    exit 1 if findings > 0
   end
 end
 

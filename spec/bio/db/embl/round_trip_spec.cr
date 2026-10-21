@@ -137,10 +137,9 @@ describe "EMBL round trips" do
     sink = File.open(File::NULL, "w")
     writer = Bio::EMBL::Writer.new(sink)
 
-    GC.collect
-    baseline = GC.stats.heap_size
+    baseline = used_heap
     count = 0_i64
-    peak_growth = 0_u64
+    peak_growth = 0_i64
     Bio::FlatFile.open(Bio::EMBL, source) do |file|
       file.each do |entry|
         record = entry.to_biosequence
@@ -152,8 +151,7 @@ describe "EMBL round trips" do
         writer << record
         count += 1
         if count % 500 == 0
-          GC.collect
-          peak_growth = Math.max(peak_growth, GC.stats.heap_size.to_i64 - baseline.to_i64).to_u64
+          peak_growth = Math.max(peak_growth, used_heap - baseline)
         end
       end
     end

@@ -212,25 +212,34 @@ module Bio
         last[parent] = e
       end
 
-      count = list.size + 1
+      built = build_preorder(list, list.size + 1, ids, first, following, child_ids)
+      @index = built[:index]
+      @nodes = built[:nodes]
+      @edges = built[:edges]
+      @parents = built[:parents]
+      @depths = built[:depths]
+      @clade_ends = built[:clade_ends]
+    end
+
+    # Walks the linked edges in iterative preorder, so a deep tree cannot
+    # overflow the stack, and returns the ordering every lookup uses. Each
+    # stack entry is the next edge to follow below a node and that node's
+    # preorder index; the node's clade ends when its entry is popped.
+    private def build_preorder(list, count, ids, first, following, child_ids)
       nodes = Array(Node).new(count)
       ordered_edges = Array(Edge).new(list.size)
-      @parents = Array(Int32).new(count)
-      @depths = Array(Int32).new(count)
-      @clade_ends = Array(Int32).new(count, 0)
-
-      # Iterative preorder, so a deep tree cannot overflow the stack. Each
-      # stack entry is the next edge to follow below a node and that node's
-      # preorder index; the node's clade ends when its entry is popped.
+      parents = Array(Int32).new(count)
+      depths = Array(Int32).new(count)
+      clade_ends = Array(Int32).new(count, 0)
       nodes << @root
-      @parents << -1
-      @depths << 0
+      parents << -1
+      depths << 0
       stack = [{first[0], 0}]
       while entry = stack.last?
         e, at = entry
         if e == -1
           stack.pop
-          @clade_ends[at] = nodes.size
+          clade_ends[at] = nodes.size
           next
         end
         stack[-1] = {following[e], at}
@@ -239,8 +248,8 @@ module Bio
         raise ArgumentError.new("#{count - index} edge(s) are not connected to the root") if index == count
         nodes << edge.child
         ordered_edges << edge
-        @parents << at
-        @depths << stack.size
+        parents << at
+        depths << stack.size
         stack << {first[child_ids[e]], index}
       end
 
@@ -249,9 +258,8 @@ module Bio
       end
       # Renumber in preorder, reusing the table.
       nodes.each_with_index { |node, i| ids[node] = i }
-      @index = ids
-      @nodes = Bio.read_only(nodes)
-      @edges = Bio.read_only(ordered_edges)
+      {index: ids, nodes: Bio.read_only(nodes), edges: Bio.read_only(ordered_edges),
+       parents: parents, depths: depths, clade_ends: clade_ends}
     end
 
     # Yields every node in preorder.

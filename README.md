@@ -16,7 +16,9 @@ and subformats that are not ported are in [`MIGRATION.md`](MIGRATION.md).
 ## Status
 
 **Pre-release (0.1.0 in progress).** Only the APIs below exist today. Everything else in the
-roadmap is planned, not implemented.
+roadmap is planned, not implemented. The public API is frozen at the 1.0.0 tag; the
+compatibility and semantic-versioning policy is in
+[Compatibility and API stability](#compatibility-and-api-stability).
 
 | Area | Public API | Status |
 | --- | --- | --- |
@@ -73,6 +75,24 @@ Requires Crystal >= 1.21.1.
    ```
 
 2. Run `shards install`.
+
+## Compatibility and API stability
+
+bio-crystal supports Crystal 1.21.1 and later (the `crystal: '>= 1.21.1'` constraint in
+`shard.yml`). That is the oldest release the offline specs, the formatter check, ameba, the docs
+build, and the example are run against, so raising it is a breaking change.
+
+Everything under the `Bio::` namespace that this README or the `crystal docs` output documents is
+public API. From the 1.0.0 tag the public API is frozen and follows
+[semantic versioning](https://semver.org):
+
+- a **major** release may remove or change public types, methods, or their signatures;
+- a **minor** release adds API and may add optional arguments, but existing calls keep working;
+- a **patch** release fixes behavior or documentation without changing the API.
+
+Before 1.0.0 the API may still change between releases. The contracts every type and parser
+follows are in [`CONTRACTS.md`](CONTRACTS.md); deliberate differences from BioRuby and the
+modules that are not ported are in [`MIGRATION.md`](MIGRATION.md).
 
 ## Usage
 
@@ -728,6 +748,7 @@ specs run nightly in a separate workflow.
 Benchmark method and recorded results are in [`bench/README.md`](bench/README.md).
 Every performance or memory optimization, with its before-and-after measurements, is logged in
 [`optimization.md`](optimization.md).
+Malformed-input fuzzing of the supported parsers is described in [`fuzz/README.md`](fuzz/README.md).
 
 ### Spec helpers
 
@@ -742,6 +763,10 @@ Every performance or memory optimization, with its before-and-after measurements
 - `ReplayTransport`, `FakeClock`, and `replay_client`: an E-utilities client that answers from
   the recorded responses in `spec/fixtures/eutils` (re-recorded by its `record.sh`) and checks
   rate limits and backoff on a fake clock, without sleeping or touching the network.
+- `used_heap`: used heap bytes after a full `GC.collect` (`GC.stats.heap_size - free_bytes`).
+  Bounded-memory specs sample it before and after a stream and assert the growth is small; unlike
+  raw `GC.stats.heap_size`, which also counts free pages the runtime keeps, it does not drift when
+  many specs share one process.
 
 ## Contributing
 

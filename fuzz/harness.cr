@@ -182,12 +182,10 @@ module Fuzz
   private def self.insdc_use(record : Bio::Sequence, format : Symbol) : Nil
     return unless round_trip?
     record.features.each do |feature|
-      begin
-        locations = record.locations_of(feature)
-        record.splice(locations) unless locations.any?(&.remote?)
-      rescue Expected
-        # A malformed or out-of-range location is a typed error, not a finding.
-      end
+      locations = record.locations_of(feature)
+      record.splice(locations) unless locations.any?(&.remote?)
+    rescue Expected
+      # A malformed or out-of-range location is a typed error, not a finding.
     end
     writing { record.output(format == :genbank ? :genbank : :embl) }
   end
@@ -214,10 +212,8 @@ module Fuzz
 
   private def self.gff3_use(seq : Bio::Sequence) : Nil
     seq.features.each do |feature|
-      begin
-        seq.splice(feature)
-      rescue Expected
-      end
+      seq.splice(feature)
+    rescue Expected
     end
   end
 

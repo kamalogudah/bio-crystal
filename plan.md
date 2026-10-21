@@ -342,11 +342,22 @@ runs offline.
 - [x] API documentation and examples for every supported public type; a migration guide
       records deliberate differences from BioRuby.
       *([`MIGRATION.md`](MIGRATION.md); `crystal docs` builds the API reference.)*
-- [ ] Publish the benchmark protocol, raw results, throughput, and peak memory in README.
-- [ ] Fuzz supported parsers with malformed input; failures are typed parse errors rather
+- [x] Publish the benchmark protocol, raw results, throughput, and peak memory in README.
+      *(The protocol, raw reports, and comparison tables are in
+      [`bench/README.md`](bench/README.md), linked from the README's Development section; every
+      finding is logged in [`optimization.md`](optimization.md).)*
+- [x] Fuzz supported parsers with malformed input; failures are typed parse errors rather
       than process crashes or unbounded reads.
-- [ ] Verify the provenance manifest, notices, and release package contents.
+      *([`fuzz/`](fuzz/README.md) fuzzes the six supported parsers; mutation runs over the seed
+      corpus report no findings, and malformed input raises typed `Bio::ParseError` or
+      `Bio::FormatDetectionError` rather than crashing or reading without bound.)*
+- [x] Verify the provenance manifest, notices, and release package contents.
+      *(Every imported BioRuby fixture and notice in
+      [`LICENSES/provenance.md`](LICENSES/provenance.md) was verified byte-for-byte against its
+      pinned upstream commit; the tracked package contents were audited against the manifest.)*
 - [ ] Freeze public API; semantic versioning from 1.0.0.
+      *(The compatibility and semantic-versioning policy is documented in the README's
+      Compatibility and API stability section; the freeze takes effect at the 1.0.0 tag.)*
 
 The remaining Phase 3–6 modules form an incremental 1.x backlog. Their proposed `0.x`
 labels above are planning targets and can be reassigned after the 1.0 core is ready.

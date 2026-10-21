@@ -377,8 +377,7 @@ describe Bio::FlatFile do
         writer_end.close
       end
 
-      GC.collect
-      baseline = GC.stats.heap_size
+      baseline = used_heap
       peak_growth = 0_i64
       count = 0_i64
       residues = 0_i64
@@ -387,8 +386,7 @@ describe Bio::FlatFile do
           count += 1
           residues += entry.to_biosequence.size
           if count % 1_000 == 0
-            GC.collect
-            peak_growth = Math.max(peak_growth, GC.stats.heap_size.to_i64 - baseline.to_i64)
+            peak_growth = Math.max(peak_growth, used_heap - baseline)
           end
         end
       end

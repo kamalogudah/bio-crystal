@@ -408,7 +408,7 @@ module Bio
         recover parse_error("SQ count too large in #{text.inspect}", line_number, byte_offset), "ignored the counts"
         return
       end
-      {"ntlen", "a", "c", "g", "t", "other"}.zip(counts) { |key, count| @sq[key] = count.not_nil! }
+      {"ntlen", "a", "c", "g", "t", "other"}.zip(counts.compact) { |key, count| @sq[key] = count }
       check_length(@sq["ntlen"], "SQ", line_number, byte_offset)
     end
 

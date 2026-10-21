@@ -100,11 +100,10 @@ describe "FASTQ streaming memory" do
     sink = File.open(File::NULL, "w")
     writer = Bio::Fastq::Writer.new(sink, encoding: :sanger, width: 60)
 
-    GC.collect
-    baseline = GC.stats.heap_size
+    baseline = used_heap
     count = 0_i64
     residues = 0_i64
-    peak_growth = 0_u64
+    peak_growth = 0_i64
 
     Bio::Fastq::Reader.new(source, encoding: :sanger).each do |record|
       count += 1
@@ -114,8 +113,7 @@ describe "FASTQ streaming memory" do
       end
       writer << record
       if count % 1_000 == 0
-        GC.collect
-        peak_growth = Math.max(peak_growth, GC.stats.heap_size.to_i64 - baseline.to_i64).to_u64
+        peak_growth = Math.max(peak_growth, used_heap - baseline)
       end
     end
     sink.close
@@ -132,17 +130,15 @@ describe "FASTQ streaming memory" do
   it "stays bounded through Bio::FlatFile" do
     source = SyntheticFastqIO.new(records: 6_000_i64, length: 2_000)
 
-    GC.collect
-    baseline = GC.stats.heap_size
-    peak_growth = 0_u64
+    baseline = used_heap
+    peak_growth = 0_i64
     count = 0
     Bio::Fastq.open(source, encoding: :sanger) do |file|
       file.each do |entry|
         count += 1
         entry.to_biosequence
         if count % 1_000 == 0
-          GC.collect
-          peak_growth = Math.max(peak_growth, GC.stats.heap_size.to_i64 - baseline.to_i64).to_u64
+          peak_growth = Math.max(peak_growth, used_heap - baseline)
         end
       end
     end

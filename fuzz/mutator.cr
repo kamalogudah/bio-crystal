@@ -47,7 +47,16 @@ module Fuzz
   end
 
   private def self.mutate_once(rng : Random, data : Array(UInt8), corpus : Array(Bytes)) : Nil
-    case rng.below(13)
+    choice = rng.below(13)
+    if choice < 7
+      mutate_bytes(rng, data, choice)
+    else
+      mutate_structure(rng, data, corpus, choice)
+    end
+  end
+
+  private def self.mutate_bytes(rng : Random, data : Array(UInt8), choice : Int32) : Nil
+    case choice
     when 0 # flip a bit
       return if data.empty?
       index = rng.below(data.size)
@@ -68,8 +77,13 @@ module Fuzz
       insert(data, rng.below(data.size + 1), rng.pick(TOKENS).to_slice)
     when 5 # replace a number with another
       replace_number(rng, data)
-    when 6 # truncate
+    else # truncate
       data.pop(rng.below(data.size + 1)) unless data.empty?
+    end
+  end
+
+  private def self.mutate_structure(rng : Random, data : Array(UInt8), corpus : Array(Bytes), choice : Int32) : Nil
+    case choice
     when 7 # delete a line
       lines = line_starts(data)
       line = rng.below(lines.size)
