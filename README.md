@@ -15,7 +15,7 @@ and subformats that are not ported are in [`MIGRATION.md`](MIGRATION.md).
 
 ## Status
 
-**Pre-release (0.1.0 in progress).** Only the APIs below exist today. Everything else in the
+**Pre-1.0 release review (current version 0.1.0).** The APIs below exist today. Everything else in the
 roadmap is planned, not implemented. The public API is frozen at the 1.0.0 tag; the
 compatibility and semantic-versioning policy is in
 [Compatibility and API stability](#compatibility-and-api-stability).
@@ -77,6 +77,9 @@ Requires Crystal >= 1.21.1.
 2. Run `shards install`.
 
 ## Compatibility and API stability
+
+The current 1.0 release audit and tagging gate are recorded in
+[`RELEASE.md`](RELEASE.md).
 
 bio-crystal supports Crystal 1.21.1 and later (the `crystal: '>= 1.21.1'` constraint in
 `shard.yml`). That is the oldest release the offline specs, the formatter check, ameba, the docs

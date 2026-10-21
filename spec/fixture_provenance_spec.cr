@@ -1,6 +1,34 @@
 require "digest/sha256"
 require "./spec_helper"
 
+describe "release package provenance" do
+  it "lists every imported file and preserves its recorded bytes" do
+    root = File.expand_path("..", __DIR__)
+    manifest = File.read(File.join(root, "LICENSES", "provenance.md"))
+      .split("## Imported files", 2)[1]
+      .split("## Transcribed data", 2)[0]
+    rows = manifest.scan(/^\|[^\n]*\| `(spec\/fixtures\/[^`]+|LICENSES\/BioRuby-[^`]+)` \| `([0-9a-f]{64})` \|$/m)
+    paths = rows.map(&.[1])
+    paths.uniq.size.should eq(paths.size)
+
+    imported_dirs = %w[fasta fastq genbank embl uniprot ncbi eutils blast/bioruby paml/bioruby meme/bioruby]
+    fixture_paths = imported_dirs.flat_map do |directory|
+      Dir.glob(File.join(root, "spec", "fixtures", directory, "*"))
+        .select { |path| File.file?(path) && !path.ends_with?("/record.sh") }
+        .map { |path| Path[path].relative_to(Path[root]).to_s }
+    end
+    notice_paths = %w[LICENSES/BioRuby-COPYING LICENSES/BioRuby-BSDL LICENSES/BioRuby-LEGAL]
+    paths.sort.should eq((fixture_paths + notice_paths).sort)
+
+    rows.each do |row|
+      path = row[1]
+      Digest::SHA256.hexdigest(File.read(File.join(root, path))).should eq(row[2])
+    end
+    File.exists?(File.join(root, "LICENSE")).should be_true
+    File.exists?(File.join(root, "NOTICE")).should be_true
+  end
+end
+
 describe "BioRuby FASTA fixture provenance" do
   it "preserves the multi-record fixture's exact upstream bytes" do
     path = fixture_path("fasta", "example1.txt")

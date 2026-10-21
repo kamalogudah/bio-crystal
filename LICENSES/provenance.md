@@ -5,6 +5,14 @@ Crystal code is MIT licensed under the top-level [`LICENSE`](../LICENSE).
 An upstream project's repository license is a starting point, not proof that
 every file or biological record in its tree has the same rights.
 
+The published shard includes the tracked source, specifications, fixtures,
+documentation, `LICENSE`, `NOTICE`, and `LICENSES/` files. The runtime dependency
+list is empty; `ameba` is a development dependency only. The top-level MIT
+license applies to original code. Imported BioRuby material retains the BSDL
+option and notices below, UniProtKB records retain CC BY 4.0 attribution, and
+the FASTQ examples retain their README permission and citation. These terms
+travel with the package and are not replaced by its `license: MIT` metadata.
+
 ## Pinned upstream snapshots and license boundaries
 
 | Project | Commit | Boundary and source of terms | Imported here |
