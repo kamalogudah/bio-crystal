@@ -329,6 +329,49 @@ class reads one entry, streams through `Bio::FlatFile`, and is detected from its
   rank, or transpose. `old_matrix` (AAindex 5.0 and earlier) is not ported.
 - `AAindex.auto` raises `Bio::ParseError` for text with neither an `I` nor an `M` field.
 
+### REBASE
+
+- `Bio::REBASE.new(enzymes, references, suppliers)` takes `String`s or `IO`s;
+  `.read(paths...)` reads files. Nothing is downloaded: fetch `emboss_e`, `emboss_r`, and
+  `emboss_s` for a release once and read them locally.
+- Entries are immutable `Bio::REBASE::Enzyme` records, not dynamic hashes. `each` yields
+  `{name, enzyme}`. `suppliers` are `Char`s; `supplier_names` is `nil` for an unknown code.
+  Without a references file `organism`, `methylation`, and `source` are `nil` (BioRuby `""`),
+  and `isoschizomers` is an `Array` (BioRuby: the comma-separated `String`).
+  `primary_strand_cuts` and `complementary_strand_cuts` list the cuts without the zeros.
+- `save_yaml` and `load_yaml` are not ported. `Bio::RestrictionEnzyme` (a later release)
+  will read `Enzyme` records from local REBASE files instead of a bundled YAML file.
+- Malformed lines raise `Bio::ParseError` with the file and line; an `emboss_r` entry with no
+  references is read correctly.
+
+### GEO SOFT
+
+- `Bio::SOFT.new(text_or_io)` and `.read(path)` (gzip accepted); `.each_entity` streams.
+- Entities are `Bio::SOFT::Entity` objects with `String` keys: `entity["title"]` is the first
+  value and `entity.values("contributor")` every value (BioRuby: a `String` or an `Array`
+  under a `Symbol`).
+- `platform`, `series`, `database`, `dataset`, and `Entity#table` raise `KeyError` when
+  absent; the `?` forms give `nil`. `platforms` and `databases` keep every one.
+- Tables run from `!*_table_begin` to `!*_table_end` and need no `#` lines; cells are not
+  stripped, so empty cells are kept. `Row#[](name)` ignores case and raises `KeyError` for an
+  unknown column; `Row#[]?` gives `nil`.
+- A repeated `^DATASET` section is merged into one entity. Malformed lines raise
+  `Bio::ParseError` (BioRuby: `RuntimeError`).
+
+### NBRF/PIR, Lasergene, and TRANSFAC
+
+- `Bio::NBRF#seq` is a `String`; `naseq`/`aaseq` raise `ArgumentError` for the other kind;
+  `seq_class` is `nil` for an unknown type. `Bio::NBRF.to_nbrf` takes keyword arguments. NBRF
+  input is detected as `"NBRF"`, and FASTA detection no longer matches `>P1;`-style headers.
+  A missing final `*` raises unless `lenient: true`.
+- `Bio::Lasergene#seq` is the residues as written; use `naseq` or `aaseq` instead of
+  BioRuby's guessed sequence class. `comments` keeps line breaks. Lasergene files are not
+  detected by `Bio::FlatFile`.
+- `Bio::TRANSFAC.auto(text)` picks `MATRIX`, `SITE`, `FACTOR`, `GENE`, `CLASS`, or `CELL`
+  from the accession, as `Bio::FlatFile` does. Per-line fields (`dt`, `bf`, `dr`, ...) are
+  arrays. `MATRIX#ma` is rows of `Float64` with `matrix_header` and `consensus` (BioRuby: a
+  Ruby `Matrix`). `FACTOR#in` is `interacting_factors`. `references` gives `Bio::Reference`s.
+
 ### PDB
 
 `Bio::PDB` reads PDB files (`Bio::PDB.read(path)`, `.new(text)`) into typed,
@@ -417,7 +460,7 @@ the Phase 3–6 module tables.
 
 - `io/flatfile/bdb.rb` (Berkeley DB indexing).
 - `io/das.rb` and `io/hinv.rb` (DAS and H-Inv are retired).
-- `db/fantom.rb` (the FANTOM XML service is gone).
+- `db/fantom.rb` (the FANTOM XML service is gone; `test_fantom.rb` only queries it).
 - Ruby compatibility layers: `compat/features.rb`, `compat/references.rb`,
   `sequence/compat.rb`.
 - `Bio::Blast::NCBIOptions` (legacy `blastall` option parsing).

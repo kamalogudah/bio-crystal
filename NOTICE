@@ -116,6 +116,18 @@ lib/bio/db/aaindex.rb (Copyright (C) 2001 KAWASHIMA Shuichi, 2006 Mitsuteru
 C. Nakao), all at the same commit, under the same BSDL option. Their test
 fixtures are original; no KEGG, PROSITE, GO, or AAindex data is included.
 
+The REBASE reader in src/bio/db/rebase.cr, the GEO SOFT reader in
+src/bio/db/soft.cr, and the Lasergene reader in src/bio/db/lasergene.cr are
+ported from BioRuby's lib/bio/db/rebase.rb, lib/bio/db/soft.rb, and
+lib/bio/db/lasergene.rb (Copyright (c) 2005-2007 Midwinter Laboratories, LLC,
+and 2007 Center for Biomedical Research Informatics, University of
+Minnesota; author Trevor Wennblom); the NBRF/PIR reader in src/bio/db/nbrf.cr
+from lib/bio/db/nbrf.rb (Copyright (C) 2001-2003, 2006 Naohisa Goto, 2001-2002
+Toshiaki Katayama); and the TRANSFAC reader in src/bio/db/transfac.cr from
+lib/bio/db/transfac.rb (Copyright (C) 2001 Shuichi Kawashima), all at the same
+commit, under the same BSDL option. Their test fixtures are original; no
+REBASE, GEO, PIR, or TRANSFAC data is included.
+
 The LITDB entry in spec/fixtures/litdb/ (1717226.litdb) and the
 chromatograms in spec/fixtures/sanger_chromatogram/
 (test_chromatogram_abif.ab1, test_chromatogram_scf_v2.scf, and

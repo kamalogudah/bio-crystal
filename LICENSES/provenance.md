@@ -385,6 +385,49 @@ values written in each format's layout. The KGML file `test/data/KEGG/test.kgml`
 own mock data and was read only, like the KEGG records, to check the parser's output beside
 BioRuby 2.0.6 outside the test suite. No Biopython or BioJava source was consulted.
 
+The REBASE, GEO SOFT, NBRF/PIR, Lasergene, and TRANSFAC readers (`Bio::REBASE`, `Bio::SOFT`,
+`Bio::NBRF`, `Bio::Lasergene`, `Bio::TRANSFAC`) import nothing. They are Crystal ports, under the
+BSDL option recorded above, of BioRuby's `lib/bio/db/rebase.rb` (SHA-256
+`d5913b0ba399fcf4f694e7efab6be6aa09ef5b2c449be4ec2b1c165bcfae7ebe`), `soft.rb`
+(`8aaa8b3bbab6b26c0b8a80f6361f42422208b83b6da3142dd6106950d3297ccc`), `lasergene.rb`
+(`ab810df2b17490d5b9e55de9e96999ccb14ca3d2e8bb19614a8ff34f169d1f44`) (Copyright (c) 2005-2007
+Midwinter Laboratories, LLC, and 2007 Center for Biomedical Research Informatics, University of
+Minnesota; author Trevor Wennblom), `nbrf.rb`
+(`662f0b5ac3817bdaee7822faa93d325fc268dddfebcc821a2c240fc1a68b9f17`; Copyright (C) 2001-2003,
+2006 Naohisa Goto, 2001-2002 Toshiaki Katayama), and `transfac.rb`
+(`3ab86eebe4675524c4394743cc01a9658bb4249b233c1a3d481ad74f45d2d6e9`; Copyright (C) 2001
+Shuichi Kawashima): the EMBOSS column order and cut-site fields, the `emboss_r` line order and
+the REBASE reference patterns, the SOFT line types and key prefixes, the NBRF header and
+sequence types, the Lasergene header layouts and statistics, and the TRANSFAC line codes follow
+them so that accessors give BioRuby's values. The typed records, the errors, SOFT table
+boundaries, merged sections, and streaming, NBRF detection, and the TRANSFAC class dispatch and
+matrix reader are new. The SOFT behaviour follows NCBI's SOFT documentation
+(<https://www.ncbi.nlm.nih.gov/geo/info/soft.html>); TRANSFAC follows the public TRANSFAC 7.0
+flat-file layout. `lib/bio/util/restriction_enzyme.rb`
+(`e7d7674fd1219b879129c62fb1f89e84943167572961c11238e7a8e6e2ec8137`) was read only to list the
+fields its `initialize_with_rebase` takes from an entry.
+
+BioRuby's tests `test/unit/bio/db/test_rebase.rb`
+(`2b322ef47f3c4c1e8e8c3c5ed8acfbad2a5e05c32aff2842404e2d3f9422ac73`), `test_soft.rb`
+(`ae006907c70163d64dc2803878d31e64f91bbaeb6ecea6fdac3ea8c0efbf0b78`), `test_nbrf.rb`
+(`fcab859a2717aa3f836bf8f9cc2363787a5738b5dd3a1be9c5aa83ba0e35892a`), `test_lasergene.rb`
+(`ee23ee8dbc6930d98960ea16f9b5b848dff1130cadfea436f3fd0c9a2287a0af`), and `test_fantom.rb`
+(`a5d3c20ebd673fd4e11bc07f2c98bf3d17f3a8653afbfc026a40935f417c0608`), with `lib/bio/db/fantom.rb`
+(`df4cb4028ff7f360313e1ba638968c6c55ac99890a10bf76fc759a0076ee46ee`), were read only to inventory
+their cases (see [`coverage.md`](coverage.md#rebase-geo-soft-and-legacy-sequence-formats)); no
+test source is copied. Their data is not imported: `test/data/soft/GDS100_partial.soft`
+(`1bfefad740153929f2e57e33eb45487558e52da5e577f6a1c690c06f7af5ed0b`) and
+`GSE3457_family_partial.soft`
+(`dbb03aadc6b6db0a5a80b05b6b09ace4725fbdbd2862c6925d0a7c72b68aaef3`) are GEO records, which NCBI
+distributes without restriction but whose submitters may claim rights in them; the REBASE lines
+inlined in `test_rebase.rb` are REBASE data (New England Biolabs); `test/data/pir/CRAB_ANAPL.pir`
+(`b7737f32f814f8f9cdae8b3759794e531ed2b731cc1661f6fe5c8e1c00ec0ef3`) is a UniProt record, which
+BioRuby's `LEGAL` restricts; and TRANSFAC records are licensed by their distributor. Every
+fixture in `spec/fixtures/rebase/`, `soft/`, `nbrf/`, `lasergene/`, and `transfac/` is original:
+invented enzymes (`DemAI` ...), organisms, suppliers, references, GEO accessions (`GSE99001`,
+`GPL99001`, `GSM9900x`, `GDS99001`), sequences, and TRANSFAC entries (`M99001`, ...) written in
+each format's layout. No Biopython or BioJava source was consulted.
+
 The files in `spec/fixtures/eutils/` are NCBI's responses to the requests in its `record.sh`,
 which sends only `tool=bio-crystal` (no email address or API key). They are unmodified except
 that each MEDLINE abstract (`AB`, `OAB`, with its continuation lines) is replaced by

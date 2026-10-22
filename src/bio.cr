@@ -38,6 +38,11 @@ require "./bio/db/kegg"
 require "./bio/db/go"
 require "./bio/db/prosite"
 require "./bio/db/aaindex"
+require "./bio/db/rebase"
+require "./bio/db/soft"
+require "./bio/db/nbrf"
+require "./bio/db/lasergene"
+require "./bio/db/transfac"
 require "./bio/io/flat_file_index"
 
 # Public namespace for bio-crystal.

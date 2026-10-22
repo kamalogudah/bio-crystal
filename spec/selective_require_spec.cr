@@ -282,6 +282,31 @@ private SELECTIVE_PROGRAMS = {
     Bio::AAindex.auto("H X\nM rows = A, cols = A\n  1.0\n//\n").class
     Bio::FlatFile.open(Bio::AAindex1, IO::Memory.new(""), &.to_a)
     CRYSTAL
+  "bio-crystal/bio/db/rebase" => <<-CRYSTAL,
+    rebase = Bio::REBASE.new("DemAI CACCTGC 7 2 0 11 15 0 0\n")
+    rebase["DemAI"].primary_strand_cuts.size + rebase.enzymes.size
+    rebase.enzyme_name?("demai") && Bio::REBASE.raw_to_reference("A, B., Unpublished observations.").title
+    CRYSTAL
+  "bio-crystal/bio/db/soft" => <<-CRYSTAL,
+    soft = Bio::SOFT.new("^SAMPLE = S\n!Sample_title = t\n")
+    soft.samples["S"]["title"] + soft.samples["S"].values("title").size.to_s
+    soft.platform?.try(&.table?).try(&.rows.first?.try(&.["ID"]?))
+    Bio::SOFT.each_entity(IO::Memory.new("")) { |entity| entity.id }
+    CRYSTAL
+  "bio-crystal/bio/db/nbrf" => <<-CRYSTAL,
+    entry = Bio::NBRF.new(">P1;X\nd\nMKV*\n")
+    entry.aaseq.seq + entry.to_biosequence.seq + Bio::NBRF.to_nbrf(seq: "acgt")
+    Bio::FlatFile.open(Bio::NBRF, IO::Memory.new(""), &.to_a)
+    CRYSTAL
+  "bio-crystal/bio/db/lasergene" => <<-CRYSTAL,
+    entry = Bio::Lasergene.new("X (1,2)\n^^\nAC\n")
+    entry.naseq.seq + entry.name.to_s + entry.total_sequences.to_s
+    CRYSTAL
+  "bio-crystal/bio/db/transfac" => <<-CRYSTAL,
+    entry = Bio::TRANSFAC.auto("AC  M1\nP0  A C G T\n01  1 2 3 4 N\n//\n")
+    entry.as(Bio::TRANSFAC::MATRIX).ma.size + entry.references.size
+    Bio::FlatFile.open(Bio::TRANSFAC, IO::Memory.new(""), &.to_a)
+    CRYSTAL
   "bio-crystal/bio/db/litdb" => <<-CRYSTAL,
     entry = Bio::LITDB.new("CODE        1\nAUTHOR      Boyd,L.A.\nVOLUME      Vol.1, 2-3 (1991)\nEND\n")
     entry.reference.authors.first + entry.keyword.size.to_s + entry.to_biosequence.seq

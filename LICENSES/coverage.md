@@ -16,7 +16,7 @@ subformats that are not ported, are collected in
 
 This table is the audit entry point. `Crystal examples` is the number of
 examples each module's spec files contribute to `crystal spec --tag '~network'`
-(2,302 in total). Reproduce the counts with:
+(2,385 in total). Reproduce the counts with:
 
 ```sh
 crystal spec --tag '~network' --junit_output=./junit   # one XML per run
@@ -73,6 +73,12 @@ Status vocabulary (see `plan.md` §4):
 | 3 (0.4.0) | AAindex (shared) | `test/unit/bio/db/test_aaindex.rb` (`TestAAindexConstant`, `TestAAindex`) | `Bio::AAindex` | 4 | adapted | `auto` raises `Bio::ParseError` for neither format. [below](#test_aaindexrb) |
 | 3 (0.4.0) | AAindex1 | `test/unit/bio/db/test_aaindex.rb` (`TestAAindex1`) | `Bio::AAindex1` | 5 | adapted | `Char` keys, `Float64?` values (`NA` is `nil`); typed variants replace `index(type)`. [below](#test_aaindexrb) |
 | 3 (0.4.0) | AAindex2 | `test/unit/bio/db/test_aaindex.rb` (`TestAAindex2`) | `Bio::AAindex2` | 4 | adapted (partial) | Matrix is rows of `Float64?`; Ruby `Matrix` algebra unsupported; `old_matrix` deferred. [below](#test_aaindexrb) |
+| 3 (0.4.0) | REBASE | `test/unit/bio/db/test_rebase.rb` | `Bio::REBASE`, `REBASE::Enzyme` | 21 | adapted (partial) | Immutable typed records read from local EMBOSS files only; the YAML cache is unsupported. [below](#test_rebaserb) |
+| 3 (0.4.0) | GEO SOFT | `test/unit/bio/db/test_soft.rb` | `Bio::SOFT`, `SOFT::Entity`, `::Table`, `::Row` | 22 | adapted | Entities instead of symbol-keyed hashes; explicit table boundaries; streaming; several platforms. [below](#test_softrb) |
+| 3 (0.4.0) | NBRF/PIR | `test/unit/bio/db/test_nbrf.rb` | `Bio::NBRF` | 15 | adapted | `seq` is a `String`; wrong-kind conversions raise `ArgumentError`; detected ahead of FASTA. [below](#test_nbrfrb) |
+| 3 (0.4.0) | DNAStar Lasergene | `test/unit/bio/db/test_lasergene.rb` | `Bio::Lasergene` | 9 | adapted | `naseq`/`aaseq` instead of a guessed sequence class; header line breaks kept; not detected. [below](#test_lasergenerb) |
+| 3 (0.4.0) | TRANSFAC | (no upstream test; `test_autodetection.rb` `test_transfac`) | `Bio::TRANSFAC` and `::MATRIX`, `::SITE`, `::FACTOR`, `::CELL`, `::CLASS`, `::GENE` | 11 | ported | Parser only, on invented entries (TRANSFAC data is licensed); typed matrix; `.auto` picks the class. [below](#transfac) |
+| 3 (0.4.0) | FANTOM | `test/unit/bio/db/test_fantom.rb` | — | 0 | skipped | Planned skip: the FANTOM DB web service it queries is gone. [below](#fantom) |
 | 3 (0.4.0) | Trees and Newick | `test/unit/bio/test_tree.rb`, `test/unit/bio/db/test_newick.rb` | `Bio::Tree`, `Tree::Node`, `Tree::Edge`, `Bio::Newick::Reader/Writer`, `Bio::Newick.parse` | 145 | adapted (partial) | Immutable rooted tree; reshaping returns a new tree; Nexus is deferred. [below](#trees-and-newick) |
 | 4 (0.5.0) | Multiple alignments | `test/unit/bio/test_alignment.rb` | `Bio::Alignment`, `Alignment::Row`, `::Site`, `::Names`, `::Format` | 157 | adapted (partial) | Immutable alignment; `!` mutators become new values; readers are deferred. [below](#alignments) |
 | 5 (0.6.0) | External programs | `test/unit/bio/test_command.rb`, `test/functional/bio/test_command.rb`, `test/network/bio/test_command.rb` | `Bio::Command`, `Command::Result`, `Command::Input`, `Bio::CommandError` | 43 | adapted (partial) | Argument arrays, never a shell; no shell-escaping, temp-dir, or HTTP helpers. [below](#external-programs) |
@@ -770,6 +776,117 @@ unknown residues, a wrong number of index values or matrix rows, a ragged row, a
 line, and a non-numeric value, each with the line and accession; flat-file positions; and
 detection of each kind.
 
+## REBASE, GEO SOFT, and legacy sequence formats
+
+Read at the pinned BioRuby commit; no test source or data copied. Every fixture is original:
+invented enzymes, organisms, suppliers, and references in the REBASE EMBOSS layout
+(`spec/fixtures/rebase/`); invented GEO accessions (`GSE99001`, `GPL99001`, `GSM9900x`,
+`GDS99001`) and values in the SOFT layout (`spec/fixtures/soft/`); invented NBRF/PIR, Lasergene,
+and TRANSFAC entries (`spec/fixtures/nbrf/`, `lasergene/`, `transfac/`). BioRuby's SOFT fixtures
+are GEO submissions, whose submitters may hold rights in them, its PIR fixture is a UniProt
+record (a `LEGAL` exception), and TRANSFAC records are licensed, so none is imported; see
+[`provenance.md`](provenance.md).
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/db/test_rebase.rb` | `Bio::REBASE` | adapted | [`rebase_spec.cr`](../spec/bio/db/rebase_spec.cr); per case below. |
+| `test/unit/bio/db/test_soft.rb` | `Bio::SOFT` | adapted | [`soft_spec.cr`](../spec/bio/db/soft_spec.cr). |
+| `test/unit/bio/db/test_nbrf.rb` | `Bio::NBRF` | adapted | [`nbrf_spec.cr`](../spec/bio/db/nbrf_spec.cr). |
+| `test/unit/bio/db/test_lasergene.rb` | `Bio::Lasergene` | adapted | [`lasergene_spec.cr`](../spec/bio/db/lasergene_spec.cr). |
+| (none) | `Bio::TRANSFAC` | ported | [`transfac_spec.cr`](../spec/bio/db/transfac_spec.cr). |
+| `test/unit/bio/db/test_fantom.rb` | `Bio::FANTOM` | skipped | See [FANTOM](#fantom). |
+
+### `test_rebase.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_methods` (organism, references, `supplier_names`, `pattern`, `suppliers`) | adapted | "reads the organism, references, suppliers, and pattern"; suppliers are `Char`s. |
+| `test_methods` (`enzyme_name?`) | adapted | "looks up enzyme names ignoring case". |
+| `save_yaml`, `load_yaml` (no upstream test) | unsupported | The EMBOSS files are the offline cache; YAML would add a libyaml dependency to the core shard. |
+
+The data that `Bio::RestrictionEnzyme` (issue #34, `RestrictionEnzyme::DoubleStranded`'s
+`initialize_with_rebase`) reads from an entry is the pattern and the four cut columns.
+"enzyme data for restriction analysis, read offline" checks them from local files, in
+BioRuby's column order, including negative cuts, enzymes cutting twice on each strand, and
+enzymes with unknown cuts (`ncuts` 0). `Bio::REBASE` opens only the paths or `IO`s it is given
+and has no network code, so no spec needs the `network` tag. No REBASE data is bundled: the
+user downloads `emboss_e`, `emboss_r`, and `emboss_s` for a release once.
+
+Boundary specs cover published references with and without pages, unpublished observations,
+journal names containing `, `, unparseable reference text, isoschizomers, methylation, an
+`emboss_r` entry with no references (which BioRuby merges into the next entry), a supplier
+code missing from `emboss_s`, enzymes without an `emboss_r` entry or without the file, reading
+from `IO`s, and errors with their file, line, and enzyme: an enzyme line without nine columns,
+a non-integer column, an invalid blunt flag, a duplicate enzyme, a reference count that does
+not match, a short or unterminated `emboss_r` entry, references to an unknown enzyme, and a
+supplier line without a name.
+
+### `test_soft.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_series` (platform attributes, repeated keys, `keys`, `contact_zip/postal_code`) | adapted | "reads platform attributes, with repeated keys as several values": `values(key)` for every value, `[key]` for the first. |
+| `test_series` (platform table: `header`, `header_description`, `rows`, row access by index, symbol, and string) | adapted | "reads the platform table"; column names are `String`s, matched ignoring case. |
+| `test_series` (series, database, samples and their tables) | adapted | "reads the series", "reads the database", "reads samples by ID, with their tables". |
+| `test_dataset` (database, subsets) | adapted | "reads the database and subsets". |
+| `test_dataset` (dataset attributes and table) | adapted | "merges the repeated ^DATASET section that holds the table": BioRuby wrote both sections into one hash; `SOFT.new` merges them explicitly. |
+
+Section and line boundaries checked in [`soft_spec.cr`](../spec/bio/db/soft_spec.cr): CRLF
+input; empty, trailing, and `null` cells (BioRuby strips lines, losing leading and trailing
+empty cells); rows starting with `#` inside a table; short rows and unknown columns; a table
+started by column descriptions without `_table_begin`; a table ended by the next entity without
+`_table_end`; values containing `=` and empty values; a UTF-8 byte-order mark; several platforms
+and an `^ANNOTATION` entity; streaming with each entity's line number; gzip input; and errors,
+with their line and entity, for text before the first entity, an invalid indicator, a line
+without `=`, a series matrix file, a data row outside a table, a second table (in one section
+or across merged sections), a table end without a table, and an attribute line inside a table.
+The unsupported variants (MINiML, series matrix files, typed values) are listed in the
+`Bio::SOFT` API documentation.
+
+### `test_nbrf.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_entry` | adapted | "writes the entry back as read". |
+| `test_seq_class`, `test_seq`, `test_length`, `test_aaseq`, `test_aalen` | adapted | "gives the sequence class, residues, and lengths"; `seq` is a `String`. |
+| `test_naseq`, `test_nalen` | adapted | "raises for nucleotides of a protein": `ArgumentError` (BioRuby: `RuntimeError`). |
+| `test_to_nbrf` | adapted | "formats an entry with .to_nbrf", with keyword arguments instead of a hash. |
+
+The upstream test notes that it lacks a nucleic acid entry; "reads DNA and RNA, dropping digits
+and spaces" adds them. Boundary specs cover conversion to `Bio::Sequence` (molecule type and
+circular topology), the type chosen by `.to_nbrf` and line wrapping, a round trip, detection
+(and FASTA not claiming NBRF headers, as in BioRuby's autodetection rules), `.auto`, errors at
+their line in a whole file, a header that is not `>XX;ID`, two entries in one string, a missing
+`*` (strict and lenient), and an unknown type.
+
+### `test_lasergene.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_methods` (sequences of the three layouts) | adapted | "reads the sequence of each layout": `naseq.seq` gives BioRuby's lower-case `seq.seq`. |
+| `test_methods` (`entry_id`, `name`) | adapted | "reads the name, keeping quotes". |
+| `test_methods` (`total_sequences`, `standard_comment?`) | adapted | "reads the sequence count and whether the header is standard". |
+
+Boundary specs cover every statistic, the dropped `^^:` line, the header's line breaks,
+conversion to `Bio::Sequence`, CRLF input, a protein sequence, and errors for no `^^` line, two
+`^^` lines, and two `^^:` lines, with their line.
+
+### TRANSFAC
+
+BioRuby has no `test_transfac.rb`; the issue scopes TRANSFAC as parser-only because its records
+are licensed. [`transfac_spec.cr`](../spec/bio/db/transfac_spec.cr) reads an invented file with
+a release header and one entry of each class: the class picked from the accession, the common
+fields, matrices with counts and frequencies and their consensus, `P0` and `PO` headers,
+references with a PubMed ID, the site, factor, gene, class, and cell fields, `RE` kept apart from
+references, malformed matrix rows with their line, detection, and `Bio::FlatFile.auto`.
+`test_autodetection.rb`'s `test_transfac` text is detected as `"TRANSFAC"`.
+
+### FANTOM
+
+`lib/bio/db/fantom.rb` reads MaXML records from the FANTOM DB web service, which no longer
+exists; `test_fantom.rb` is all network tests against it. It is a planned skip (see
+[`MIGRATION.md`](../MIGRATION.md)).
+
 ## Trees and Newick
 
 Read at the pinned BioRuby commit; no test source or data copied. `test_newick.rb` and
@@ -1317,7 +1434,7 @@ instead, checked by [`flat_file_index_spec.cr`](../spec/bio/io/flat_file_index_s
 | `lib/bio/io/flatfile/indexer.rb` (`EMBLParser`, `SPTRParser`) | EMBL and UniProtKB namespaces | adapted | `ID` primary; `AC` and `SV` (EMBL), `AC` (UniProtKB). `DR` is not indexed. |
 | `lib/bio/io/flatfile/indexer.rb` (`FastaFormatParser`) | FASTA namespaces | adapted | Primary `ID` (the first word) instead of a generated `UNIQUE` file:count key, so entries are fetched by ID; duplicate IDs follow `Bio::FlatFileIndex::Duplicates` ("duplicate IDs"). `ACC` holds header accessions; `id_string` and `word` are not indexed. |
 | (none) | FASTQ | new | `ID` primary ("matches the positions FlatFile reports for the same source"). |
-| `lib/bio/io/flatfile/indexer.rb` (`MaXMLSequenceParser`, `MaXMLClusterParser`, `BlastDefaultParser`, `PDBChemicalComponentParser`) | Other formats | unsupported | FANTOM is a planned skip; BLAST reports are not `Bio::DB` entries; `Bio::PDB::ChemicalComponent` is not a `Bio::DB` entry and has no flat-file splitter. `Scheme.register` adds a `Bio::DB` format. |
+| `lib/bio/io/flatfile/indexer.rb` (`MaXMLSequenceParser`, `MaXMLClusterParser`, `BlastDefaultParser`, `PDBChemicalComponentParser`) | Other formats | unsupported | FANTOM is a planned skip ([FANTOM](#fantom)); BLAST reports are not `Bio::DB` entries; `Bio::PDB::ChemicalComponent` is not a `Bio::DB` entry and has no flat-file splitter. `Scheme.register` adds a `Bio::DB` format. |
 | `lib/bio/io/flatfile/bdb.rb`, `MAGIC_BDB` | Berkeley DB indexes | skipped | Planned skip: no runtime dependencies in the core shard. Opening one raises `InvalidIndexError` naming it. An SQLite-backed index is planned as a separate optional shard. |
 | `lib/bio/io/flatfile/index.rb` (`DEBUG`) | Debug output | unsupported | Warnings go to the `bio.flat_file_index` `Log`. |
 
@@ -1656,7 +1773,8 @@ accessions, unsupported operators, non-ASCII text, long-text excerpts, and nesti
 | `test_sptr` | adapted | Reads `p53_human.uniprot`, which is not imported (see [`provenance.md`](provenance.md)); an original entry in the same old layout and the three imported UniProtKB records detect as `"UniProtKB"` (`AA.`), and `.auto` gives a `Bio::SPTR` (= `Bio::UniProtKB`) ([`uniprotkb_spec.cr`](../spec/bio/db/embl/uniprotkb_spec.cr) "streaming and detection"). |
 | `test_blast`, `test_blastxml` | adapted | `Bio::Blast.detect` (see [BLAST](#blast)). |
 | `test_prosite`, `test_aaindex1`, `test_aaindex2` | adapted | Original PROSITE and AAindex files detect as `"PROSITE"` (after the `CC` release notes), `"AAindex1"`, and `"AAindex2"`, and `.auto` reads them ([`prosite_spec.cr`](../spec/bio/db/prosite_spec.cr), [`aaindex_spec.cr`](../spec/bio/db/aaindex_spec.cr) "flat files"). KEGG entries, which BioRuby's test does not cover, detect by their `ENTRY` line ([`common_spec.cr`](../spec/bio/db/kegg/common_spec.cr)). |
-| All other formats (`test_transfac`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
+| `test_transfac` | adapted | The same text detects as `"TRANSFAC"` and `.auto` reads it as `Bio::TRANSFAC::MATRIX` ([`transfac_spec.cr`](../spec/bio/db/transfac_spec.cr)). NBRF headers (`>P1;`, ...), which BioRuby's rule checks before FASTA, detect as `"NBRF"`, and the FASTA matcher rejects them ([`nbrf_spec.cr`](../spec/bio/db/nbrf_spec.cr) "detection"). |
+| All other formats | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
 | `FlatFile.autodetect_file`, `autodetect_io`, `autodetect` | adapted | `Bio::FlatFile.detect(path_or_io)` and `.auto`, which read the head from their own buffer, so pipes and gzip input need no `peek`; unknown, ambiguous, and class-less formats raise `Bio::FormatDetectionError` ([`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr) "detection errors"). |
 
 ### `test_common.rb`

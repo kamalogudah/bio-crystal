@@ -49,7 +49,8 @@ private class TrackedIO < IO
   end
 end
 
-# PIR records start like FASTA headers (">P1;"), so input matches both.
+# A PIR-like mock format whose records start like FASTA headers (">X1;", not a
+# real NBRF type, which FASTA detection rejects), so input matches both.
 private def ambiguous_autodetect : Bio::FlatFile::AutoDetect
   detector = Bio::FormatDetector.default.register("PIR") { |head| head.size > 3 && head[3] == ';'.ord }
   Bio::FlatFile::AutoDetect.new(detector).register("FASTA", Bio::FastaFormat)
@@ -87,12 +88,12 @@ describe Bio::FlatFile do
     end
 
     it "reads input that detection finds ambiguous, without detecting" do
-      text = ">P1;CRAB\nMDIAIHHPWIRRP\n"
+      text = ">X1;CRAB\nMDIAIHHPWIRRP\n"
 
       expect_raises(Bio::FormatDetectionError, /Ambiguous/) do
         Bio::FlatFile.auto(IO::Memory.new(text), autodetect: ambiguous_autodetect)
       end
-      Bio::FlatFile.open(Bio::FastaFormat, IO::Memory.new(text)) { |reader| ids(reader).should eq(["P1;CRAB"]) }
+      Bio::FlatFile.open(Bio::FastaFormat, IO::Memory.new(text)) { |reader| ids(reader).should eq(["X1;CRAB"]) }
     end
 
     it "is available as Bio::DB.open on the entry class" do
@@ -165,7 +166,7 @@ describe Bio::FlatFile do
 
     it "lists every candidate for ambiguous input" do
       error = expect_raises(Bio::FormatDetectionError) do
-        Bio::FlatFile.auto(IO::Memory.new(">P1;CRAB\nMDI\n"), autodetect: ambiguous_autodetect)
+        Bio::FlatFile.auto(IO::Memory.new(">X1;CRAB\nMDI\n"), autodetect: ambiguous_autodetect)
       end
 
       error.ambiguous?.should be_true
@@ -177,7 +178,7 @@ describe Bio::FlatFile do
       autodetect = Bio::FlatFile::AutoDetect.new(detector)
 
       error = expect_raises(Bio::FormatDetectionError, /Detected PIR input, but no FlatFile entry class/) do
-        Bio::FlatFile.auto(IO::Memory.new(">P1;CRAB\nMDI\n"), autodetect: autodetect)
+        Bio::FlatFile.auto(IO::Memory.new(">X1;CRAB\nMDI\n"), autodetect: autodetect)
       end
       error.candidates.should eq(["PIR"])
     end

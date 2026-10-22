@@ -1,0 +1,44 @@
+#
+# Original demonstration data for bio-crystal, in the layout of REBASE
+# emboss_r files. The enzymes, organisms, and references are invented.
+#
+# REBASE version 999                                              emboss_r.999
+#
+#
+DemAI
+Demonstratia alpha DA-1
+
+
+A. Example
+F
+2
+Alder, R., Birch, Z., Cedar, A., (2002) Nucleic Acids Res., vol. 30.
+Birch, Z., Dogwood, L., Unpublished observations.
+//
+DemBI
+Demonstratia beta
+
+
+B. Example
+FX
+1
+Elm, R., Fir, D., Gum, Z., Unpublished observations.
+//
+DemCI
+Demonstratia gamma
+DemC2I,DemC3I
+2(5)
+IFO 0000
+O
+2
+Hazel, H., Ivy, Y., (1990) J. Gen. Appl. Microbiol., vol. 36, pp. 273-277.
+Juniper, H., Kauri, Y., Larch, S., (1982) Nucleic Acids Res., vol. 10, pp. 5747-5752.
+//
+DemDI
+Demonstratia delta
+
+
+
+
+0
+//
