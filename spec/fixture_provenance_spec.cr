@@ -11,7 +11,7 @@ describe "release package provenance" do
     paths = rows.map(&.[1])
     paths.uniq.size.should eq(paths.size)
 
-    imported_dirs = %w[fasta fastq genbank embl uniprot ncbi eutils blast/bioruby paml/bioruby meme/bioruby]
+    imported_dirs = %w[fasta fastq genbank embl uniprot ncbi eutils blast/bioruby paml/bioruby meme/bioruby litdb sanger_chromatogram pdb]
     fixture_paths = imported_dirs.flat_map do |directory|
       Dir.glob(File.join(root, "spec", "fixtures", directory, "*"))
         .select { |path| File.file?(path) && !path.ends_with?("/record.sh") }

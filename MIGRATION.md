@@ -268,6 +268,63 @@ of regexp-scanned strings; there are no shortcut modules. `Bio::PubMed` and
 missing MEDLINE field is `nil`, and malformed lines raise instead of folding
 into the previous field.
 
+### LITDB
+
+`Bio::LITDB` reads LITDB entries directly or through `Bio::FlatFile` (and is
+detected). A missing field is `nil`; in `#reference` the year is an `Int32`
+(`1991`, not `"(1991)"`) and author names are stripped.
+
+### PDB
+
+`Bio::PDB` reads PDB files (`Bio::PDB.read(path)`, `.new(text)`) into typed,
+immutable records and an immutable model/chain/residue/atom hierarchy:
+
+- Each record type is a class with typed getters named after BioRuby's fields
+  in snake case: `record.idCode` → `id_code`, `atom.resSeq` → `res_seq`,
+  `atom.tempFactor` → `temp_factor`, `iCode`/`ICode` → `i_code`. Blank fields
+  are `nil` (BioRuby `" "` or `""`), numbers are `Int32?`/`Float64?`, and
+  records are parsed when read; a malformed number raises `Bio::ParseError`.
+- Text runs to the PDB format 3.3 columns, so current files keep their whole
+  titles (BioRuby cuts 1CRN's to `"...AT ATOMIC RESOLUTIO"`); `JRNL` titles
+  join their lines with spaces; `REMARK 2` resolutions are read in both the
+  2.3 and 3.3 layouts. Serial and residue numbers may be hybrid-36.
+- The hierarchy is built once. `addModel`, `addChain`, `addResidue`,
+  `addLigand`, `addAtom`, `addSolvent`, `removeSolvent`, and `rehash` are
+  gone: build with `Residue.new(name, number, i_code, atoms)`,
+  `Chain.new(id, residues, heterogens)`, `Model.new(serial, chains)`, and
+  `Bio::PDB.new(models:)`. Each object belongs to one parent. Hierarchy
+  objects sort with `<=>` as upstream but are equal only to themselves.
+- `#[]` raises `KeyError` where BioRuby returns `nil`; use `#[]?`.
+  `helix(id)`, `turn(id)`, `sheet(id)`, `dbref(chain)`, and `seqres(chain)`
+  take text. `Model#solvents` is the `HOH` heterogens (an array, not a
+  chain). `atom.anisou.siguij` is `atom.siguij`.
+- `remark(n)` drops only a blank first line and gives records for every
+  number; `remark_text(n)` gives the text. `seqres` reads `DA`/`DC`/...
+  chains as DNA. `#reference` (the `JRNL` citation as a `Bio::Reference`) is
+  new.
+- Geometry: `geometricCentre` → `geometric_centre`, `centreOfGravity` →
+  `centre_of_gravity` (an element without a mass raises instead of being read
+  by its first letter), `Utils.distance`, `Utils.dihedral_angle` (raises for
+  collinear points), `Utils.rad2deg`. `Coordinate` is a struct, not a
+  `Vector`. `Utils#finder` is not ported; use `find_atom` and the other
+  `find_*` methods.
+- `Bio::PDB::ChemicalComponent` reads het dictionary entries
+  (`.parse_all`, `::Reader`), which BioRuby 2.0.6 cannot (its record lookup
+  never matches).
+
+### Sanger chromatograms
+
+`Bio::Abif` and `Bio::Scf` read from bytes, an `IO`, or a path
+(`Bio::Abif.read("x.ab1")`) rather than through `Bio::FlatFile`, and are
+immutable: `complement` returns a new chromatogram and `complement!` is gone.
+Lists are read-only `Slice(Int32)`s. Every offset and count is checked, and a
+truncated or malformed file raises `Bio::ParseError` with the byte offset.
+ABIF `short` and `long` values are signed, `char` data is a `String`, and
+`version` is a `String` (`"1.01"`); `data(name, n)` decodes any entry and
+`entry(name, n)` gives it whole. SCF versions 1.x to 3.x are read (BioRuby:
+exactly `"2.00"` and `"3.00"`). A missing dye mobility is `nil`.
+`to_biosequence` carries Phred quality scores.
+
 ### Flat-file index
 
 `Bio::FlatFileIndex` builds and reads the OBDA `flat/1` layout, readable by
@@ -286,7 +343,8 @@ the Phase 3–6 module tables.
 - Alignment file readers and the remaining multi-aligners — ClustalW, MAFFT,
   MUSCLE, ProbCons, and T-Coffee — behind a shared `Bio::Alignment::Factory`.
 - Nexus and other tree formats beyond Newick.
-- The `Bio::PDB` hierarchy and Sanger chromatogram (ABIF/SCF) readers.
+- PDB and chromatogram detection in `Bio::FlatFile`, and indexing of chemical
+  component dictionaries (`PDBChemicalComponentParser`).
 - KEGG flat-file modules and KGML; UniProtKB structured `CC` topics and
   evidence tags; a UniProtKB writer.
 - RPS-BLAST reports, bl2seq, remote BLAST through the reporter, and WU-BLAST.

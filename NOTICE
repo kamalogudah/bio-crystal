@@ -97,6 +97,39 @@ The MEDLINE record parser in src/bio/db/medline.cr is ported from BioRuby's
 lib/bio/db/medline.rb (Copyright (C) 2001, 2005 Toshiaki Katayama) at the same
 commit, under the same BSDL option.
 
+The LITDB parser in src/bio/db/litdb.cr is ported from BioRuby's
+lib/bio/db/litdb.rb (Copyright (C) 2001 Toshiaki Katayama); the Sanger
+chromatogram readers in src/bio/db/sanger_chromatogram/ from
+lib/bio/db/sanger_chromatogram/*.rb (Copyright (C) 2009 Anthony Underwood);
+and the PDB records, hierarchy, and geometry in src/bio/db/pdb/ from
+lib/bio/db/pdb.rb and lib/bio/db/pdb/*.rb (Copyright (C) 2003-2006 GOTO
+Naohisa and Alex Gutteridge), all at the same commit, under the same BSDL
+option.
+
+The LITDB entry in spec/fixtures/litdb/ (1717226.litdb) and the
+chromatograms in spec/fixtures/sanger_chromatogram/
+(test_chromatogram_abif.ab1, test_chromatogram_scf_v2.scf, and
+test_chromatogram_scf_v3.scf) are copied byte-for-byte from BioRuby's
+test/data/litdb/ and test/data/sanger_chromatogram/ at the same commit,
+under the same BSDL option. The LITDB entry cites L.A. Boyd et al. (1991),
+Gene 103:45-52.
+
+The PDB entries in spec/fixtures/pdb/ (1CRN.pdb, 1UBQ.pdb, and 2MAG.pdb) are
+copied byte-for-byte from the Protein Data Bank archive (RCSB PDB,
+https://www.rcsb.org/), downloaded on 2026-10-22. PDB data files are
+available under the CC0 1.0 Universal public domain dedication
+(https://www.wwpdb.org/about/usage-policies). Cite the wwPDB as H.M. Berman,
+K. Henrick and H. Nakamura (2003), Announcing the worldwide Protein Data
+Bank, Nature Structural Biology 10:980, and the structures' authors, as
+each entry's JRNL record gives them:
+
+  1CRN  M.M. Teeter (1984), Proc. Natl. Acad. Sci. USA 81:6014.
+        doi:10.1073/pnas.81.19.6014
+  1UBQ  S. Vijay-Kumar, C.E. Bugg and W.J. Cook (1987), J. Mol. Biol.
+        194:531. doi:10.1016/0022-2836(87)90679-6
+  2MAG  J. Gesell, M. Zasloff and S.J. Opella (1997), J. Biomol. NMR
+        9:127. doi:10.1023/A:1018698002314
+
 The files in spec/fixtures/eutils/ are responses recorded from the NCBI
 Entrez Programming Utilities (E-utilities) on 2026-10-09, with MEDLINE
 abstracts replaced by a placeholder. Source: National Center for

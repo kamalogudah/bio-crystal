@@ -252,6 +252,24 @@ private SELECTIVE_PROGRAMS = {
     record.authors.first + record.pages.to_s + record.reference.pubmed.to_s
     Bio::MEDLINE::Reader.new("").to_a
     CRYSTAL
+  "bio-crystal/bio/db/litdb" => <<-CRYSTAL,
+    entry = Bio::LITDB.new("CODE        1\nAUTHOR      Boyd,L.A.\nVOLUME      Vol.1, 2-3 (1991)\nEND\n")
+    entry.reference.authors.first + entry.keyword.size.to_s + entry.to_biosequence.seq
+    Bio::FlatFile.open(Bio::LITDB, IO::Memory.new(""), &.to_a)
+    CRYSTAL
+  "bio-crystal/bio/db/sanger_chromatogram" => <<-CRYSTAL,
+    Bio::Abif.new(Bytes.empty) rescue Bio::Abif.detect?(Bytes.empty)
+    Bio::Scf.new(Bytes.empty).complement.atrace rescue Bio::Scf.detect?(Bytes.empty)
+    Bio::Abif.read("x.ab1").entry("PBAS").try(&.value) rescue nil
+    Bio::Scf.read("x.scf").to_biosequence.quality_scores rescue nil
+    CRYSTAL
+  "bio-crystal/bio/db/pdb" => <<-CRYSTAL,
+    structure = Bio::PDB.new("ATOM      1  CA  ALA A   1       1.000   2.000   3.000  1.00 20.00           C")
+    structure.models.first["A"].aaseq.to_s + structure.seqres.size.to_s + structure.reference.inspect
+    Bio::PDB::Utils.dihedral_angle({0, 0, 1}, {0, 0, 0}, {1, 0, 0}, {1, 1, 0}) + structure.geometric_centre.r
+    Bio::PDB::Record.parse_line("HEADER    X").record_name
+    Bio::PDB::ChemicalComponent.parse_all("").size
+    CRYSTAL
   "bio-crystal/bio/ncbi" => <<-CRYSTAL,
     client = Bio::NCBI::REST.new(email: "me@example.org", requests_per_second: 1.0, max_retries: 0)
     client.rate_limiter.interval + client.retry_delay

@@ -31,6 +31,9 @@ require "./bio/phylip"
 require "./bio/meme"
 require "./bio/emboss"
 require "./bio/db/medline"
+require "./bio/db/litdb"
+require "./bio/db/sanger_chromatogram"
+require "./bio/db/pdb"
 require "./bio/io/flat_file_index"
 
 # Public namespace for bio-crystal.

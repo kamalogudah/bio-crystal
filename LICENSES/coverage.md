@@ -16,7 +16,7 @@ subformats that are not ported, are collected in
 
 This table is the audit entry point. `Crystal examples` is the number of
 examples each module's spec files contribute to `crystal spec --tag '~network'`
-(1,989 in total). Reproduce the counts with:
+(2,159 in total). Reproduce the counts with:
 
 ```sh
 crystal spec --tag '~network' --junit_output=./junit   # one XML per run
@@ -47,6 +47,9 @@ Status vocabulary (see `plan.md` §4):
 | 2 (0.3.0) | GenBank and GenPept | `test/unit/bio/db/genbank/test_genbank.rb`, `test_genpept.rb`, `test_common.rb` | `Bio::GenBank`, `Bio::GenPept`, `Bio::GenBank::Locus`, `Bio::GenBank::Writer`, `Bio::RefSeq`, `Bio::DDBJ` | 122 | adapted | Eager parsing; missing fields are `nil`; qualifiers keep their text. [below](#genbank) |
 | 2 (0.3.0) | EMBL and UniProtKB | `test/unit/bio/db/embl/test_embl.rb`, `test_embl_rel89.rb`, `test_embl_new_part.rb`, `test_embl_to_bioseq.rb`, `test_common.rb`, `test_uniprotkb*.rb`, `test_uniprot.rb` | `Bio::EMBL`, `Bio::EMBL::Writer`, `Bio::UniProtKB`, `Bio::SPTR`, `Bio::SwissProt`, `Bio::TrEMBL`, `Bio::UniProt` | 138 | adapted (partial) | UniProtKB is read-only; structured `CC` topic readers and evidence tags are deferred. [below](#embl-and-uniprotkb) |
 | 3 (0.4.0) | GFF3 | `test/unit/bio/db/test_gff.rb` (GFF3 cases) | `Bio::GFF3::Reader`, `::Record`, `::Block`, `::Feature`, `::Attribute`, `::Target`, `::SequenceRegion`, `::Directive` | 83 | adapted (partial) | GFF1, GFF2, GTF, and the GFF3 writer are deferred. [below](#gff3) |
+| 3 (0.4.0) | PDB | `test/unit/bio/db/pdb/test_pdb.rb` | `Bio::PDB`, `PDB::Record` and its record types, `::Model`, `::Chain`, `::Residue`, `::Heterogen`, `::Utils`, `::Coordinate`, `::ChemicalComponent` | 108 | adapted (partial) | Typed, immutable records and hierarchy; format 3.3 text columns; lazy parsing, fixed-width string types, and `finder` unsupported. [below](#pdb) |
+| 3 (0.4.0) | Sanger chromatograms | `test/unit/bio/db/sanger_chromatogram/test_abif.rb`, `test_scf.rb` | `Bio::SangerChromatogram`, `Bio::Abif`, `Abif::Entry`, `Bio::Scf` | 46 | adapted | Immutable; read from bytes, a path, or an `IO`; bounds-checked with typed errors. [below](#sanger-chromatograms) |
+| 3 (0.4.0) | LITDB | `test/unit/bio/db/test_litdb.rb` | `Bio::LITDB` | 13 | adapted | Missing fields are `nil`; the reference year is an `Int32`. [below](#litdb) |
 | 3 (0.4.0) | Trees and Newick | `test/unit/bio/test_tree.rb`, `test/unit/bio/db/test_newick.rb` | `Bio::Tree`, `Tree::Node`, `Tree::Edge`, `Bio::Newick::Reader/Writer`, `Bio::Newick.parse` | 145 | adapted (partial) | Immutable rooted tree; reshaping returns a new tree; Nexus is deferred. [below](#trees-and-newick) |
 | 4 (0.5.0) | Multiple alignments | `test/unit/bio/test_alignment.rb` | `Bio::Alignment`, `Alignment::Row`, `::Site`, `::Names`, `::Format` | 157 | adapted (partial) | Immutable alignment; `!` mutators become new values; readers are deferred. [below](#alignments) |
 | 5 (0.6.0) | External programs | `test/unit/bio/test_command.rb`, `test/functional/bio/test_command.rb`, `test/network/bio/test_command.rb` | `Bio::Command`, `Command::Result`, `Command::Input`, `Bio::CommandError` | 43 | adapted (partial) | Argument arrays, never a shell; no shell-escaping, temp-dir, or HTTP helpers. [below](#external-programs) |
@@ -59,9 +62,9 @@ Status vocabulary (see `plan.md` §4):
 | 6 (0.8.0) | PubMed and MEDLINE | `test/network/bio/io/test_pubmed.rb`, `test/unit/bio/db/test_medline.rb` | `Bio::PubMed`, `Bio::MEDLINE`, `Bio::MEDLINE::Reader` | 32 | adapted (partial) | Deprecated `search`/`query`/`pmfetch` and class-method forms are unsupported. [below](#ncbi-e-utilities-pubmed-and-medline) |
 | 6 (0.8.0) | Flat-file index | (no upstream test) | `Bio::FlatFileIndex` | 37 | ported | OBDA `flat/1` read/write; Berkeley DB backend skipped. [below](#flat-file-index) |
 | All | Benchmarks and provenance | (no upstream benchmark or test) | `bench/`, `spec/fixture_provenance_spec.cr` | 20 | ported | Original corpus generators and provenance checks. [below](#benchmarks) |
-| All | Selective requires | (no upstream test) | `bio-crystal/<module>` entry points | 46 | ported | Each module compiles with only its own `require`. |
+| All | Selective requires | (no upstream test) | `bio-crystal/<module>` entry points | 49 | ported | Each module compiles with only its own `require`. |
 | All | Package and spec helpers | (no upstream test) | `Bio`, `Bio::VERSION`, `spec/spec_helper.cr` | 12 | ported | Version/re-exports and the helper suite. |
-| | **Total** | | | **1,941** | 0 failures, 1 pending | Pending: local-BLAST+ example, off by default. |
+| | **Total** | | | **2,159** | 0 failures, 1 pending | Pending: local-BLAST+ example, off by default. |
 
 ## FASTA
 
@@ -429,6 +432,134 @@ references, lines sharing an `ID` across seqids or types, unresolved `Parent` an
 skipping unread feature lines (still checked), no FASTA section, features attached by seqid
 and `Is_circular`, spliced and translated CDSs, FASTA errors with whole-file positions in
 strict and lenient mode, every chunk size, and gzip.
+
+## PDB
+
+Read at the pinned BioRuby commit; no test source or data copied. `test_pdb.rb` builds its
+records from inline lines taken from wwPDB entry 3INJ; the cases are restated in
+[`structure_spec.cr`](../spec/bio/db/pdb/structure_spec.cr) and
+[`record_spec.cr`](../spec/bio/db/pdb/record_spec.cr) on wwPDB entries 1CRN, 1UBQ, and 2MAG
+(imported; see [`provenance.md`](provenance.md#wwpdb-entries)) and on original lines built
+column by column. The expected geometry (centre, centre of gravity, distances, dihedrals) is
+BioRuby 2.0.6's output on those entries, and every `ATOM`/`HETATM` line of the three entries is
+checked to be written back byte for byte.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/db/pdb/test_pdb.rb` (`TestPDB`) | Entry fields, record queries, models | adapted | Per-case status [below](#test_pdbrb). |
+| `test/unit/bio/db/pdb/test_pdb.rb` (`TestPDBRecord::Test*`) | Every record type's fields | adapted (partial) | One spec per record type; lazy parsing and BioRuby's `" "`/`""` blank values are unsupported. |
+| `test/unit/bio/db/pdb/test_pdb.rb` (`TestDataType`) | Field type conversions | adapted (partial) | Integers, reals, lists, and specifications adapted; fixed-width padded strings unsupported. |
+| `test/unit/bio/db/pdb/test_pdb.rb` (`TestResidue`, `TestHeterogen`, `TestChain`, `TestModel`) | Hierarchy | adapted | Built with constructors instead of `add*`; per-case status below. |
+| `test/unit/bio/db/pdb/test_pdb.rb` (`TestUtils`, `Test*Finder`) | Geometry and iteration | adapted | Per-case status below. |
+| (none) | `Bio::PDB::ChemicalComponent` | ported | No upstream test. BioRuby 2.0.6's class reads every line as a default record (its definitions are keyed by symbols but looked up by strings), so `entry_id` raises; [`chemical_component_spec.cr`](../spec/bio/db/pdb/chemical_component_spec.cr) checks the ported definitions on original entries. |
+| `lib/bio/io/flatfile/indexer.rb` (`PDBChemicalComponentParser`), `Bio::FlatFile` PDB detection | Indexing and detection | deferred | `Bio::PDB` reads a whole file; it is not a `Bio::DB` entry. |
+
+### `test_pdb.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestPDB#test_accession`, `test_entry_id`, `test_classification`, `test_definition`, `test_version`, `test_keywords`, `test_authors`, `test_inspect` | adapted | "reads the header fields" on 1CRN. `definition` is the whole two-line title: BioRuby reads text only to column 70 and gives `"...AT ATOMIC RESOLUTIO PENTAGON..."`. |
+| `TestPDB#test_addModel`, `test_each`, `test_each_model`, `test_bracket` | adapted | `.new(models:)` builds a structure (no `addModel`); 2MAG's ten models; a file without coordinates has one empty model with a `nil` serial, as upstream. `#[]` raises `KeyError` for a missing model (`#[]?` gives `nil`). |
+| `TestPDB#test_dbref`, `test_helix`, `test_ssbond`, `test_turn`, `test_sheet` | adapted | Typed record arrays; `helix(id)` and `turn(id)` take the ID as text (upstream's `helix(1)` is `nil` because the ID is a string). Sheets are groups of consecutive `SHEET` records, restated on original lines. |
+| `TestPDB#test_jrnl`, `test_record` | adapted | `jrnl` and `record` give hashes by name; `jrnl(sub_record)` and `record(name)` one list. `#reference`, the citation as a `Bio::Reference`, is new. |
+| `TestPDB#test_remark` | adapted | Restated with the same lines. `remark(1)` keeps the `REFERENCE` line: only a blank first line is dropped (BioRuby drops the first line whatever it is). Every number gives records; `remark_text` gives the text. |
+| `TestPDB#test_seqres` | adapted | Protein and RNA chains as upstream; `seqres(chain_id)` takes text, so upstream's `seqres(7)` has no counterpart. Two-letter deoxynucleotide names (`DA`) read as bases (BioRuby gives a protein of `X`). |
+| `TestPDB#test_to_s` | adapted | `to_s` writes each model's atoms, `TER`, heterogens, then `END`, as upstream; checked on 1CRN and 2MAG instead of 3INJ's lines. |
+| `TestATOM`, `TestHETATM` (fields, `test_xyz`, `test_to_a`, `test_comparable`, `test_to_s`, `test_original_data`, `test_residue`, `test_sigatm`, `test_anisou`, `test_ter`) | adapted | "reads ATOM", "reads HETATM", "aligns atom names by element when writing". Blank fields are `nil` (BioRuby `" "` or `""`); `siguij` belongs to the atom. Atoms sort by serial but are equal only to themselves. |
+| `TestATOM#test_do_parse`, `TestHETATM#test_do_parse` | unsupported | Records are parsed when read; there is no lazy parse. |
+| `TestHEADER`, `TestOBSLTE`, `TestTITLE`, `TestCAVEAT`, `TestCOMPND`, `TestSOURCE`, `TestKEYWDS`, `TestEXPDTA`, `TestAUTHOR`, `TestREVDAT`, `TestSPRSDE` | adapted | "title section". Text runs to the format 3.3 columns (79 or 80); `OBSLTE` and `SPRSDE` read a ninth ID code. |
+| `TestDBREF`, `TestSEQADV`, `TestSEQRES`, `TestMODRES`, `TestHET` (and `HETNAM`, `HETSYN`, `FORMUL`) | adapted | "primary structure section", "heterogen section". |
+| `TestSHEET`, `TestLINK`, `TestHYDBND`, `TestSLTBRG`, `TestCISPEP`, `TestSITE` (and `HELIX`, `TURN`, `SSBOND`) | adapted | "secondary structure and connectivity sections". |
+| `TestCRYST1`, `TestORIGX1`, `TestSCALE1`, `TestSCALE2`, `TestSCALE3`, `TestMTRIX1`, `TestMTRIX2`, `TestMTRIX3`, `TestTVECT` | adapted | "crystallographic and coordinate transformation section"; `ORIGX2`, `SCALE2`, `MTRIX2` and the others are types of their own with the first's fields. |
+| `TestMODEL`, `TestSIGATM`, `TestANISOU`, `TestSIGUIJ`, `TestTER`, `TestENDMDL`, `TestCONECT`, `TestMASTER` | adapted | "coordinate section", "connectivity and bookkeeping sections". |
+| `TestRemarkN`, `TestDefault`, `TestEnd` | adapted | Plus `REMARK 1` sub-records and `REMARK 2` in both the format 2.3 and 3.3 layouts, and `JRNL` sub-records (BioRuby reads the 3.3 `REMARK 2` line as `Remark2::Default`). |
+| `TestDataType#test_pdb_integer`, `test_pdb_slist`, `test_pdb_list`, `test_specification_list`, `test_pdb_real`, `test_pdb_stringrj` | adapted | "field types". A specification without a colon is `{token, nil}`. |
+| `TestDataType#test_pdb_string`, `test_pdb_lstring`, `test_pdb_date`, `test_pdb_idcode`, `test_pdb_resudue_name`, `test_pdb_symop`, `test_pdb_atom`, `test_pdb_achar`, `test_pdb_character`, `test_const_like_method` | unsupported | Text is stripped and `nil` when blank; the fixed-width padded forms (`Pdb_String[10]`) and the type modules are not ported. |
+| `TestResidue#test_get_residue_id_from_atom`, `test_addAtom`, `test_square_bracket`, `test_each_atom`, `test_each`, `test_het_atom`, `test_to_s`, `test_inspect`, `test_sort`, `test_update_resudue_id` | adapted | Residues are built with their atoms (no `addAtom`; an atom of another residue raises). `#[]` raises `KeyError` for a missing atom. Insertion codes are text, not upstream's integers. The residue number is required, so a `nil` residue ID cannot arise. |
+| `TestResidue#test_iCode`, `test_resSeq` | unsupported | Setters; residues are immutable. |
+| `TestHeterogen` (all reading cases) | adapted | As `TestResidue`, with `HETATM` records; `iCode=` and `resSeq=` unsupported. |
+| `TestChain#test_square_brace`, `test_comp`, `test_addResidue`, `test_addLigand`, `test_aaseq`, `test_atom_seq`, `test_each`, `test_each_residue`, `test_each_heterogen`, `test_get_heterogen_by_id`, `test_get_residue_by_id`, `test_inspect`, `test_to_s` | adapted | Chains are built with their residues and heterogens; the first of two residues with one ID is found, as upstream. |
+| `TestChain#test_rehash`, `test_rehash_residues`, `test_rehash_heterogens`, `TestModel#test_rehash` | unsupported | Nothing changes after construction, so there is nothing to re-index. |
+| `TestModel#test_square_brace`, `test_comp`, `test_addChain`, `test_each`, `test_each_chain`, `test_inspect`, `test_to_s` | adapted | Models are built with their chains; a model without a serial sorts first. `solvents` is the `HOH` heterogens, not a chain. |
+| `TestUtils#test_geometricCentre`, `test_centreOfGravity`, `test_distance`, `test_dihedral_angle`, `test_rad2deg` | adapted | `geometric_centre` and `centre_of_gravity` on residues, models, and whole entries, matched to BioRuby's output; `distance` and `dihedral_angle` take atoms, coordinates, arrays, and tuples. The dihedral is also checked against the IUPAC `atan2` formula on random points and on cis, trans, and gauche geometry. |
+| `TestModelFinder`, `TestChainFinder`, `TestResidueFinder`, `TestAtomFinder`, `TestHetatmFinder`, `TestHeterogenFinder` | adapted | "finders": the `find_*`, `each_*`, and list methods of every level. Upstream's cases extend plain `Array`s with the modules, which Crystal modules are not designed for; the specs use real structures. |
+| `Utils#finder` | unsupported | Dispatch on a class argument; use `find_atom`, `find_residue`, `find_chain`, or `find_model`. |
+
+### PDB boundary specs
+
+[`structure_spec.cr`](../spec/bio/db/pdb/structure_spec.cr) covers model boundaries (coordinates
+before the first `MODEL`, an empty model, coordinates after `ENDMDL`, no empty model after the
+last, no coordinates at all), grouping by chain and residue ID with insertion codes, blank chain
+IDs, residues revisited out of order, heterogens with the same ID as a residue, waters as
+solvents, the attachment of `SIGATM`, `ANISOU`, `SIGUIJ` (only after an `ANISOU`), and `TER`,
+hybrid-36 serial and residue numbers read and written, CRLF and CR line ends and skipped empty
+lines with line numbers kept, parent links at every level, an object given to two parents,
+centre-of-gravity elements without a mass, empty selections, collinear dihedral points, and
+malformed or missing numbers with the line and entry ID.
+[`record_spec.cr`](../spec/bio/db/pdb/record_spec.cr) covers continuation lines (a leading blank
+kept, `JRNL TITL` joined with a space or none after a hyphen, a `HETNAM` ID not repeated, lists
+split after joining, continuation number 1 starting a new record), short lines, record type
+selection, and record equality.
+
+## Sanger chromatograms
+
+Read at the pinned BioRuby commit; no test source copied. BioRuby's three chromatograms are
+imported (see [`provenance.md`](provenance.md#imported-files)), and
+[`sanger_chromatogram_spec.cr`](../spec/bio/db/sanger_chromatogram_spec.cr) restates every case
+on them. Values beyond BioRuby's test constants (qualities, trace sums, comments, the reverse
+complement's start) are BioRuby 2.0.6's output on the same files; both readers match it on every
+base, peak, quality, and trace sample, except that BioRuby gives the ABIF sample title, chemistry,
+and dye mobility as one-element arrays and the version as a `Float`.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/db/sanger_chromatogram/test_abif.rb` | `Bio::Abif` | adapted | "BioRuby's test_chromatogram_abif.ab1"; per-case status below. |
+| `test/unit/bio/db/sanger_chromatogram/test_scf.rb` | `Bio::Scf` versions 2 and 3 | adapted | "BioRuby's test_chromatogram_scf_v2.scf" and "..._v3.scf"; per-case status below. |
+
+### `test_abif.rb` and `test_scf.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestAbif#test_seq`, `test_to_biosequence` | adapted | The whole sequence (by MD5, length, and its first 40 bases); `#to_biosequence` also carries the qualities as Phred scores. |
+| `TestAbif#test_complement` | adapted | Sequence, first and last ten peak indices, the four exchanged traces, and qualities, as upstream; complementing twice gives the original back. `complement!` is unsupported (chromatograms are immutable). |
+| `TestScf_version_2#test_seq`, `test_to_biosequence`, `test_complement`; `TestScf_version_3#...` | adapted | As for ABIF, for each version, with the exchanged per-base probabilities (`aqual` ... `tqual`). |
+
+### Chromatogram boundary specs
+
+The specs build small ABIF and SCF files to cover big-endian values (a trace sample of `0x012C`
+read as 300), ABIF data stored in the directory entry (4 bytes or fewer) and at an offset,
+`FWO_` trace order, entry number fallbacks and optional entries, every element type `Entry#value`
+decodes (signed `char`, `short`, and `long`, unsigned `byte` and `word`, `float`, `double`,
+`date`, `time`, `pString`, `cString`, user data), SCF versions 1.x, 2.x, and 3.x with 1- and
+2-byte samples, version 3 differences that wrap at 8 and 16 bits, qualities of `n` bases, comment
+parsing, a file with no bases, and from BioRuby's files truncated at points throughout each file
+(header, directory, data blocks, comments). Errors are checked for the magic, unsupported SCF
+versions and sample sizes, counts read in the wrong byte order, missing required ABIF entries,
+an invalid `FWO_`, an entry holding fewer bytes than its elements need, and short directory
+entries, each with the format and byte offset.
+
+## LITDB
+
+Read at the pinned BioRuby commit; no test source copied. The one fixture,
+`test/data/litdb/1717226.litdb`, is imported (see [`provenance.md`](provenance.md#imported-files)),
+and [`litdb_spec.cr`](../spec/bio/db/litdb_spec.cr) restates every case on it.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/db/test_litdb.rb` | `Bio::LITDB` fields and `reference` | adapted | Per-case status below. |
+
+### `test_litdb.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestBioLITDB#test_entry_id`, `test_title`, `test_field`, `test_journal`, `test_volume`, `test_keyword`, `test_author` | adapted | "reads each field" and "splits keywords at ;;"; the same values. |
+| `TestBioLITDB#test_reference` | adapted | "converts to a Bio::Reference": the year is `1991` (BioRuby `"(1991)"`) and the last author `"Selvaraj, G."` (BioRuby keeps the space after the line break). |
+
+### LITDB boundary specs
+
+[`litdb_spec.cr`](../spec/bio/db/litdb_spec.cr) covers `VOLUME` without an issue, without a
+comma, and without a year; missing fields; text after the `END` line; an indented first line;
+reading entries from a flat file with their line numbers; and detection.
 
 ## Trees and Newick
 
@@ -977,7 +1108,7 @@ instead, checked by [`flat_file_index_spec.cr`](../spec/bio/io/flat_file_index_s
 | `lib/bio/io/flatfile/indexer.rb` (`EMBLParser`, `SPTRParser`) | EMBL and UniProtKB namespaces | adapted | `ID` primary; `AC` and `SV` (EMBL), `AC` (UniProtKB). `DR` is not indexed. |
 | `lib/bio/io/flatfile/indexer.rb` (`FastaFormatParser`) | FASTA namespaces | adapted | Primary `ID` (the first word) instead of a generated `UNIQUE` file:count key, so entries are fetched by ID; duplicate IDs follow `Bio::FlatFileIndex::Duplicates` ("duplicate IDs"). `ACC` holds header accessions; `id_string` and `word` are not indexed. |
 | (none) | FASTQ | new | `ID` primary ("matches the positions FlatFile reports for the same source"). |
-| `lib/bio/io/flatfile/indexer.rb` (`MaXMLSequenceParser`, `MaXMLClusterParser`, `BlastDefaultParser`, `PDBChemicalComponentParser`) | Other formats | unsupported | FANTOM is a planned skip; BLAST reports are not `Bio::DB` entries; PDB is not ported. `Scheme.register` adds a `Bio::DB` format. |
+| `lib/bio/io/flatfile/indexer.rb` (`MaXMLSequenceParser`, `MaXMLClusterParser`, `BlastDefaultParser`, `PDBChemicalComponentParser`) | Other formats | unsupported | FANTOM is a planned skip; BLAST reports are not `Bio::DB` entries; `Bio::PDB::ChemicalComponent` is not a `Bio::DB` entry and has no flat-file splitter. `Scheme.register` adds a `Bio::DB` format. |
 | `lib/bio/io/flatfile/bdb.rb`, `MAGIC_BDB` | Berkeley DB indexes | skipped | Planned skip: no runtime dependencies in the core shard. Opening one raises `InvalidIndexError` naming it. An SQLite-backed index is planned as a separate optional shard. |
 | `lib/bio/io/flatfile/index.rb` (`DEBUG`) | Debug output | unsupported | Warnings go to the `bio.flat_file_index` `Log`. |
 
@@ -1395,7 +1526,7 @@ Contract: [`CONTRACTS.md`](../CONTRACTS.md#output-formats-and-entry-adapters).
 | `test/unit/bio/db/test_fastq.rb` (`test_to_biosequence`, `test_to_biosequence_and_output`, `test_roundtrip`) | FASTQ adapter and `output(:fastq_*)` | adapted | See [FASTQ](#fastq). `output(:fastq)`, `:fastq_sanger`, `:fastq_solexa`, `:fastq_illumina`; `repeat_title` and `width` are typed `Bio::Fastq::Formatter` arguments. |
 | `test/unit/bio/db/genbank/test_genbank.rb` (`test_to_biosequence`) | GenBank adapter | adapted | See [GenBank](#genbank); `Bio::GenBank` maps fields with `def_to_biosequence`. |
 | `test/unit/bio/db/embl/test_embl_to_bioseq.rb` | EMBL adapter and `output(:embl)` round trip | adapted | See [EMBL and UniProtKB](#embl-and-uniprotkb); `Bio::EMBL` maps fields with `def_to_biosequence`, and `output(:embl)` is `Bio::EMBL::Writer`. |
-| `test/unit/bio/db/sanger_chromatogram/test_abif.rb`, `test_scf.rb` (`test_to_biosequence`) | Chromatogram adapters | deferred | Chromatogram readers are a later phase. |
+| `test/unit/bio/db/sanger_chromatogram/test_abif.rb`, `test_scf.rb` (`test_to_biosequence`) | Chromatogram adapters | adapted | See [Sanger chromatograms](#sanger-chromatograms); `#to_biosequence` also carries the qualities as Phred scores. |
 | BioRuby `NucFormatter`/`AminoFormatter` molecule-type lookup | Format choice by guessed molecule type | unsupported | The molecule type is never guessed (see [`sequence.cr`](../src/bio/sequence.cr) "Differences from BioRuby"); a formatter that cannot hold a record raises `ArgumentError`. |
 | `output_fasta(header, width)`, `Fasta_ncbi` formatter | FASTA header override and NCBI `lcl\|` headers | unsupported | A free header could not be read back unchanged; use `to_fasta(width)` or `Bio::Fasta::Formatter`. The `lcl\|` writer has no upstream test; headers written as read keep their NCBI IDs. |
 

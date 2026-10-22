@@ -17,10 +17,11 @@ travel with the package and are not replaced by its `license: MIT` metadata.
 
 | Project | Commit | Boundary and source of terms | Imported here |
 | --- | --- | --- | --- |
-| [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures, the 51 FASTQ example files of Cock et al. (2010), two GenBank/GenPept records, two EMBL records, three CC BY 4.0 UniProtKB records, four BLAST reports, five PAML codeml outputs and control files, one MAST hit list, and their license/notice files below. |
+| [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures, the 51 FASTQ example files of Cock et al. (2010), two GenBank/GenPept records, two EMBL records, three CC BY 4.0 UniProtKB records, four BLAST reports, five PAML codeml outputs and control files, one MAST hit list, one LITDB entry, three Sanger chromatograms (one ABIF, two SCF), and their license/notice files below. |
 | [Biopython](https://github.com/biopython/biopython) | `590285be7eaed8a21e5fc14290a66e591ea70ed8` | [`LICENSE.rst`](https://github.com/biopython/biopython/blob/590285be7eaed8a21e5fc14290a66e591ea70ed8/LICENSE.rst) says the Biopython License Agreement applies by default; some individual files explicitly offer BSD 3-Clause as an alternative. Inspect each header, fixture origin, and any bundled data terms before copying. | None. |
 | [NCBI genetic codes](https://ftp.ncbi.nlm.nih.gov/entrez/misc/data/gc.prt) | `gc.prt` Version 4.6 (`Last-Modified: Wed, 10 Jun 2020 17:12:15 GMT`), pinned by the SHA-256 below because the FTP file has no commit history | Data produced by NCBI, a U.S. Government agency, and not subject to copyright in the United States; the [NCBI policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) asks that NCBI be credited as the source. The file names its original contributors in its header comments, which are kept. | `gc.prt` and the codon tables transcribed from it (below). |
 | [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/) | Responses recorded 2026-10-09 by `spec/fixtures/eutils/record.sh` (PubMed build `Build-2026.10.08.23.37`), pinned by the SHA-256s below because the service has no versions | Responses produced by NCBI, a U.S. Government agency, and not subject to copyright in the United States; the [NCBI policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) asks that NCBI be credited. PubMed citations are NLM data, but publishers may hold copyright in abstracts, so every `AB`/`OAB` field is replaced by a placeholder. | 21 recorded responses in `spec/fixtures/eutils/` (below). |
+| [wwPDB archive](https://www.wwpdb.org/) | Entries downloaded 2026-10-22 from `https://files.rcsb.org/download/<ID>.pdb` (RCSB PDB, PDB format 3.3), pinned by the SHA-256s below with each file's `Last-Modified` date, because the archive has no commits | The wwPDB [usage policy](https://www.wwpdb.org/about/usage-policies) makes the data files of the PDB archive available under the [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) public domain dedication and encourages users to attribute the original authors of the structure data. | Three entries in `spec/fixtures/pdb/` (below). |
 | [BioJava](https://github.com/biojava/biojava) | `8f151db1d376ed0311979bd6bc2131f0eea11c1a` | [`LICENSE`](https://github.com/biojava/biojava/blob/8f151db1d376ed0311979bd6bc2131f0eea11c1a/LICENSE) is LGPL-2.1. Module or data files can have additional notices. | None. |
 
 The BioJava **clean-room rule** is: use its public feature list as a checklist
@@ -274,6 +275,58 @@ incremental update, source validation, and the duplicate policies are new, and t
 backend is dropped. BioRuby has no tests for these files. The specs use fixtures already listed
 above and original records written by the specs. No Biopython or BioJava source was consulted.
 
+`Bio::LITDB` is a Crystal port of BioRuby's `lib/bio/db/litdb.rb` (SHA-256
+`87e1716604ee85e915b579384dfc1cb8b9038bd94f4528e80e4bd18c1835fbb8`; Copyright (C) 2001 Toshiaki
+Katayama) under its BSDL option, recorded above, so that the fields, the keyword split, and the
+`VOLUME` to `Bio::Reference` conversion give the same results; the flat-file wiring, typed year,
+and documented differences are new. BioRuby's `test/unit/bio/db/test_litdb.rb` (SHA-256
+`773f28e79ce97449e81f70ec6289cb77656d759340ded46feaf513c1fbdc69b0`) was read only to inventory its
+cases (see [`coverage.md`](coverage.md#litdb)); no test source is copied. Its fixture
+`test/data/litdb/1717226.litdb` is imported (below): a bibliographic citation of Boyd et al.
+(1991), *Gene* 103:45-52, with no abstract. No Biopython or BioJava source was consulted.
+
+The Sanger chromatogram readers (`Bio::SangerChromatogram`, `Bio::Abif`, `Bio::Scf`) are a
+Crystal port of BioRuby's `lib/bio/db/sanger_chromatogram/chromatogram.rb` (SHA-256
+`ced38af257a97fc6ca02ad8f4fb94354bf662b286da6d1e743b0b9842e1deccf`), `abif.rb` (SHA-256
+`35137a2bf5e99400ce8f9f7ed58cb70ebb2263dda5db2f91d7df9c1bdfa24c09`), `scf.rb` (SHA-256
+`f8fb3148e3110577eecd8852635f0a9d4da9b8117f0cc7c9a833ef1d3eb9b4f5`), and
+`chromatogram_to_biosequence.rb` (SHA-256
+`4a22c7c7063b42ca96f2809acae97ace54e65ac5ea93d7160ccff2c3bef7dc73`) (Copyright (C) 2009 Anthony
+Underwood) under the BSDL option, so that the tags read, the trace order, the reverse complement,
+and the quality calculation give the same results. The bounds checks, the element type decoding
+(which follows Applied Biosystems' published ABIF file format specification, with signed `short`
+and `long`), the version 3 difference decoding with 8- and 16-bit wrapping (as the SCF format
+description of the Staden Package defines it), and the errors are new. BioRuby's
+`test/unit/bio/db/sanger_chromatogram/test_abif.rb` (SHA-256
+`a4f2e035a56d0092d73e49d481121db5b8fc1bf65ae0e6c871b5b321eca36182`) and `test_scf.rb` (SHA-256
+`d726500baee437a7c9a73f77fefd1d0caa47668e822ad7e50b49e73d7a487d43`) were read only to inventory
+their cases (see [`coverage.md`](coverage.md#sanger-chromatograms)); no test source is copied. Their
+three chromatograms are imported (below); the small ABIF and SCF files the boundary specs need are
+built by the specs. The expected values beyond BioRuby's test constants are the output of BioRuby
+2.0.6 on the same files. No Biopython or BioJava source was consulted.
+
+`Bio::PDB` is a Crystal port of BioRuby's `lib/bio/db/pdb.rb` (SHA-256
+`095afb155fe328583cd1f4f2d96f7c656fec94a2ece3b5f3b1e1df86b6ec7c20`), `lib/bio/db/pdb/pdb.rb`
+(SHA-256 `e7416aa8324409869f165dd8f685a391c7fc4b0737b94f2db8c0b4b5e4e06dd0`), `atom.rb` (SHA-256
+`61ccec828daa470a6ebc7fb698c888b705cc9bdcf02001205ce5483e04f5517a`), `residue.rb` (SHA-256
+`8dbf4c456d5ea3209fba942a5268a1961cdf36174389467d81832e0ad735a62c`), `chain.rb` (SHA-256
+`fcc331bce74ede4c489b299c5a12bfabd6a378f6498c5c5653e38eed468efe6c`), `model.rb` (SHA-256
+`8f6c635d43d53ecb8704538886d334dd633ac74cc536776593868477d22b1818`), `utils.rb` (SHA-256
+`745441ec3af231ef5ceaa1c4b2a9d1cde4b809460c6bd7bec724c29c870bf9d3`), and `chemicalcomponent.rb`
+(SHA-256 `56041809309243d1aafd10f495ff2d0de4287e9920ff140e9be752be06da7d56`) (Copyright (C)
+2003-2006 GOTO Naohisa and Alex Gutteridge) under the BSDL option: the record column definitions,
+record type selection, continuation rule, model/chain/residue grouping, atom name justification,
+`SEQRES` sequence rule, and the plane-based dihedral angle are transcribed from them so that
+records, hierarchies, and geometry match. The typed record classes, the immutable hierarchy, the
+format 3.3 column widths, hybrid-36 numbers, and the errors are new. BioRuby's
+`test/unit/bio/db/pdb/test_pdb.rb` (SHA-256
+`a47512336c9f3f7d63ce7d54affb8021b9d522481a69d24e5673f53036219683`) was read only to inventory its
+cases (see [`coverage.md`](coverage.md#pdb)); no test source or data is copied: its inline
+records, taken from wwPDB entries, are restated on the three entries imported below and on
+original lines written by the specs. The expected geometry is the output of BioRuby 2.0.6 on those
+entries, and the dihedral sign is also checked against the standard `atan2` formula. No Biopython
+or BioJava source was consulted.
+
 The files in `spec/fixtures/eutils/` are NCBI's responses to the requests in its `record.sh`,
 which sends only `tool=bio-crystal` (no email address or API key). They are unmodified except
 that each MEDLINE abstract (`AB`, `OAB`, with its continuation lines) is replaced by
@@ -371,6 +424,10 @@ must be checked again at release review.
 | `test/data/paml/codeml/models/results0-3.txt` | BioRuby BSDL option for the file; a codeml report (models M0 and M3) on six Phytophthora infestans coding sequences (`PITG_23253T0` to `PITG_23293T0`, Broad Institute T30-4 genome annotation), printed in the report. Re-check their data rights at release review. Same required notice files. | `spec/fixtures/paml/bioruby/results0-3.txt` | `b7689667764422c4c0c118e245cd88d58519482eb92debdf445f53b5db5ac154` |
 | `test/data/paml/codeml/models/results7-8.txt` | BioRuby BSDL option for the file; the same sequences under models M7 and M8, same data note. Same required notice files. | `spec/fixtures/paml/bioruby/results7-8.txt` | `37d4a57c457c55ac5e09b585c7020cdbb79a765833e85b41674c26aea9032f01` |
 | `test/data/meme/mast.out` | BioRuby BSDL option for the file; a MAST 4 hit list naming eleven PDB chains by NCBI identifier (for example `gi\|33357914\|pdb\|1P85\|M`), with motif numbers, positions, and p-values but no sequence. Same required notice files. | `spec/fixtures/meme/bioruby/mast.out` | `0b4335e26f7f1e3558443ed2d6c96e3f1403bda23599b41bfc54d403ad674222` |
+| `test/data/litdb/1717226.litdb` | BioRuby BSDL option for the file; a LITDB citation of Boyd et al. (1991) *Gene* 103:45-52 (title, journal, keywords, authors; no abstract). Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/litdb/1717226.litdb` | `dcacd8b0a50aa28d404086920e9f9caab8beb064499540015ffb2d9ee6209c98` |
+| `test/data/sanger_chromatogram/test_chromatogram_abif.ab1` | BioRuby BSDL option for the file (not a `LEGAL` exception); an ABI 3730 trace (sample `3276528`) of a 428-base read, contributed with the readers in 2009. Its biological origin is not documented; re-check its data rights at release review. Same required notice files. | `spec/fixtures/sanger_chromatogram/test_chromatogram_abif.ab1` | `8dcd2b30c70cc4ca455868b9f0df5dc588c54ff0be00066810c11442acd6effc` |
+| `test/data/sanger_chromatogram/test_chromatogram_scf_v2.scf` | BioRuby BSDL option; the same trace converted to SCF version 2, same data note. Same required notice files. | `spec/fixtures/sanger_chromatogram/test_chromatogram_scf_v2.scf` | `bc906663f3e6051bad5bd77d351c855991ce7dd4f68ba59909245aafe918153e` |
+| `test/data/sanger_chromatogram/test_chromatogram_scf_v3.scf` | BioRuby BSDL option; the same trace as SCF version 3, same data note. Same required notice files. | `spec/fixtures/sanger_chromatogram/test_chromatogram_scf_v3.scf` | `db84e92dc2aacbf0d84f003593494292e8799a4677c003f6b7d19ff4abfd0061` |
 | `test/data/uniprot/P03589.uniprot` | UniProtKB/Swiss-Prot P03589 (entry version 78), CC BY 4.0 per BioRuby's `LEGAL` and the record's own `CC` notice; attribute the UniProt Consortium and link the license via [`NOTICE`](../NOTICE). Unmodified. | `spec/fixtures/uniprot/P03589.uniprot` | `d7ee59f00a3925284eeca7b526a402c9df32e9db47ea77d7e32bedbec9fd5729` |
 | `test/data/uniprot/P28907.uniprot` | UniProtKB/Swiss-Prot P28907 (entry version 213), CC BY 4.0 as above. Unmodified. | `spec/fixtures/uniprot/P28907.uniprot` | `23fb46703635e35499c4f6aee93fb5e221394f176ec4ee2753ea7f591d116604` |
 | `test/data/uniprot/P49144.uniprot` | UniProtKB/Swiss-Prot P49144 (entry version 127), CC BY 4.0 as above. Unmodified. | `spec/fixtures/uniprot/P49144.uniprot` | `2ea799f5c09ad8a8a532776fc157aa60101bfe3b5dd9e73ad312cda4f2af8b9e` |
@@ -454,6 +511,18 @@ fixture. The cases that read it are restated with original text (see
 | `esummary_partial.xml` | ESummary of 20739307 and an unknown UID. | `spec/fixtures/eutils/esummary_partial.xml` | `0c52fae7a57f7238e7cbc9dd866e30c9d04c9c99aa502c08cb34c65146ee29b1` |
 | `http429.json` | A real HTTP 429 body, captured by hand; client address replaced by `192.0.2.1`. | `spec/fixtures/eutils/http429.json` | `8835a129758e08d61aaf1719f1bff5a9eaff3bd436db098bb2b0679737600f42` |
 | `http502.html` | A real HTTP 502 page from NCBI, captured by hand. | `spec/fixtures/eutils/http502.html` | `8128514a9917b6dcdf20f7ee24d6b00a27b2a6aa0f971acb988f358f25ac4005` |
+
+### wwPDB entries
+
+Downloaded byte for byte from RCSB PDB on 2026-10-22; CC0 1.0 per the wwPDB usage policy, which
+encourages attributing the structures' authors. [`NOTICE`](../NOTICE) names each entry's primary
+citation (its `JRNL` record) and the wwPDB.
+
+| Entry | Contents (`Last-Modified`) | Destination | SHA-256 |
+| --- | --- | --- | --- |
+| [1CRN](https://doi.org/10.2210/pdb1CRN/pdb) | Crambin, X-ray at 1.5 Å: one chain of 46 residues, helices, a sheet, three disulfides, `CONECT`s, no `HETATM` (22 Sep 2025). | `spec/fixtures/pdb/1CRN.pdb` | `42199a30a0701864a2a5cc76cd7f35cc544cd0e65fbcf63e03c166543249b811` |
+| [1UBQ](https://doi.org/10.2210/pdb1UBQ/pdb) | Ubiquitin, X-ray at 1.8 Å: 76 residues and 58 waters, a five-stranded sheet (22 Sep 2025). | `spec/fixtures/pdb/1UBQ.pdb` | `d4a6812d8951cf6594e6a0763f089e35f5a80b62acb3c117b2c5565228a7b161` |
+| [2MAG](https://doi.org/10.2210/pdb2MAG/pdb) | Magainin 2, solution NMR: ten models of 23 residues and an `NH2` cap with `HET`, `LINK`, `SITE`, and `CONECT` records (22 Sep 2025). | `spec/fixtures/pdb/2MAG.pdb` | `eb2ae17c68f1753f27f81dd7d191ddd9542a007881f885eec40818cb870466b7` |
 
 ## Transcribed data
 
@@ -652,7 +721,8 @@ upstream record.
    and copyright text in `NOTICE` and `LICENSES/`, and link it from the row.
 5. Verify each destination against its recorded checksum (`sha256sum
    spec/fixtures/fasta/* spec/fixtures/ncbi/* spec/fixtures/fastq/* spec/fixtures/genbank/* spec/fixtures/embl/* spec/fixtures/uniprot/*
-   spec/fixtures/blast/bioruby/* spec/fixtures/paml/bioruby/* spec/fixtures/meme/bioruby/*` for the current set). Add the upstream test case to
+   spec/fixtures/blast/bioruby/* spec/fixtures/paml/bioruby/* spec/fixtures/meme/bioruby/* spec/fixtures/litdb/*
+   spec/fixtures/sanger_chromatogram/* spec/fixtures/pdb/*` for the current set). Add the upstream test case to
    the [coverage table](coverage.md) with `passed`, `adapted`,
    `unsupported`, or `deferred` and a reason. Add Crystal boundary specs as the
    relevant parser or writer is implemented. Keep network specs tagged
