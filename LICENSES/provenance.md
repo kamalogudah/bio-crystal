@@ -327,6 +327,64 @@ original lines written by the specs. The expected geometry is the output of BioR
 entries, and the dihedral sign is also checked against the standard `atan2` formula. No Biopython
 or BioJava source was consulted.
 
+The KEGG, KGML, GO, PROSITE, and AAindex parsers (`Bio::KEGG` and its entry classes,
+`Bio::KEGG::KGML`, `Bio::GO`, `Bio::PROSITE`, `Bio::AAindex`) import nothing. They are Crystal
+ports, under the BSDL option recorded above, of BioRuby's `lib/bio/db/kegg/common.rb` (SHA-256
+`1d82681f5af2225323853e320096ad29dccd445c0f94a58be5642b5fe30aec61`), `genes.rb`
+(`83f6177bdedd2ff8bd8ab65087a42245fdf48b7b0d339f5b100cc65a3c4e8e82`), `genome.rb`
+(`5ca081daa7eb5d032d79a9f19cd8a262e4098d07f196aa89ed5ec3ba7d458a80`), `enzyme.rb`
+(`4ddd7fb884c937f033ccfa53c3534c99587589cec3b1189fe61ce65a6c93e6e2`), `compound.rb`
+(`202f1eeaa6715d177c7089c13d30d12eb8edab28a3a8e21f05d66652b07f7e95`), `glycan.rb`
+(`de0c9aabcc82cc881f0c3bec1245207f1e5786866fc0b80f463d16ec9332c528`), `reaction.rb`
+(`a38f78c0a6899e764513b6bc09476e2791dd58b318c41619590bfe9f87c3be0d`), `orthology.rb`
+(`f59f9e6ba2c2bbedd763454a628047a6064e5f3624be070785a55de42510c861`), `pathway.rb`
+(`ac160959b42b4c087455ab26926230fddd8b4645fb70978974aff41cf641a926`), `module.rb`
+(`70b6356ec28b45c313dbea40b5d65e65c6f8b3d5441e60805adddbb887843eba`), `drug.rb`
+(`b5ef401b465659835991cb1658f078cd9d84b72a7efa7ff029d404919078b7e7`), `brite.rb`
+(`88a3057e5f31e1faead4b282b0a6ff1a1806f388cde96869602eccd834ce6e9b`), `expression.rb`
+(`8f4213871035a65826092c39a47a5f0302e57fe9a9e296f056faf76c3027023d`), `kgml.rb`
+(`ff14c6e4c22e27045063e4acf774132c2918a744bc0bda756a32738b4dc8fb65`), `lib/bio/db/go.rb`
+(`7a99bab65b50eb4b43b1426002c523a4ec6c610529495caee9c0f4771ba7eac1`), `lib/bio/db/prosite.rb`
+(`bcc3742802852de9c18e758e370b22189d5c725a273d007945e27a6bcf7b5078`), and `lib/bio/db/aaindex.rb`
+(`465cdb104eb7cbf0ac2dc1335c42c7d6567dd7fac39146c0f51d7cdd2529cad6`) (Copyright (C) 2001-2010
+Toshiaki Katayama, Masumi Itoh, Kozo Nishida, Shuichi Kawashima, and Mitsuteru C. Nakao, as their
+headers name each file's holders): the field names, the line and hash splitting, the
+`ENTRY` columns, the reference and journal patterns, the GO flat-file and mapping patterns, the
+PROSITE statistics and cross-reference patterns, and the AAindex field layout follow them so that
+accessors give BioRuby's values. The streaming and detection, the typed records and errors, the
+OBO 1.2/1.4 reader (written from the OBO 1.4 syntax specification,
+<https://owlcollab.github.io/oboformat/doc/obo-syntax.html>), GAF 2.x columns, the PROSITE
+pattern parser (written from the PROSITE user manual's pattern syntax), and the streaming KGML
+reader (written from the KGML 0.7.2 element and attribute definitions) are new. `keggtab.rb`
+(`8746e7d99d099528bb6c32cd2b15f075d7b51a6c6f1afc515e72a29886d7555e`) was read but not ported.
+
+BioRuby's tests `test/unit/bio/db/kegg/test_compound.rb`
+(`00778283f37c603166750e119dcf1647dddbcb5ef7a4540e8ce34b965de83ed4`), `test_drug.rb`
+(`36809f310d9ca277c9d2247b44f437472fa2dafa298b5eff0f8b3f9b6ce3c9e1`), `test_enzyme.rb`
+(`19d66e0236cc2a48645f083a6e35f091cfc6bdc52894fc4afbe9972456d72981`), `test_genes.rb`
+(`1a6a8308d0cd9cb9833dbd352efccba7409eaa7d530565e6ff685a64f5a9cef8`), `test_genome.rb`
+(`b5b2f1c5c494de3f11a4e04e874ff4adabe6cdd78e658c14d25331eae945d43e`), `test_glycan.rb`
+(`31373e2afc7c990ede086867dc854b83e220dd168584a1a7406683bc1d55744c`), `test_kgml.rb`
+(`f74104643bfe5c1af2f2a1f5a8444c8205d391fe5699714465d4c6a5f6ca04b6`), `test_module.rb`
+(`4aeb390ad15fe9c1f112defc1e440cc3d68e93b4f98ed1fd46746d53d0ef5ccf`), `test_orthology.rb`
+(`6a51cd5b6201c5871974b798cd919a98e77fca447b9910266b036e6eeb298e48`), `test_pathway.rb`
+(`4ab194b4005f03ee605aabd4157058aedc6795dbb34ecda17f034e67405fe592`), `test_reaction.rb`
+(`ca33587773a0eafdeca6f92220a456444a81887a013e446feb39a8f67a5ffdf2`), `test/unit/bio/db/test_go.rb`
+(`82a6dbac049aa815591b82c82ac01a2e604c69f7c47fa61567c52bd645361d3a`), `test_prosite.rb`
+(`f9ef3be3b430f69ce051ba0e2e8d3c386a17f5e6f78c93205ae0d754e12e0e77`), and `test_aaindex.rb`
+(`cf1fdd1403057dd2b20a2ec9e1507dd5156707b797c3c5f72f91bdbf9aa276bd`) were read only to inventory
+their cases (see [`coverage.md`](coverage.md#kegg-flat-file-framework)); no test source is copied.
+Their data is not imported even though BioRuby's `LEGAL` lists no exception for it: the
+`test/data/KEGG` records are KEGG database entries, whose redistribution Kanehisa Laboratories
+restricts (<https://www.kegg.jp/kegg/legal.html>); `test/data/prosite/prosite.dat` is PROSITE
+data, distributed by SIB under CC BY-NC-ND 4.0, whose non-commercial and no-derivatives terms an
+MIT shard cannot carry; the GO and AAindex samples are not needed. Every fixture in
+`spec/fixtures/kegg/`, `go/`, `prosite/`, and `aaindex/` is original: invented identifiers
+(`dmo`, `T99001`, `C99001`, `GO:0099xxx`, `DEMO:`, `PS99001`, `DEMO000101`, ...), names, and
+values written in each format's layout. The KGML file `test/data/KEGG/test.kgml` is BioRuby's
+own mock data and was read only, like the KEGG records, to check the parser's output beside
+BioRuby 2.0.6 outside the test suite. No Biopython or BioJava source was consulted.
+
 The files in `spec/fixtures/eutils/` are NCBI's responses to the requests in its `record.sh`,
 which sends only `tool=bio-crystal` (no email address or API key). They are unmodified except
 that each MEDLINE abstract (`AB`, `OAB`, with its continuation lines) is replaced by

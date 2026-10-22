@@ -1,0 +1,50 @@
+format-version: 1.4
+data-version: demo/2026-10-22
+default-namespace: demo_process
+subsetdef: demo_slim "Demo \"slim\" subset"
+ontology: demo ! an invented ontology
+remark: Invented terms for parser tests; not part of GO.
+
+! A comment line between header and stanzas.
+
+[Term]
+id: DEMO:0000001
+name: demo process
+namespace: demo_process
+def: "A process that demonstrates." [DEMO:curator]
+synonym: "demonstration" EXACT []
+
+[Term]
+id: DEMO:0000002
+name: demo\Wsynthesis {source="DEMO:curator"}
+alt_id: DEMO:0000009
+def: "The \"synthesis\" of demo,\nin two lines." [DEMO:curator, PMID:99900001 "Doe, 2005", ISBN:0-0000-0000-0] {confidence="high"}
+comment: Escaped \! marks stay in the text. ! a trailing comment
+subset: demo_slim
+synonym: "demo formation" RELATED [DEMO:curator]
+synonym: "demo biosynthesis" EXACT systematic_synonym [PMID:99900002, DEMO:curator]
+xref: EC:9.1.1.1 "demo synthase"
+xref: Wikipedia:Demo_synthesis
+is_a: DEMO:0000001 ! demo process
+relationship: part_of DEMO:0000004 ! demo pathway
+relationship: regulates DEMO:0000005
+intersection_of: DEMO:0000001
+intersection_of: has_output DEMO:0000006
+
+[Term]
+id: DEMO:0000003
+name: obsolete demo step
+is_obsolete: true
+replaced_by: DEMO:0000002
+consider: DEMO:0000001
+consider: DEMO:0000004
+
+[Typedef]
+id: part_of
+name: part of
+is_transitive: true
+xref: BFO:0000050
+
+[Instance]
+id: DEMO:inst1
+instance_of: DEMO:0000001

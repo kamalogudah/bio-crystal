@@ -1,0 +1,6 @@
+!gaf-version: 2.2
+!generated-by: an invented example
+!
+DEMO	D0001	demA	enables	GO:0099001	PMID:99900001|DEMO_REF:0001	IDA		F	demo synthase	dmoA|DMO_0042	protein	taxon:999001	20261022	DEMO		
+DEMO	D0001	demA	NOT|involved_in	GO:0099002	PMID:99900002	IMP	DEMO:D0002|DEMO:D0003	P	demo synthase		protein	taxon:999001|taxon:999002	20261021	DEMO	part_of(GO:0099003)	DEMO:D0001-1
+DEMO	D0002	demB		GO:0099003	DEMO_REF:0002	ISS		C	demonstrase		gene	taxon:999001	20261020	DEMO

@@ -1,0 +1,21 @@
+ENTRY       D99001                      Drug
+NAME        Demomycin (JP99/USP);
+            DMM;
+            Demotab (TN)
+FORMULA     C10H12N2O4
+MASS        224.0797
+ACTIVITY    Antidemonstrative
+REMARK      Therapeutic category: 9999
+COMMENT     An invented drug for parser tests.
+PATHWAY     map99003  Demo resistance
+PRODUCTS    DEMOTAB (Example Pharma) 6D1A2C3E-0000-4000-8000-000000000001
+            DEMOMYCIN (Sample Labs) 6D1A2C3E-0000-4000-8000-
+              000000000002
+DBLINKS     CAS: 99-00-3
+            PubChem: 99990002
+ATOM        2
+            1   C1a C    10.0000  -10.0000
+            2   O1a O    11.2000  -10.7000
+BOND        1
+            1     1   2 2
+///

@@ -1,0 +1,33 @@
+ENTRY       EC 9.1.1.1                  Enzyme
+NAME        demo synthase;
+            demonstrase;
+            DMO synthase
+CLASS       Demonstration enzymes;
+            Acting on demo groups;
+            With NAD+ as acceptor
+SYSNAME     demo:NAD+ oxidoreductase
+REACTION    a demo + NAD+ = a demonstrate + NADH + H+ [RN:R99001]
+ALL_REAC    R99001 > R99002 R99003; (other) R99004 R99005
+SUBSTRATE   demo [CPD:C99001];
+            NAD+ [CPD:C00003]
+PRODUCT     demonstrate [CPD:C99002];
+            NADH [CPD:C00004];
+            H+ [CPD:C00080]
+INHIBITOR   antidemo [CPD:C99003]
+COFACTOR    Zinc [CPD:C00038]
+COMMENT     An invented enzyme used to test the parser.
+PATHWAY     PATH: ec99001  Demo metabolism
+            PATH: ec99002  Biosynthesis of demo cofactors
+ORTHOLOGY   KO: K99001  demo synthase
+            KO: K99002  demonstrase, long
+                        chain
+GENES       DMO: dmo0042(demA) dmo0043
+            XYZ: xyz_100(demA1) xyz_101
+DISEASE     H99001  Demo deficiency
+MOTIF       PS: PS99001
+STRUCTURES  PDB: 9ZZA 9ZZB
+                 9ZZC
+DBLINKS     ExplorEnz - The Enzyme Database: 9.1.1.1
+            IUBMB Enzyme Nomenclature: 9.1.1.1
+            CAS: 99-00-1
+///

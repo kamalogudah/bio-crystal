@@ -1,0 +1,25 @@
+H DEMO000101
+D Invented demo propensity (Doe, 2026)
+R LIT:9999999 PMID:99900007
+A Doe, J. and Roe, R.
+T A demonstration of amino acid
+  propensities
+J Demo J. 1, 1-10 (2026)
+C DEMO000102    0.912  OTHR990101   -0.875  OTHR990102    0.801
+  OTHR990103    0.777
+I    A/L     R/K     N/M     D/F     C/P     Q/S     E/T     G/W     H/Y     I/V
+    1.29    0.96    0.90    1.04    1.11    1.27    1.44    0.56    1.22    0.97
+    1.30    1.23    1.47    1.07    0.52    0.82    0.82    0.99    0.72    0.91
+//
+H DEMO000102
+D Invented demo volume with a missing value (Roe, 2026)
+R
+A Roe, R.
+T Demo volumes
+J Demo Lett. 2, 3-4 (2026)
+* Cysteine was not measured.
+C DEMO000101    0.912
+I    A/L     R/K     N/M     D/F     C/P     Q/S     E/T     G/W     H/Y     I/V
+     88.     173.    114.    111.      NA    144.    138.     60.    153.    167.
+    167.     169.    163.    190.    113.     89.    116.    228.    194.    140.
+//

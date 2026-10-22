@@ -1,0 +1,27 @@
+ENTRY       G99001                      Glycan
+NAME        Demo-glycan
+COMPOSITION (Gal)2 (GlcNAc)3 (Man)1
+MASS        1112.4 (average)
+CLASS       Glycoprotein; N-Glycan
+REMARK      Same as: C99001
+COMMENT     An invented glycan for parser tests.
+REFERENCE   1  [PMID:99900003]
+            Doe J, Roe R.
+            Demonstration glycans.
+            J Demo Glyc 1:2-3 (2004)
+            2  [PMID:99900004]
+            Poe P.
+            More demonstration glycans.
+COMPOUND    C99001
+REACTION    R99006 R99007
+PATHWAY     map99004  Demo glycan biosynthesis
+ENZYME      2.4.1.999 (DMOT1)   3.2.1.999 (DMOG1)
+ORTHOLOGY   K99003  demo glycosyltransferase
+DBLINKS     CCSD: 99901 99902
+            GlycomeDB: 9991
+NODE        2
+            1   GlcNAc     10     0
+            2   Gal         0     0
+EDGE        1
+            1     2:b1    1:4
+///

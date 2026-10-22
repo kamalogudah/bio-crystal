@@ -16,7 +16,7 @@ subformats that are not ported, are collected in
 
 This table is the audit entry point. `Crystal examples` is the number of
 examples each module's spec files contribute to `crystal spec --tag '~network'`
-(2,159 in total). Reproduce the counts with:
+(2,302 in total). Reproduce the counts with:
 
 ```sh
 crystal spec --tag '~network' --junit_output=./junit   # one XML per run
@@ -50,6 +50,29 @@ Status vocabulary (see `plan.md` §4):
 | 3 (0.4.0) | PDB | `test/unit/bio/db/pdb/test_pdb.rb` | `Bio::PDB`, `PDB::Record` and its record types, `::Model`, `::Chain`, `::Residue`, `::Heterogen`, `::Utils`, `::Coordinate`, `::ChemicalComponent` | 108 | adapted (partial) | Typed, immutable records and hierarchy; format 3.3 text columns; lazy parsing, fixed-width string types, and `finder` unsupported. [below](#pdb) |
 | 3 (0.4.0) | Sanger chromatograms | `test/unit/bio/db/sanger_chromatogram/test_abif.rb`, `test_scf.rb` | `Bio::SangerChromatogram`, `Bio::Abif`, `Abif::Entry`, `Bio::Scf` | 46 | adapted | Immutable; read from bytes, a path, or an `IO`; bounds-checked with typed errors. [below](#sanger-chromatograms) |
 | 3 (0.4.0) | LITDB | `test/unit/bio/db/test_litdb.rb` | `Bio::LITDB` | 13 | adapted | Missing fields are `nil`; the reference year is an `Int32`. [below](#litdb) |
+| 3 (0.4.0) | KEGG flat-file framework | (no upstream test; `TestKEGGDB` is commented out) | `Bio::KEGG`, `KEGG::Entry`, `KEGG::Common` and its `*AsHash`/`References` mixins | 12 | ported | Explicit Crystal mixins checked at compile time; `///` streaming, detection by the `ENTRY` line, contextual errors. [below](#kegg-flat-file-framework) |
+| 3 (0.4.0) | KEGG GENES | `test/unit/bio/db/kegg/test_genes.rb` | `Bio::KEGG::GENES` | 14 | adapted | `ENTRY` split at whitespace; missing lengths are `nil`. [below](#test_genesrb) |
+| 3 (0.4.0) | KEGG GENOME | `test/unit/bio/db/kegg/test_genome.rb` | `Bio::KEGG::GENOME` | 7 | adapted | Statistics are `Int64`s, `nil` when absent. [below](#test_genomerb) |
+| 3 (0.4.0) | KEGG ENZYME | `test/unit/bio/db/kegg/test_enzyme.rb` | `Bio::KEGG::ENZYME` | 6 | adapted | Lists of missing fields are empty. [below](#test_enzymerb) |
+| 3 (0.4.0) | KEGG COMPOUND | `test/unit/bio/db/kegg/test_compound.rb` | `Bio::KEGG::COMPOUND` | 4 | adapted | `mass` is `nil` when absent; `EXACT_MASS` read too. [below](#test_compoundrb-and-test_drugrb) |
+| 3 (0.4.0) | KEGG DRUG | `test/unit/bio/db/kegg/test_drug.rb` | `Bio::KEGG::DRUG` | 2 | adapted | As COMPOUND. [below](#test_compoundrb-and-test_drugrb) |
+| 3 (0.4.0) | KEGG GLYCAN | `test/unit/bio/db/kegg/test_glycan.rb` | `Bio::KEGG::GLYCAN` | 3 | adapted | `mass` and `kcf` are `nil` when absent. [below](#test_glycanrb-and-test_reactionrb) |
+| 3 (0.4.0) | KEGG REACTION | `test/unit/bio/db/kegg/test_reaction.rb` | `Bio::KEGG::REACTION` | 2 | adapted | `rpairs` values are tuples. [below](#test_glycanrb-and-test_reactionrb) |
+| 3 (0.4.0) | KEGG ORTHOLOGY | `test/unit/bio/db/kegg/test_orthology.rb` | `Bio::KEGG::ORTHOLOGY` | 3 | adapted | References are `Bio::Reference`s with an `Int32` year. [below](#test_orthologyrb-test_pathwayrb-and-test_modulerb) |
+| 3 (0.4.0) | KEGG PATHWAY | `test/unit/bio/db/kegg/test_pathway.rb` | `Bio::KEGG::PATHWAY` | 2 | adapted | Reference and organism maps restated on two original maps. [below](#test_orthologyrb-test_pathwayrb-and-test_modulerb) |
+| 3 (0.4.0) | KEGG MODULE | `test/unit/bio/db/kegg/test_module.rb` | `Bio::KEGG::MODULE` | 1 | adapted | Same values and types. [below](#test_orthologyrb-test_pathwayrb-and-test_modulerb) |
+| 3 (0.4.0) | KEGG BRITE | (no upstream test) | `Bio::KEGG::BRITE` | 1 | ported | Tagged fields only, as BioRuby's stub; BRITE htext hierarchies deferred. [below](#kegg-brite-and-expression) |
+| 3 (0.4.0) | KEGG EXPRESSION | (no upstream test) | `Bio::KEGG::EXPRESSION` | 6 | ported | Immutable table; thresholds return exactly the ORFs beyond them; typed row errors. [below](#kegg-brite-and-expression) |
+| 3 (0.4.0) | KEGG keggtab | (no upstream test) | — | 0 | deferred | `keggtab.rb` reads the retired DBGET `~/.kegg` table; not ported yet. |
+| 3 (0.4.0) | KGML | `test/unit/bio/db/kegg/test_kgml.rb` | `Bio::KEGG::KGML` (separate require; libxml2 `XML::Reader`) | 14 | adapted (partial) | Immutable records: the `*Setter` cases do not apply; absent integers are `nil`. [below](#test_kgmlrb) |
+| 3 (0.4.0) | GO legacy ontology | `test/unit/bio/db/test_go.rb` (`TestBioGOOntology`) | `Bio::GO::Ontology` | 5 | adapted | Relations are records, not a `Bio::Pathway`; further parents on a line are read. [below](#test_gorb) |
+| 3 (0.4.0) | GO OBO 1.2/1.4 | (no upstream test; BioRuby has no OBO reader) | `Bio::GO::OBO`, `OBO::Reader`, `::Document`, `::Header`, `::Stanza`, `::Synonym`, `::TagValue` | 13 | ported | Streaming stanza reader per the OBO 1.4 syntax specification. [below](#go-obo) |
+| 3 (0.4.0) | GO annotations (GAF) | `test/unit/bio/db/test_go.rb` (`TestGeneAssociation`) | `Bio::GO::GeneAssociation`, `::Reader` | 6 | adapted | GAF 2.x columns added; malformed lines raise. [below](#test_gorb) |
+| 3 (0.4.0) | GO external2go | `test/unit/bio/db/test_go.rb` (`External2go`) | `Bio::GO::External2go`, `::Mapping` | 6 | adapted | Immutable list of records; invalid lines raise `Bio::ParseError`. [below](#test_gorb) |
+| 3 (0.4.0) | PROSITE | `test/unit/bio/db/test_prosite.rb` | `Bio::PROSITE`, `PROSITE::PatternError`, `PROSITE::Splitter` | 15 | adapted | Statistics are tuples; `pa2re` validates patterns with column-precise errors. [below](#test_prositerb) |
+| 3 (0.4.0) | AAindex (shared) | `test/unit/bio/db/test_aaindex.rb` (`TestAAindexConstant`, `TestAAindex`) | `Bio::AAindex` | 4 | adapted | `auto` raises `Bio::ParseError` for neither format. [below](#test_aaindexrb) |
+| 3 (0.4.0) | AAindex1 | `test/unit/bio/db/test_aaindex.rb` (`TestAAindex1`) | `Bio::AAindex1` | 5 | adapted | `Char` keys, `Float64?` values (`NA` is `nil`); typed variants replace `index(type)`. [below](#test_aaindexrb) |
+| 3 (0.4.0) | AAindex2 | `test/unit/bio/db/test_aaindex.rb` (`TestAAindex2`) | `Bio::AAindex2` | 4 | adapted (partial) | Matrix is rows of `Float64?`; Ruby `Matrix` algebra unsupported; `old_matrix` deferred. [below](#test_aaindexrb) |
 | 3 (0.4.0) | Trees and Newick | `test/unit/bio/test_tree.rb`, `test/unit/bio/db/test_newick.rb` | `Bio::Tree`, `Tree::Node`, `Tree::Edge`, `Bio::Newick::Reader/Writer`, `Bio::Newick.parse` | 145 | adapted (partial) | Immutable rooted tree; reshaping returns a new tree; Nexus is deferred. [below](#trees-and-newick) |
 | 4 (0.5.0) | Multiple alignments | `test/unit/bio/test_alignment.rb` | `Bio::Alignment`, `Alignment::Row`, `::Site`, `::Names`, `::Format` | 157 | adapted (partial) | Immutable alignment; `!` mutators become new values; readers are deferred. [below](#alignments) |
 | 5 (0.6.0) | External programs | `test/unit/bio/test_command.rb`, `test/functional/bio/test_command.rb`, `test/network/bio/test_command.rb` | `Bio::Command`, `Command::Result`, `Command::Input`, `Bio::CommandError` | 43 | adapted (partial) | Argument arrays, never a shell; no shell-escaping, temp-dir, or HTTP helpers. [below](#external-programs) |
@@ -560,6 +583,192 @@ and [`litdb_spec.cr`](../spec/bio/db/litdb_spec.cr) restates every case on it.
 [`litdb_spec.cr`](../spec/bio/db/litdb_spec.cr) covers `VOLUME` without an issue, without a
 comma, and without a year; missing fields; text after the `END` line; an indented first line;
 reading entries from a flat file with their line numbers; and detection.
+
+## KEGG flat-file framework
+
+Read at the pinned BioRuby commit; no test source or data copied. KEGG's records are not
+redistributable and BioRuby's `test/data/KEGG` files are KEGG records, so every case below is
+restated on original, invented entries in `spec/fixtures/kegg/` with the same layout (see
+[`provenance.md`](provenance.md)). The parser was also run, outside the test suite, on
+BioRuby's 17 KEGG fixtures beside BioRuby 2.0.6 (the pinned commit, under Ruby 4.0): every
+field accessor of every class agreed except `kcf` (BioRuby drops the last field's line break),
+GENES `motifs` (BioRuby returns the lines instead of the hash when `motifs_as_strings` is called
+first, as both cache under one key), and nucleotide case.
+
+[`common_spec.cr`](../spec/bio/db/kegg/common_spec.cr) covers detection of each database from
+its `ENTRY` line (and rejection of other first lines), streaming entries separated by `///` with
+their line numbers and byte offsets, `Bio::FlatFile.auto`, an entry without `///` (strict raises,
+lenient keeps it), text after `///`, an indented first line, invalid UTF-8 (strict and lenient),
+merged `DBLINKS` databases, IDs without names, and missing fields.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/db/kegg/test_genes.rb` | `Bio::KEGG::GENES` | adapted | [`genes_spec.cr`](../spec/bio/db/kegg/genes_spec.cr); per case below. |
+| `test/unit/bio/db/kegg/test_genome.rb` | `Bio::KEGG::GENOME` | adapted | [`genome_spec.cr`](../spec/bio/db/kegg/genome_spec.cr). |
+| `test/unit/bio/db/kegg/test_enzyme.rb` | `Bio::KEGG::ENZYME` | adapted | [`enzyme_spec.cr`](../spec/bio/db/kegg/enzyme_spec.cr). |
+| `test/unit/bio/db/kegg/test_compound.rb`, `test_drug.rb` | `Bio::KEGG::COMPOUND`, `::DRUG` | adapted | [`compound_drug_spec.cr`](../spec/bio/db/kegg/compound_drug_spec.cr). |
+| `test/unit/bio/db/kegg/test_glycan.rb`, `test_reaction.rb` | `Bio::KEGG::GLYCAN`, `::REACTION` | adapted | [`glycan_reaction_spec.cr`](../spec/bio/db/kegg/glycan_reaction_spec.cr). |
+| `test/unit/bio/db/kegg/test_orthology.rb`, `test_pathway.rb`, `test_module.rb` | `Bio::KEGG::ORTHOLOGY`, `::PATHWAY`, `::MODULE` | adapted | [`orthology_pathway_module_spec.cr`](../spec/bio/db/kegg/orthology_pathway_module_spec.cr). |
+| `test/unit/bio/db/kegg/test_kgml.rb` | `Bio::KEGG::KGML` | adapted (partial) | [`kgml_spec.cr`](../spec/bio/db/kegg/kgml_spec.cr); setters do not apply. |
+
+### `test_genes.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestKeggGenesStructure#test_data`, `test_ids_in_array`, `test_ids` | adapted | "reads the PDB IDs of a STRUCTURE line": `get` keeps the line with its break (BioRuby strips it). |
+| `TestKeggGenesDblinks#test_data`, `test_dblinks_0..2` | adapted | "reads DBLINKS as a hash". |
+| `TestBioKEGGGENES_b0529#test_new`, `test_entry`, `test_entry_id`, `test_division`, `test_organism` | adapted | "reads ENTRY": `#entry_hash` is BioRuby's `entry` hash; `#entry` is the field text. |
+| `test_name`, `test_names_as_array`, `test_genes`, `test_gene`, `test_definition`, `test_eclinks` | adapted | "reads names and the definition". |
+| `test_orthologs_as_strings`, `test_orthologs_as_hash`, `test_pathway`, `test_pathways_as_strings`, `test_pathways_as_hash`, `test_keggclass`, `test_keggclasses`, `test_dblinks_as_hash` | adapted | "reads orthologs, pathways, and classes", "reads motifs, links, and structures". |
+| `test_position`, `test_chromosome`, `test_gbposition`, `test_locations` | adapted | "reads the position": `locations` is a `Bio::Locations`. |
+| `test_motifs_as_strings`, `test_motifs_as_hash`, `test_dblinks_as_strings`, `test_structure` | adapted | "reads motifs, links, and structures". |
+| `test_codon_usage`, `test_cu_list` | adapted | "reads codon usage in tcag order": the b0529 record has no `CODON_USAGE`, so BioRuby's assertions are on empty data; the spec reads a 64-count field. |
+| `test_aaseq`, `test_aalen`, `test_ntseq`, `test_ntlen` | adapted | "reads the sequences": `Bio::Sequence::AA`/`NA` values (nucleotides lowercase, as `Sequence::NA` normalizes). |
+| `test_pathway_after_pathways_as_strings`, `test_pathway_before_pathways_as_strings` | adapted | "reads PATHWAY as one line before or after its lines": nothing is cached, so order cannot matter. |
+
+### `test_genome.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestBioKEGGGENOME_T00005` and `_T00070`: `test_new`, `test_entry_id`, `test_name`, `test_definition` | adapted | "reads the identifiers and names", on one genome combining both records' features. |
+| `test_taxonomy`, `test_taxid`, `test_lineage` | adapted | "reads the taxonomy". |
+| `test_data_source`, `test_original_db`, `test_original_databases`, `test_disease`, `test_comment` | adapted | "reads the sources, disease, and comment"; missing ones are `nil` ("gives nil and empty values for a bare entry"). |
+| `test_chromosomes`, `test_plasmids` | adapted | "reads chromosomes and plasmids", including the short `PLASMID` tag column. |
+| `test_statistics`, `test_nalen`, `test_num_gene`, `test_num_rna` | adapted | "reads the statistics": `Int64` counts (BioRuby's hash default is `0.0`). |
+| `test_references` | adapted | "reads references": `Bio::Reference`s with `pubmed`, comments, and an `Int32` year. |
+
+### `test_enzyme.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_entry`, `test_entry_id`, `test_obsolete?` | adapted | "reads ENTRY". |
+| `test_names`, `test_name`, `test_classes`, `test_sysname` | adapted | "reads names and classes". |
+| `test_reaction`, `test_all_reac`, `test_iubmb_reactions`, `test_kegg_reactions` | adapted | "reads reactions". |
+| `test_substrates`, `test_products`, `test_inhibitors`, `test_cofactors`, `test_comment` | adapted | "reads substrates, products, inhibitors, cofactors, and the comment". |
+| `test_pathways_as_strings`, `test_pathways_as_hash`, `test_orthologs_as_strings`, `test_orthologs_as_hash`, `test_genes_as_strings`, `test_genes_as_hash`, `test_genes` | adapted | "reads pathways, orthologs, and genes". |
+| `test_diseases`, `test_motifs`, `test_structures`, `test_dblinks_as_strings`, `test_dblinks_as_hash` | adapted | "reads diseases, motifs, structures, and links". |
+
+### `test_compound.rb` and `test_drug.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestKeggCompound#test_entry_id`, `test_name`, `test_names`, `test_formula`, `test_mass`, `test_remark`, `test_comment` | adapted | "reads names, formula, mass, remark, and comment". |
+| `test_reactions`, `test_rpairs`, `test_pathways_as_strings`, `test_pathways_as_hash`, `test_enzymes` | adapted | "reads glycans, reactions, rpairs, pathways, and enzymes"; old-style enzymes with names in a boundary case. |
+| `test_dblinks_as_strings`, `test_dblinks_as_hash`, `test_kcf` | adapted | "reads links and the KCF structure": `kcf` keeps every field's final line break (BioRuby drops it on the entry's last field). |
+| `TestBioKeggDRUG` (all 14 cases) | adapted | "reads each field" and "joins folded PRODUCTS lines without a space after a hyphen". |
+
+### `test_glycan.rb` and `test_reaction.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestBioKeggGLYCAN` (all 18 cases) | adapted | "reads each field" and "joins each reference into one line". |
+| `TestBioKeggGLYCAN_G01366` (all 18 cases) | adapted | "gives empty values for an entry with few fields": a glycan without `NAME`, references, or links to reactions. |
+| `TestKeggReaction` (all 12 cases) | adapted | "reads each field" and "reads reactant pairs"; a pair without type has `nil` there. |
+
+### `test_orthology.rb`, `test_pathway.rb`, and `test_module.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestKeggOrthology` (all 17 cases) | adapted | "reads names, definition, and classes", "reads pathways, modules, links, and genes", and "reads references, including the UI form and one without a PMID". |
+| `TestKeggPathway_map00052`, `TestBioKEGGPATHWAY_map00030`, `TestBioKeggPathway_rn00250`, `TestBioKEGGPATHWAY_ec00072`, `_ko00312` (every field accessor) | adapted | "reads a reference map": one original reference map with every field these maps have. |
+| `TestBioKEGGPATHWAY_hsa00790` (every field accessor) | adapted | "reads an organism's map": `ORGANISM` and `GENE`. |
+| `TestKeggModule` (all 18 cases) | adapted | "reads each field": hashes keyed by the ID column, including `"K99002,K99003"` and `orthologs_as_array`. |
+
+### `test_kgml.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestKGMLPathway#test_name`, `test_org`, `test_number`, `test_title`, `test_image`, `test_link`, `test_*__size` | adapted | "reads the pathway's attributes and counts", and from an `IO`. |
+| `TestKGMLPathway#test_entries=`, `test_relations=`, `test_reactions=`; `TestKGMLEntrySetter`, `TestKGMLGraphicsSetter`, `TestKGMLRelationSetter`, `TestKGMLReactionSetter`, `TestKGMLProduct#test_initialize_*`, `test_id=`, `test_name=`, the `Substrate`/`Product` setter classes | unsupported | Records are immutable; constructors with keyword arguments replace setters. |
+| `TestKGMLEntry1234`, `TestKGMLEntry1`, `TestKGMLEntry567` | adapted | "reads a gene entry and its graphics", "reads a compound and a map link", "reads line graphics...", "reads a group's components". |
+| `TestKGMLEntrySetterDeprecated`, `TestKGMLEntry1Deprecated` (readers) | adapted | `entry_id`, `category`, `label`, `shape`, `x`, `y`, `width`, `height`, `fgcolor`, `bgcolor` read the last graphics; the setters do not apply. |
+| `TestKGMLGraphics1234`, `TestKGMLGraphics1_0` | adapted | Graphics records compared whole; `coords` are `{x, y}` tuples, and absent integers are `nil` (BioRuby `0`). |
+| `TestKGMLRelation`, `TestKGMLRelationDeprecated#test_edge` | adapted | "reads entries, type, and subtypes": every subtype is kept; `name`, `value`, and `edge` are the last one's. |
+| `TestKGMLReaction`, `TestKGMLReactionSetterDeprecated` (readers), `TestKGMLSubstrate`, `TestKGMLProduct#test_id`, `test_name` | adapted | "reads substrates, products, and alternatives", "reads a reaction and a substrate without IDs". |
+
+KGML boundary specs cover malformed XML with its line, a non-`<pathway>` root, an empty
+document, each missing required attribute with the entry ID and line, non-integer attributes,
+odd `coords`, and refusing external entities.
+
+### KEGG BRITE and EXPRESSION
+
+BioRuby has no tests for either. [`brite_expression_spec.cr`](../spec/bio/db/kegg/brite_expression_spec.cr)
+specifies `BRITE` as a tagged entry, and `EXPRESSION`'s signals, averages and spreads, log2
+ratios, ranking with and without thresholds, colors (including saturation), an empty table, and
+errors for a short row or a non-numeric signal with the line and ORF.
+
+## GO, PROSITE, and AAindex
+
+Read at the pinned BioRuby commit; no test source or data copied. The fixtures in
+`spec/fixtures/go/`, `spec/fixtures/prosite/`, and `spec/fixtures/aaindex/` are original
+(invented identifiers and values in each format's layout): PROSITE is distributed under
+CC BY-NC-ND, which an MIT shard cannot carry, and the GO and AAindex files are not needed once the
+cases are restated.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/db/test_go.rb` | `Bio::GO::Ontology`, `::GeneAssociation`, `::External2go` | adapted | Per case below. |
+| `test/unit/bio/db/test_prosite.rb` | `Bio::PROSITE` | adapted | [`prosite_spec.cr`](../spec/bio/db/prosite_spec.cr). |
+| `test/unit/bio/db/test_aaindex.rb` | `Bio::AAindex`, `::AAindex1`, `::AAindex2` | adapted (partial) | [`aaindex_spec.cr`](../spec/bio/db/aaindex_spec.cr); `Matrix` algebra unsupported. |
+
+### `test_go.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestBioGOOntology#test_dag_edit_format_parser`, `test_goid2term`, `test_parse_goids` | adapted | [`ontology_spec.cr`](../spec/bio/db/go/ontology_spec.cr): "parses the file", "finds terms by primary and secondary ID", "reads the GO IDs of a line"; relations are checked as records, including a further parent on a line that BioRuby skips. |
+| `TestGeneAssociation#test_parser` | adapted | [`gene_association_spec.cr`](../spec/bio/db/go/gene_association_spec.cr) "parses every annotation of a file", with and without a block. |
+| `TestGeneAssociation#test_goid`, `test_to_str`, `test_db` ... `test_assigned_by` (15 columns) | adapted | "reads each column", "gives the GO ID with or without its prefix", "writes the line back without empty GAF 2 columns". |
+| `External2go#test_parser` | adapted | [`external2go_spec.cr`](../spec/bio/db/go/external2go_spec.cr) "parses the mappings" and "raises with the line on an invalid line" (BioRuby `RuntimeError`, here `Bio::ParseError`). |
+| `External2go#test_set_date`, `test_set_desc` | adapted | "builds a mapping list with a date and description": constructor arguments replace the setters. |
+| `External2go#test_to_str`, `test_dbs`, `test_db_ids`, `test_go_terms`, `test_go_ids` | adapted | "writes the file back" (`to_s`), "lists each value once". |
+
+GAF boundary specs cover the GAF 2.2 header version, qualifiers with `NOT`, two taxa, columns
+16 and 17, short lines, and a non-GO ID, each with the line and object ID.
+
+### GO OBO
+
+BioRuby has no OBO reader. [`obo_spec.cr`](../spec/bio/db/go/obo_spec.cr) follows the OBO 1.4
+syntax specification: header tags and `subsetdef`s; `[Term]`, `[Typedef]`, and `[Instance]`
+stanzas with their lines; lookup by `alt_id`; escapes (`\n`, `\t`, `\W`, `\!`); trailing
+`! comments` and `{modifiers}`; quoted `def` text with cross-references containing quoted commas;
+synonyms with scope, type, and cross-references; `is_a`, `relationship`, and `intersection_of`;
+obsolete terms; streaming; and errors for a line without a colon, an unclosed stanza line, an
+unclosed quote, and an unclosed cross-reference list, each with the line and stanza ID.
+
+### `test_prosite.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestPROSITEConst#test_delimiter`, `test_tagsize` | adapted | `TERMINATOR` is `"//"` and `TAG_SIZE` 5. |
+| `test_name`, `test_division`, `test_ac`, `test_dt`, `test_de`, `test_pa`, `test_ma`, `test_ru` | adapted | "reads the identification lines"; `MA` and `RU` on a profile entry ("reads a profile with a rule"). |
+| `test_nr`, `test_release`, `test_swissprot_release_*`, `test_total*`, `test_positive*`, `test_unknown*`, `test_false_pos`, `test_false_positive_sequences`, `test_false_neg`, `test_partial` | adapted | "reads the NR statistics": `nr` is the hash of values as written, and the typed readers give tuples. |
+| `test_cc`, `test_taxon_range`, `test_max_repeat`, `test_site`, `test_skip_flag` | adapted | "reads the CC comments": `taxon_range_expanded` replaces `taxon_range(true)`; `site` is `nil` without one (BioRuby `[0, nil]`); `skip_flag?` is a `Bool`. |
+| `test_dr`, `test_list_xref`, `test_list_truepositive`, `test_list_falsenegative`, `test_list_falsepositive`, `test_list_potentialhit`, `test_list_unknown` | adapted | "reads the Swiss-Prot cross-references"; `by_name` is a named `Bool`. |
+| `test_pdb_xref`, `test_pdoc_xref` | adapted | "reads the PDB and PDOC references". |
+| `test_pa2re`, `test_self_pa2re` | adapted | "converts its pattern to a Regex": the same `/[AC].V.{4}[^ED]/i`. |
+
+PROSITE boundary specs cover each pattern element, anchors, `[G>]` and `[>]`, lowercase
+residues and whitespace, thirteen kinds of invalid pattern with their columns, an invalid
+pattern in an entry (with its accession), `RU` as a rule, the release notes skipped by the
+splitter, and detection.
+
+### `test_aaindex.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestAAindexConstant#test_delimiter`, `test_tagsize` | adapted | `TERMINATOR` and `TAG_SIZE`. |
+| `TestAAindex#test_api` | adapted | The accessors are methods of the abstract base class, checked at compile time. |
+| `TestAAindex#test_auto_aax1`, `test_auto_aax2` | adapted | "chooses the class from the I or M field"; neither raises `Bio::ParseError`. |
+| `TestAAindex1#test_entry_id` ... `test_comment` | adapted | "reads the text fields": `comment` is `nil` when absent (BioRuby `""`). |
+| `TestAAindex1#test_correlation_coefficient`, `test_index` | adapted | "reads correlation coefficients", "reads the index": `Char` keys, and `index_integers`/`zscores` for the other `index` types. |
+| `TestAAindex2#test_entry_id` ... `test_comment`, `test_rows`, `test_cols` | adapted | "reads the text fields", "reads the labels and the symmetric matrix". |
+| `TestAAindex2#test_matrix`, `test_matrix_2_2`, `test_matrix_1_2`, `test_access_*`, `test_matrix_A_R`, `test_matrix_R_A` | adapted | `matrix` is `Array(Array(Float64?))`, completed by symmetry from the lower triangle. |
+| `TestAAindex2#test_matrix_determinant`, `test_matrix_rank`, `test_matrix_transpose` | unsupported | Crystal has no standard `Matrix` type; the shard does not provide linear algebra. |
+
+AAindex boundary specs cover `NA` and `-` values, a full non-square matrix with a gap column,
+unknown residues, a wrong number of index values or matrix rows, a ragged row, a bad `M` label
+line, and a non-numeric value, each with the line and accession; flat-file positions; and
+detection of each kind.
 
 ## Trees and Newick
 
@@ -1446,7 +1655,8 @@ accessions, unsupported operators, non-ASCII text, long-text excerpts, and nesti
 | `test_embl_oldrelease`, `test_embl` | adapted | Both EMBL fixtures detect as `"EMBL"` (an `ID` line ending in `BP.`) and `.auto` reads them with `Bio::EMBL` ([`reader_spec.cr`](../spec/bio/db/embl/reader_spec.cr) "detection"). |
 | `test_sptr` | adapted | Reads `p53_human.uniprot`, which is not imported (see [`provenance.md`](provenance.md)); an original entry in the same old layout and the three imported UniProtKB records detect as `"UniProtKB"` (`AA.`), and `.auto` gives a `Bio::SPTR` (= `Bio::UniProtKB`) ([`uniprotkb_spec.cr`](../spec/bio/db/embl/uniprotkb_spec.cr) "streaming and detection"). |
 | `test_blast`, `test_blastxml` | adapted | `Bio::Blast.detect` (see [BLAST](#blast)). |
-| All other formats (`test_prosite`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
+| `test_prosite`, `test_aaindex1`, `test_aaindex2` | adapted | Original PROSITE and AAindex files detect as `"PROSITE"` (after the `CC` release notes), `"AAindex1"`, and `"AAindex2"`, and `.auto` reads them ([`prosite_spec.cr`](../spec/bio/db/prosite_spec.cr), [`aaindex_spec.cr`](../spec/bio/db/aaindex_spec.cr) "flat files"). KEGG entries, which BioRuby's test does not cover, detect by their `ENTRY` line ([`common_spec.cr`](../spec/bio/db/kegg/common_spec.cr)). |
+| All other formats (`test_transfac`, …) | deferred | Each is added with its format, which registers a matcher and its entry class (`Bio::FlatFile::AutoDetect.register`); ambiguity between matchers raises instead of choosing. |
 | `FlatFile.autodetect_file`, `autodetect_io`, `autodetect` | adapted | `Bio::FlatFile.detect(path_or_io)` and `.auto`, which read the head from their own buffer, so pipes and gzip input need no `peek`; unknown, ambiguous, and class-less formats raise `Bio::FormatDetectionError` ([`flat_file_spec.cr`](../spec/bio/io/flat_file_spec.cr) "detection errors"). |
 
 ### `test_common.rb`

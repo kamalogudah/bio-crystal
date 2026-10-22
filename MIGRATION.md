@@ -274,6 +274,61 @@ into the previous field.
 detected). A missing field is `nil`; in `#reference` the year is an `Int32`
 (`1991`, not `"(1991)"`) and author names are stripped.
 
+### KEGG and KGML
+
+`require "bio-crystal"` loads `Bio::KEGG::GENES`, `GENOME`, `ENZYME`, `COMPOUND`, `GLYCAN`,
+`REACTION`, `ORTHOLOGY`, `PATHWAY`, `MODULE`, `DRUG`, `BRITE`, and `EXPRESSION`; each entry
+class reads one entry, streams through `Bio::FlatFile`, and is detected from its `ENTRY` line.
+
+- `Bio::KEGG` is a module, and the entry classes inherit from `Bio::KEGG::Entry`. BioRuby's
+  `Bio::KEGG::Common::*AsHash` mixins are Crystal modules with an abstract `*_as_strings`
+  method, so a class that includes one without the method fails to compile.
+- A missing field is `nil`, an empty array, or an empty hash (BioRuby: `""`, or a crash in
+  `split`). `mass`, `aalen`, `ntlen`, and `GENOME#statistics` counts are `nil` when absent
+  (BioRuby: `0` or `0.0`).
+- `GENES#entry` is the `ENTRY` text; BioRuby's hash is `#entry_hash`. `REACTION#rpairs` values
+  are tuples. `KEGG::Common::References#references` gives `Bio::Reference`s with an `Int32`
+  year. `DBLINKS` lines that repeat a database add to its IDs instead of replacing them.
+- `EXPRESSION` is immutable: `orf2ratio` and `orf2rgb` are computed on call; thresholds return
+  exactly the ORFs beyond them; malformed rows raise `Bio::ParseError`.
+- `Bio::KEGG::KGML` is a separate require (`bio-crystal/bio/db/kegg/kgml`, which links
+  libxml2). It reads with the streaming `XML::Reader` instead of REXML into immutable records:
+  there are no setters, absent integers are `nil` (BioRuby `0`), every relation subtype is
+  kept, and malformed XML or missing required attributes raise `Bio::ParseError` with the line.
+
+### GO
+
+- `Bio::GO::OBO` is new: a streaming reader for OBO 1.2/1.4 ontologies (BioRuby reads only
+  the retired DAG-Edit flat files).
+- `Bio::GO::Ontology` (DAG-Edit) keeps its relations as `Relation` records instead of
+  subclassing `Bio::Pathway`; headers are stored as text instead of evaluated as Ruby code;
+  further parents on a term line become relations.
+- `Bio::GO::GeneAssociation` reads GAF 2.x columns 16 and 17 and `qualifiers`; `to_str` is
+  `to_s`; malformed lines raise. `GeneAssociation::Reader` streams a file.
+- `Bio::GO::External2go` is an immutable `Indexable` of `Mapping` records, not an `Array` of
+  hashes; `set_date`/`set_desc` become constructor arguments; `.parse` raises
+  `Bio::ParseError` instead of `RuntimeError`.
+
+### PROSITE
+
+- `nr`/`statistics` keep the values as written; `release` is `{release, sequences}` and
+  `total`, `positive`, `unknown`, and `false_pos` are `{hits, sequences}` tuples.
+- `taxon_range(true)` becomes `taxon_range_expanded`; `skip_flag` becomes `skip_flag?`;
+  `site` and `max_repeat` are `nil` without their comment.
+- `RU` lines are the rule (BioRuby files them under the reference code `R`).
+- `pa2re` parses the pattern and raises `Bio::PROSITE::PatternError` with the column of an
+  invalid element, instead of rewriting the text; `[G>]` becomes `(?:[G]|$)`.
+- Reading `prosite.dat` through `Bio::FlatFile` skips its `CC` release notes.
+
+### AAindex
+
+- Residues are `Char`s and values `Float64?` (`NA` and `-` are `nil`).
+- `AAindex1#index(type)` becomes `#index`, `#index_strings`, `#zscores`, and `#index_integers`;
+  z-scores divide by the standard deviation.
+- `AAindex2#matrix` is `Array(Array(Float64?))`, not a Ruby `Matrix`; there is no determinant,
+  rank, or transpose. `old_matrix` (AAindex 5.0 and earlier) is not ported.
+- `AAindex.auto` raises `Bio::ParseError` for text with neither an `I` nor an `M` field.
+
 ### PDB
 
 `Bio::PDB` reads PDB files (`Bio::PDB.read(path)`, `.new(text)`) into typed,
@@ -345,8 +400,8 @@ the Phase 3–6 module tables.
 - Nexus and other tree formats beyond Newick.
 - PDB and chromatogram detection in `Bio::FlatFile`, and indexing of chemical
   component dictionaries (`PDBChemicalComponentParser`).
-- KEGG flat-file modules and KGML; UniProtKB structured `CC` topics and
-  evidence tags; a UniProtKB writer.
+- KEGG `keggtab.rb`, BRITE hierarchy (htext) files, and AAindex2 `old_matrix`;
+  UniProtKB structured `CC` topics and evidence tags; a UniProtKB writer.
 - RPS-BLAST reports, bl2seq, remote BLAST through the reporter, and WU-BLAST.
 - `BufferedInputStream`.
 

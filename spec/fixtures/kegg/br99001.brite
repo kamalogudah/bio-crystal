@@ -1,0 +1,4 @@
+ENTRY       br99001                     BRITE
+NAME        Demo compounds
+DEFINITION  An invented BRITE entry for parser tests.
+///

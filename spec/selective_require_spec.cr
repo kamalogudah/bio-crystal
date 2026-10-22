@@ -252,6 +252,36 @@ private SELECTIVE_PROGRAMS = {
     record.authors.first + record.pages.to_s + record.reference.pubmed.to_s
     Bio::MEDLINE::Reader.new("").to_a
     CRYSTAL
+  "bio-crystal/bio/db/kegg" => <<-CRYSTAL,
+    gene = Bio::KEGG::GENES.new("ENTRY       b1  CDS  T1\nDBLINKS     X: 1\n///\n")
+    gene.dblinks["X"].first + gene.locations.to_s + Bio::KEGG.entry_kind("ENTRY       C1   Compound".to_slice).to_s
+    Bio::KEGG::EXPRESSION.new("o\t0\t0\t2\t1\t3\t1\n").up_regulated.size
+    Bio::FlatFile.open(Bio::KEGG::PATHWAY, IO::Memory.new(""), &.to_a)
+    CRYSTAL
+  "bio-crystal/bio/db/kegg/compound" => <<-CRYSTAL,
+    Bio::KEGG::COMPOUND.new("ENTRY       C1   Compound\nMASS        1.5\n").mass
+    CRYSTAL
+  "bio-crystal/bio/db/kegg/kgml" => <<-CRYSTAL,
+    kgml = Bio::KEGG::KGML.new(%(<pathway name="p"><entry id="1" name="a" type="b"/></pathway>))
+    kgml.entries.first.names.size + kgml.relations.size
+    CRYSTAL
+  "bio-crystal/bio/db/go" => <<-CRYSTAL,
+    Bio::GO::OBO.parse("[Term]\nid: GO:1\n").terms.first.id
+    Bio::GO::Ontology.new("$root ; GO:0000001\n").goid2term("0000001")
+    Bio::GO::External2go.parse("A:1 > GO:x ; GO:0000001\n").go_ids
+    Bio::GO::GeneAssociation::Reader.new(IO::Memory.new("")).to_a
+    CRYSTAL
+  "bio-crystal/bio/db/go/obo" => <<-CRYSTAL,
+    Bio::GO::OBO::Reader.new(IO::Memory.new("format-version: 1.4\n")).header.format_version
+    CRYSTAL
+  "bio-crystal/bio/db/prosite" => <<-CRYSTAL,
+    Bio::PROSITE.pa2re("[AC]-x-V-x(4)-{ED}.").source
+    Bio::PROSITE.new("ID   X; PATTERN.\nPA   C-x.\n//\n").re
+    CRYSTAL
+  "bio-crystal/bio/db/aaindex" => <<-CRYSTAL,
+    Bio::AAindex.auto("H X\nM rows = A, cols = A\n  1.0\n//\n").class
+    Bio::FlatFile.open(Bio::AAindex1, IO::Memory.new(""), &.to_a)
+    CRYSTAL
   "bio-crystal/bio/db/litdb" => <<-CRYSTAL,
     entry = Bio::LITDB.new("CODE        1\nAUTHOR      Boyd,L.A.\nVOLUME      Vol.1, 2-3 (1991)\nEND\n")
     entry.reference.authors.first + entry.keyword.size.to_s + entry.to_biosequence.seq
@@ -383,6 +413,22 @@ describe "selective requires" do
         env: {"CRYSTAL_PATH" => "#{src}#{Process::PATH_DELIMITER}#{default_path}"}, output: output, error: error)
       fail "program failed:\n#{error}" unless status.success?
       output.to_s.should eq(%(false false No reader for BLAST XML; require "bio-crystal/bio/blast/xml"))
+    end
+  end
+
+  it "keeps the KGML reader, and libxml2, out of bio-crystal" do
+    default_path = `#{crystal} env CRYSTAL_PATH`.strip
+    File.tempfile("selective", ".cr") do |file|
+      file.puts %(require "bio-crystal")
+      file.puts %(print {{ Bio::KEGG.has_constant?("KGML") }}, ' ', {{ @top_level.has_constant?("XML") }}, ' ')
+      file.puts %(print Bio::KEGG::GENES.new("ENTRY       b1  CDS  T1\\n").entry_id)
+      file.flush
+      output = IO::Memory.new
+      error = IO::Memory.new
+      status = Process.run(crystal, ["run", "--no-color", file.path],
+        env: {"CRYSTAL_PATH" => "#{src}#{Process::PATH_DELIMITER}#{default_path}"}, output: output, error: error)
+      fail "program failed:\n#{error}" unless status.success?
+      output.to_s.should eq("false false b1")
     end
   end
 

@@ -1,0 +1,32 @@
+ENTRY       dmo0042           CDS       T99001
+NAME        demA, dmoA, DMO_0042
+DEFINITION  bifunctional demo synthase/demo isomerase [EC:9.1.1.1
+            9.2.2.2]
+ORTHOLOGY   K99001  demo synthase / demo isomerase [EC:9.1.1.1
+                    9.2.2.2]
+PATHWAY     dmo99001  Demo metabolism
+            dmo99002  Biosynthesis of demo
+                      cofactors
+CLASS       Metabolism; Demo Metabolism; Demo metabolism [PATH:dmo99001]
+            Metabolism; Cofactors; Biosynthesis of demo cofactors
+            [PATH:dmo99002]
+POSITION    2:complement(1201..
+            1503)
+MOTIF       Pfam: Demo_N Demo_C
+            PROSITE: DEMO_1
+DBLINKS     NCBI-GeneID: 9990042
+            UniProt: Q9DEM0 Q9DEM1
+DISEASE     H99001  Demo deficiency
+STRUCTURE   PDB: 9ZZA 9ZZB
+            9ZZC
+CODON_USAGE  T   C   A   G
+              0   1   2   3   4   5   6   7   8   9  10  11  12  13  14  15
+             16  17  18  19  20  21  22  23  24  25  26  27  28  29  30  31
+             32  33  34  35  36  37  38  39  40  41  42  43  44  45  46  47
+             48  49  50  51  52  53  54  55  56  57  58  59  60  61  62  63
+AASEQ       22
+            MSTNPKPQRKTKRNTNRRPQDV
+NTSEQ       69
+            atgagcacgaatcctaaacctcaaagaaaaaccaaacgtaacaccaaccgtcgcccacag
+            gacgtctaa
+///

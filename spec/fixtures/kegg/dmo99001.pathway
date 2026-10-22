@@ -1,0 +1,11 @@
+ENTRY       dmo99001                    Pathway
+NAME        Demo metabolism - Demonstratia demonstrans D1
+CLASS       Metabolism; Demo Metabolism
+PATHWAY_MAP dmo99001  Demo metabolism
+ORGANISM    Demonstratia demonstrans D1 [GN:dmo]
+GENE        dmo0042  demA, dmoA; demo synthase [KO:K99001] [EC:9.1.1.1]
+            dmo0043  demB; demonstrase [KO:K99002]
+COMPOUND    C99001  Demo acid
+REL_PATHWAY dmo99002  Biosynthesis of demo cofactors
+KO_PATHWAY  ko99001
+///

@@ -1,0 +1,8 @@
+ENTRY       G99002                      Glycan
+COMPOSITION (Glc)1 (Ido)1
+MASS        360.3 (average)
+CLASS       Glycosaminoglycan
+DBLINKS     JCGGDB: JCGG-STR999999
+NODE        1
+            1   Glc     0     0
+///
