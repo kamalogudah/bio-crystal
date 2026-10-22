@@ -16,7 +16,7 @@ subformats that are not ported, are collected in
 
 This table is the audit entry point. `Crystal examples` is the number of
 examples each module's spec files contribute to `crystal spec --tag '~network'`
-(1,941 in total). Reproduce the counts with:
+(1,989 in total). Reproduce the counts with:
 
 ```sh
 crystal spec --tag '~network' --junit_output=./junit   # one XML per run
@@ -39,7 +39,8 @@ Status vocabulary (see `plan.md` §4):
 | 1 (0.2.0) | Quality scores and masking | `test/unit/bio/sequence/test_quality_score.rb`, `test_sequence_masker.rb` | `Bio::Sequence::QualityScore`, `QualityScoreType`, `SequenceMasker` | 46 | adapted | Scale modules convert single values; the scale is a record field, not a mixin. [below](#test_quality_scorerb) |
 | 1 (0.2.0) | Output formats and adapters | (no upstream test) | `Bio::Sequence::Format`, `Bio::Sequence::Adapter` | 25 | ported | Explicit registration replaces `method_missing` formatter lookup; typed options. [below](#sequence-output-formats-and-adapters) |
 | 1 (0.2.0) | Locations and coordinates | `test/unit/bio/test_location.rb` | `Bio::Locations`, `Bio::Location`, `Bio::Span`, `Bio::Strand`, `Bio::LocationError` | 78 | adapted | Zero-based half-open spans; `Locations` is a tree, not a flattened one-based list. [below](#test_locationrb) |
-| 1 (0.2.0) | Features, links, and references | `test/unit/bio/test_feature.rb`, `sequence/test_dblink.rb`, `test_reference.rb` | `Bio::Feature`, `Feature::Qualifier`, `Bio::Sequence::DBLink`, `Bio::Reference` | 47 | adapted (partial) | Immutable features (`with_qualifier`); `Bio::Features` not ported; `Bio::Reference` is basic. [below](#features-and-database-links) |
+| 1 (0.2.0) | Features, links, and references | `test/unit/bio/test_feature.rb`, `sequence/test_dblink.rb`, `test_reference.rb` | `Bio::Feature`, `Feature::Qualifier`, `Bio::Sequence::DBLink`, `Bio::Reference`, `Reference::Style` | 73 | adapted (partial) | Immutable features (`with_qualifier`); `Bio::Features` not ported; citation formats escape their output; RD is unsupported. [below](#features-and-database-links), [references](#references-and-citation-formats) |
+| 1 (0.2.0) | Genetic maps | `test/unit/bio/test_map.rb` | `Bio::Map::SimpleMap`, `::Marker`, `::Mapping`, `::ActsLikeMap`, `::ActsLikeMarker` | 20 | adapted | Typed mixins (wrong types fail to compile); positions are checked `Bio::Locations`; `Mapping#==` is identity. [below](#genetic-maps) |
 | 2 (0.3.0) | FlatFile framework and detection | `test_flatfile.rb`, `io/flatfile/test_splitter.rb`, `test_buffer.rb`, `test_autodetection.rb` | `Bio::FlatFile`, `FlatFile::Reader`, `Splitter`, `Delimited`, `AutoDetect`, `Bio::FormatDetector`, `Bio::DB`, `Bio::NCBIDB`, `Bio::EMBLDB`, `Bio::KEGGDB` | 108 | adapted (partial) | No seeking; bounded-memory streaming; typed detection errors; `BufferedInputStream` deferred. [below](#flatfile-framework) |
 | 2 (0.3.0) | FASTA | `test/unit/bio/db/test_fasta.rb`, `fasta/test_fasta_to_biosequence.rb`, `test_defline.rb`, `test_defline_misc.rb`, `test_qual.rb`, `test_format_qual.rb` | `Bio::Fasta::Reader`, `::Writer`, `::Formatter`, `Bio::FastaFormat`, `Bio::FastaDefline`, `Bio::FastaNumericFormat`, `Bio::Fasta::QualWriter` | 194 | adapted | Entries keep their raw header instead of rewriting it as BioRuby does. [below](#fasta) |
 | 2 (0.3.0) | FASTQ | `test/unit/bio/db/test_fastq.rb` | `Bio::Fastq`, `Bio::Fastq::Reader`, `::Writer`, `::Splitter`, `::Encoding`, `::Formatter` | 137 | adapted | The encoding is an explicit reader option, never guessed or defaulted. [below](#fastq) |
@@ -58,7 +59,7 @@ Status vocabulary (see `plan.md` §4):
 | 6 (0.8.0) | PubMed and MEDLINE | `test/network/bio/io/test_pubmed.rb`, `test/unit/bio/db/test_medline.rb` | `Bio::PubMed`, `Bio::MEDLINE`, `Bio::MEDLINE::Reader` | 32 | adapted (partial) | Deprecated `search`/`query`/`pmfetch` and class-method forms are unsupported. [below](#ncbi-e-utilities-pubmed-and-medline) |
 | 6 (0.8.0) | Flat-file index | (no upstream test) | `Bio::FlatFileIndex` | 37 | ported | OBDA `flat/1` read/write; Berkeley DB backend skipped. [below](#flat-file-index) |
 | All | Benchmarks and provenance | (no upstream benchmark or test) | `bench/`, `spec/fixture_provenance_spec.cr` | 20 | ported | Original corpus generators and provenance checks. [below](#benchmarks) |
-| All | Selective requires | (no upstream test) | `bio-crystal/<module>` entry points | 44 | ported | Each module compiles with only its own `require`. |
+| All | Selective requires | (no upstream test) | `bio-crystal/<module>` entry points | 46 | ported | Each module compiles with only its own `require`. |
 | All | Package and spec helpers | (no upstream test) | `Bio`, `Bio::VERSION`, `spec/spec_helper.cr` | 12 | ported | Version/re-exports and the helper suite. |
 | | **Total** | | | **1,941** | 0 failures, 1 pending | Pending: local-BLAST+ example, off by default. |
 
@@ -1063,7 +1064,7 @@ Other deliberate differences are listed per case.
 | `test/unit/bio/sequence/test_compat.rb` | `to_s`, obsolete `to_fasta` | adapted (partial) | `to_s` returns the residues. `to_fasta` is obsolete in BioRuby; use `Bio::Fasta::Writer`. |
 | `test/unit/bio/sequence/test_ruby3.rb` | `String` methods returning the subclass on Ruby 3 | unsupported | `NA`/`AA` are not `String` subclasses; call `String` methods on `#seq` and construct a new value. |
 | `test/unit/bio/test_feature.rb` | `Bio::Feature`, qualifiers, `Bio::Features` | deferred | `Bio::Feature` holds its key, location text, and qualifiers ([`annotations_spec.cr`](../spec/bio/annotations_spec.cr)); locations, qualifier conversion, and the rest of the API come with #9 and #10. |
-| `test/unit/bio/test_reference.rb` | `Bio::Reference` fields and citation formats | deferred | `Bio::Reference` holds the bibliographic fields ([`annotations_spec.cr`](../spec/bio/annotations_spec.cr)); formatters are #30. |
+| `test/unit/bio/test_reference.rb` | `Bio::Reference` fields and citation formats | adapted (partial) | [`reference_spec.cr`](../spec/bio/reference_spec.cr); per-case status under [References and citation formats](#references-and-citation-formats). |
 | `test/unit/bio/sequence/test_quality_score.rb` | Phred/Solexa conversion, score/probability conversion | adapted | [`quality_score_spec.cr`](../spec/bio/sequence/quality_score_spec.cr) "BioRuby test_quality_score.rb"; per-case status [below](#test_quality_scorerb). |
 | `test/unit/bio/sequence/test_sequence_masker.rb` | Masking by enumerator, quality score, error probability | adapted | [`masker_spec.cr`](../spec/bio/sequence/masker_spec.cr) "BioRuby test_sequence_masker.rb"; per-case status [below](#test_sequence_maskerrb). |
 
@@ -1208,6 +1209,77 @@ list unchanged, and splicing a record's local, origin-crossing, and remote featu
 [`dblink_spec.cr`](../spec/bio/sequence/dblink_spec.cr) covers empty database or id, `db_xref`
 values with extra colons or missing parts, writing a link with secondary ids as a `db_xref`,
 `DR` lines with and without the tag and period, two-field lines, and lines missing fields.
+
+## References and citation formats
+
+Read at the pinned BioRuby commit; no test source or data copied. `test_reference.rb` builds
+its reference from inline values; [`reference_spec.cr`](../spec/bio/reference_spec.cr)
+restates each case with an original reference of the same shape, and the expected strings are
+BioRuby 2.0.6's output for that reference, except where a difference is listed. Field values
+are typed: `volume`, `issue`, and `pubmed` are `String`s and `year` an `Int32`, where the
+upstream test passes Ruby integers. Contract:
+[`CONTRACTS.md`](../CONTRACTS.md#references-and-citation-formats).
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_authors`, `test_journal`, `test_volume`, `test_issue`, `test_pages`, `test_year`, `test_pubmed`, `test_abstract`, `test_url`, `test_mesh`, `test_affiliations` | adapted | Same values; lists are read-only `Slice`s. |
+| `test_pubmed_url` | adapted (differs) | `https://pubmed.ncbi.nlm.nih.gov/<id>/`, the current PubMed address (BioRuby: `http://www.ncbi.nlm.nih.gov/pubmed/<id>`, which redirects there). `nil` without a PubMed ID (BioRuby `""`). |
+| `test_format_general` | adapted | `format`, `format(:general)`, and `general`. |
+| `test_format_endnote`, `TestReference_noURL#test_url`, `#test_format_endnote` | adapted | Same lines; without a `url`, `%U` is the PubMed URL above. A DOI is written as `%R`, which BioRuby leaves out. |
+| `test_format_bibitem` | adapted | `bibitem(key = nil)`. |
+| `test_format_bibtex` | adapted | Same entry. A missing field is left out (BioRuby writes `journal = {}`, `year = {}`, `volume = {}` for missing ones), and a DOI is written as `doi`. |
+| `test_format_bibtex_with_arguments` | adapted | `bibtex(entry_type, key, fields:, omit:)`: a field BioRuby removes with `false` is named in `omit`. `format` takes only a style, so `format('bibtex', ...)` with options is the method call. |
+| `test_format_nature`, `test_format_science`, `test_format_genome_biol`, `test_format_genome_res`, `test_format_nar`, `test_format_current`, `test_format_trends`, `test_format_cell` | adapted | `format(:nature)` and so on, and each method. BioRuby's case-insensitive style strings (`'Nature'`, `'genome biol'`, `'current biology'`) are `Reference::Style` members; `Style.parse("genome_biol")` reads a name. An unknown style does not compile, where BioRuby falls back to `general`. |
+| `test_format_rd` | unsupported | RD (Ruby Document) is a Ruby documentation format with no escape syntax, so a field could not be written safely. |
+| `TestReferences` (`test_append`, `test_each`) | unsupported | `Bio::References` is BioRuby's deprecated `compat/references.rb`; `Bio::Sequence#references` is a read-only `Slice(Reference)`. |
+
+BioRuby's `embl` style has no test; it is not offered, as `Bio::EMBL::Writer` writes the
+reference lines of a record.
+
+### Reference boundary specs
+
+[`reference_spec.cr`](../spec/bio/reference_spec.cr) also covers: the author-count thresholds
+of `nature(short: true)` and `science` (four and five) and `trends` (two and three) with one,
+three, four, and five authors; blank authors (left out, where BioRuby keeps them) and names
+without a comma or space (`Otieno,W.K.` is `W.K. Otieno` in `science`, where BioRuby writes
+` Otieno,W.K.`); a reference with no fields in every style, matching BioRuby's empty-string
+output; line breaks, tabs, NUL, and U+2028 inside fields, which become one space so no EndNote
+tag or BibTeX field can be injected; every LaTeX special character in BibTeX and bibitem
+values, with balanced braces checked; authors containing the word `and`; URLs and DOIs with
+spaces, braces, backslashes, and SICI punctuation; added and replaced fields, case-insensitive
+names, `omit` winning over `fields`, sorting, and names longer than the column; invalid keys,
+entry types, and field names, including a key made from a PubMed ID with a space; page ranges
+written with `-`, `--`, or an en dash, and single pages (BioRuby turns `211--219` into
+`211---219`); and PubMed IDs that are blank, padded, or need percent-encoding.
+
+## Genetic maps
+
+Read at the pinned BioRuby commit; no test source copied. `test_map.rb` builds its maps and
+markers from inline names; [`map_spec.cr`](../spec/bio/map_spec.cr) restates each case with
+original names and positions. Contract: [`CONTRACTS.md`](../CONTRACTS.md#genetic-maps).
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestMapSimple#test_attributes` | adapted | `name`, `type`, `length`, and `units` are getters set by the constructor; `length` is an `Int64?` checked against positions. The mapping lists are read-only copies. |
+| `TestMapping#test_add_mapping_as_map`, `test_add_mapping_as_marker` | adapted | Both return the receiver. A position is a `Bio::Locations`, given as one or as INSDC text. BioRuby's `add_mapping_as_marker` without a location raises `NameError` (it names `Mappings`); here it adds an unplaced mapping. |
+| `TestMapping#test_mapped_to?`, `test_contains_marker?` | adapted | Same results. |
+| `TestMapping#test_mappings_as_map_each`, `test_mappings_as_marker_each` | adapted | `mappings_as_map` and `mappings_as_marker` are read-only `Slice`s. |
+| `TestMapping#test_multiple_mappings_between_same_marker_and_map` | adapted | A mapping is added once per map, marker, and equal location, from either side. |
+| `TestMapping#test_positions_on`, `test_mappings_on` | adapted | Positions are checked through `Locations#bounds` (zero-based), not BioRuby's `first.from`, which its own `FIXME` comments doubt. |
+| `TestMapping#test_mapping_location_comparison` | adapted (differs) | `<=>` orders by the start, then the end, of the location's bounds (BioRuby compares the first part only), and raises `ArgumentError` for different maps (BioRuby `RuntimeError`). Two mappings at one position give `0`, but `==` is identity, so they stay distinct in hashes and `includes?` (BioRuby's `==` is `true`). |
+| `TestMapping#test_raise_error_kind_of` | adapted | Passing something that is not a map or marker fails to compile, as does comparing a mapping with anything else; the spec compiles each call. |
+| `TestActsLikeMap#test_mixin`, `TestActsLikeMarker#test_mixin`, `TestActsLikeMapAndMarker#test_mixin` | adapted | The modules keep the mapping lists themselves, so an including class declares nothing; a class can include both. Including them in a struct fails to compile. |
+
+### Genetic map boundary specs
+
+[`map_spec.cr`](../spec/bio/map_spec.cr) also covers: positions at the first and last unit of
+a map, past its end (including one part of a `join`), on a map of length 0, a negative length,
+and `Int64::MAX` on a map without a length; a `map_length` given by a custom map class; remote
+positions and malformed text, which add nothing; `join`, `complement`, and fuzzy positions;
+`ordered_mappings` with ties, unplaced mappings, joins, and complements, leaving the insertion
+order of `mappings_as_map` unchanged; comparing unplaced mappings; identity equality and
+hashing; one unplaced mapping per map beside placed ones; and lists that cannot be written to
+and do not change after later additions.
 
 ## Location boundary specs
 

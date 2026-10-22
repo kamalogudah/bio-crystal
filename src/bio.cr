@@ -1,6 +1,7 @@
 require "./bio/errors"
 require "./bio/coordinates"
 require "./bio/location"
+require "./bio/map"
 require "./bio/data/na"
 require "./bio/data/aa"
 require "./bio/data/codon_table"

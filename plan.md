@@ -208,8 +208,9 @@ extend these initial types and streaming interfaces rather than replacing them.
 | `map.rb` | `Bio::Map` | Genetic map/marker (low priority within phase). |
 
 Exit criteria: the core sequence, location, and feature contracts pass their relevant
-ported upstream tests and boundary cases. Track reference formatters and genetic maps
-separately if they do not fit this release.
+ported upstream tests and boundary cases. Reference formatters and genetic maps were
+tracked separately (#30) and are implemented; RD output is not ported (see
+[`MIGRATION.md`](MIGRATION.md)).
 
 ### Phase 2 — FlatFile framework and core formats (0.3.0)
 

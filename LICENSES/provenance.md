@@ -70,6 +70,25 @@ compared byte for byte with the output of BioRuby 2.0.6 on the same input. No Bi
 BioJava source was consulted; Biopython 1.88's `Bio.AlignIO` was run only as an outside reader
 of the output.
 
+Reference citation styles (`Bio::Reference`) and genetic maps (`Bio::Map`) port behaviour
+from BioRuby under its BSDL option, recorded above; no file is imported. The citation styles
+are a Crystal port of the formatters in `lib/bio/reference.rb` (SHA-256
+`6ab8b77b9542615a3117e4abec8a53f7ecc6a6cdb02664a39716d2af5c966664`; Copyright (C) 2001, 2006,
+2008 Toshiaki Katayama, Ryan Raaum, Jan Aerts), so that each style lays out its fields as
+BioRuby does; the field cleaning, LaTeX and URL escaping, key checks, DOI output, and PubMed
+URL are new. `Bio::Map` keeps the module and method names of `lib/bio/map.rb` (SHA-256
+`6cebe3741e51ddecc3698a644e8b3d26ce79c16bf6c86b6342b01b3d6be5decc`; Copyright (C) 2006 Jan
+Aerts) under the same option; its storage, typing, position checks, and ordering are new.
+BioRuby's `test/unit/bio/test_reference.rb` (SHA-256
+`d4f8666fb4feeba5ad264bd5190395b3e1e13cb72b3718ad9661fd75ecb662dd`) and
+`test/unit/bio/test_map.rb` (SHA-256
+`dca4449203d7909e2bd1794d51ae1ff374d96cb8a26dae9cc881ca68591c4e5f`) were read at the pinned
+commit only to inventory their cases; the specs restate them with original references,
+markers, and maps (see [`coverage.md`](coverage.md#references-and-citation-formats) and
+[`coverage.md`](coverage.md#genetic-maps)). The expected citations in
+`spec/bio/reference_spec.cr` are the output of BioRuby 2.0.6 for those original references.
+No test source or data is copied. No Biopython or BioJava source was consulted.
+
 External programs (`Bio::Command`) import nothing. BioRuby's `lib/bio/command.rb` (SHA-256
 `41b3eaaae3842fef5a1a3bb57064f7f1751eae57af0a044987471e22dcffb7f4`),
 `test/unit/bio/test_command.rb` (SHA-256

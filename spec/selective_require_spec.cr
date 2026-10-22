@@ -35,6 +35,18 @@ private SELECTIVE_PROGRAMS = {
     cds.bounds
     Bio::Locations.parse("9..2", topology: :circular, sequence_length: 10).to_s
     CRYSTAL
+  "bio-crystal/bio/reference" => <<-CRYSTAL,
+    ref = Bio::Reference.new(authors: ["Hoge, J.P."], title: "T.", pubmed: "1", year: 2001)
+    ref.format(:nar) + ref.bibtex("misc", fields: {"note" => "x"}, omit: {"url"}) + ref.endnote
+    ref.pubmed_url
+    CRYSTAL
+  "bio-crystal/bio/map" => <<-CRYSTAL,
+    map = Bio::Map::SimpleMap.new("chr7", "linkage", 150, "cM")
+    marker = Bio::Map::Marker.new("D7S2465")
+    map.add_mapping_as_map(marker, "37")
+    marker.add_mapping_as_marker(map, "5").positions_on(map).map(&.to_s)
+    map.ordered_mappings.first < map.ordered_mappings.last
+    CRYSTAL
   "bio-crystal/bio/feature" => <<-CRYSTAL,
     cds = Bio::Feature.new("CDS", "complement(join(<1..3,7..9))",
       [Bio::Feature::Qualifier.new("db_xref", "taxon:9606"), Bio::Feature::Qualifier.new("pseudo")])

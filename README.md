@@ -34,7 +34,8 @@ compatibility and semantic-versioning policy is in
 | Nucleotide, amino acid, and codon data | `Bio::NucleicAcid` (IUPAC codes, complements, weights, `to_re`), `Bio::AminoAcid` (1/3-letter codes, names, weights), `Bio::CodonTable` (all 27 NCBI genetic codes) | available |
 | Nucleic and amino acid sequences | `Bio::Sequence::NA` (complements, six-frame translation, GC metrics, weight, names, DNA/RNA), `Bio::Sequence::AA` (weight, codes, names) | available |
 | Features and database links | `Bio::Feature` (key, INSDC location text parsed by `#locations`, repeated and flag qualifiers with INSDC quoting, `db_xrefs`), `Bio::Sequence#splice(feature)`, `Bio::Sequence::DBLink` (`/db_xref` and EMBL/UniProt `DR` lines) | available |
-| References | `Bio::Reference` (bibliographic fields) | basic; formatters planned for 0.2.0 |
+| References | `Bio::Reference` (bibliographic fields; general, EndNote, BibTeX, bibitem, Nature, Science, Genome Biology, Genome Research, NAR, Current Biology, Trends, and Cell citations with escaped output) | available |
+| Genetic maps | `Bio::Map::SimpleMap`, `Bio::Map::Marker`, and the `ActsLikeMap`/`ActsLikeMarker` mixins (mappings at checked `Bio::Locations` positions, ordering by position) | available |
 | Quality scores and masking | `Bio::Sequence::QualityScore` (Phred/Solexa scores and error probabilities), `Bio::Sequence#convert_quality_scores`, `#error_probabilities`, `Bio::Sequence::SequenceMasker` (mask by score, probability, or predicate) | available |
 | Locations | `Bio::Locations.parse` (INSDC `join`, `order`, `complement`, `replace`, fuzzy `<`/`>` ends, remote accessions, sites, circular origin crossing), `Bio::Location`, `Bio::LocationError` | available |
 | Streaming flat files | `Bio::FlatFile` (`open(Klass, path_or_io)`, `auto`, `foreach`, `detect`; transparent gzip by magic bytes), `Bio::FlatFile::Delimited` and custom splitters, `Bio::FlatFile::AutoDetect`, `Bio::FastaFormat` | available |

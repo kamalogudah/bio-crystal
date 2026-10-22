@@ -192,6 +192,58 @@ Specs: [`feature_spec.cr`](spec/bio/feature_spec.cr),
 [`dblink_spec.cr`](spec/bio/sequence/dblink_spec.cr),
 [GFF3 `feature_spec.cr`](spec/bio/db/gff3/feature_spec.cr).
 
+## References and citation formats
+
+`Bio::Reference` is an immutable bibliographic record: every field is optional (`nil`, or an
+empty read-only `Slice` for lists) and kept as the record wrote it. It writes itself as a
+citation with `format(style)` or the method of each `Reference::Style`: `general`, `endnote`,
+`bibitem`, `bibtex`, `nature`, `science`, `genome_biol`, `current`, `genome_res`, `nar`,
+`trends`, and `cell`, the layouts of BioRuby's `Bio::Reference`.
+
+- **Fields written.** Each method's documentation lists the fields it writes; the others are
+  left out of that style. `endnote` and `bibtex` also write the DOI (`%R`, `doi`) and, without
+  a `url`, the `pubmed_url` (`https://pubmed.ncbi.nlm.nih.gov/<id>/`). A missing field is an
+  empty string in the plain-text styles, as in BioRuby, and has no tag or field in EndNote and
+  BibTeX.
+- **One line per field.** Every value is written with each run of whitespace, line breaks, and
+  control characters as one space, trimmed; blank authors are left out. No field can start an
+  EndNote tag line or end a BibTeX field.
+- **LaTeX.** `bibtex` and `bibitem` escape `\ { } & % $ # _ ~ ^` (braces as
+  `\textbraceleft{}`/`\textbraceright{}`, so they always balance for BibTeX), put an author
+  whose name contains the word `and` in braces, and join a page range with `--`. `url` and
+  `doi` are written as they are, apart from percent-encoding braces, backslashes, whitespace,
+  and control characters, because BibTeX tools read them verbatim.
+- **Rejected input** (`ArgumentError`): a citation key that is empty or has whitespace or one
+  of `,{}()"#%'=\~` (including the default `PMID:<id>`), and a BibTeX entry type or field name
+  that is not a letter followed by letters, digits, `_`, or `-`.
+
+Specs: [`reference_spec.cr`](spec/bio/reference_spec.cr),
+[`annotations_spec.cr`](spec/bio/annotations_spec.cr).
+
+## Genetic maps
+
+`Bio::Map` places markers on maps. A class that includes `Bio::Map::ActsLikeMap` is a map and
+one that includes `ActsLikeMarker` is a marker (a class can be both); `SimpleMap` and `Marker`
+are ready-made ones. Only classes can include them, since mappings refer to their map and
+marker by identity.
+
+- **Mappings.** `add_mapping_as_map(marker, location)` and `add_mapping_as_marker(map,
+  location)` add one immutable `Mapping` to both sides, unless the same map, marker, and equal
+  location are already mapped. The lists (`mappings_as_map`, `mappings_as_marker`) are
+  read-only copies in insertion order.
+- **Coordinates.** A position is a `Bio::Locations` in the map's units, given as INSDC text or
+  a parsed value, or `nil` for an unplaced marker. Positions are whole units, zero-based and
+  half-open once parsed, like every location. Malformed text raises `Bio::LocationError`; a
+  remote position or one that ends past `map_length` (`SimpleMap#length`; `nil` means no
+  limit) raises `ArgumentError`. Either way nothing is added.
+- **Ordering.** `Mapping#<=>` compares the start, then the end, of the location's bounds, so a
+  `join` sorts by its leftmost part and strand is ignored. Comparing mappings on different
+  maps, or an unplaced one, raises `ArgumentError`. `==` and `hash` are identity: two markers
+  at one position are distinct mappings with `<=>` giving `0`. `ordered_mappings` sorts a map's
+  placed mappings by position, ties in insertion order, then the unplaced ones.
+
+Specs: [`map_spec.cr`](spec/bio/map_spec.cr).
+
 ## Trees
 
 `Bio::Tree` is the tree model that Newick reading and writing use and that Nexus reading will

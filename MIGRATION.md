@@ -86,6 +86,8 @@ is compiled by [`spec/selective_require_spec.cr`](spec/selective_require_spec.cr
 | `Bio::Blast.local(program, db)` | `Bio::Blast::Runner.new(program, db: db)` | BLAST+ programs, not legacy `blastall`. |
 | `Bio::Command.query_command` (string) | `Bio::Command.query([program] + args)` | Arguments are an `Array(String)`, never a split string; takes an optional stdin `Input`. |
 | `Bio::Command.run` (string) | `Bio::Command.run([program] + args)` | Same, without capturing stdout. |
+| `ref.format('genome biol')` | `ref.format(:genome_biol)` | Styles are `Bio::Reference::Style` members; an unknown one does not compile. |
+| `ref.bibtex('misc', key, {'url' => false, 'note' => x})` | `ref.bibtex("misc", key, fields: {"note" => x}, omit: {"url"})` | Values are LaTeX-escaped. |
 
 For the exact signature and return type of any call, see the type's API docs
 (`crystal docs`).
@@ -131,7 +133,26 @@ location tree that INSDC records express; `Bio::Locations` is not a flattened
 one-based list, and `Bio::Span.from_one_based`/`#to_one_based` convert at the
 format boundary. `Bio::Feature` and `Bio::Feature::Qualifier` are immutable
 (`with_qualifier`); `Bio::Features` is not ported. `Bio::Sequence::DBLink` and
-`Bio::Reference` cover database links and (basic) references.
+`Bio::Reference` cover database links and references.
+
+### References and genetic maps
+
+`Bio::Reference` is built with named arguments (`Bio::Reference.new(title: ..., year: 2001)`)
+rather than a hash; a missing field is `nil`, not `""`, and `volume`, `issue`, and `pubmed`
+are `String`s. Its citation styles keep BioRuby's layouts, with these differences: every
+field is written on one line with whitespace collapsed, BibTeX and bibitem output is
+LaTeX-escaped and rejects unsafe keys, BibTeX leaves missing fields out, EndNote and BibTeX
+also write the DOI, and `pubmed_url` is `https://pubmed.ncbi.nlm.nih.gov/<id>/` (or `nil`).
+`bibtex` takes `fields:` and `omit:` instead of a hash whose `false` values remove fields.
+The `embl` and `rd` styles are not offered: EMBL reference lines come from
+`Bio::EMBL::Writer`.
+
+`Bio::Map::ActsLikeMap` and `ActsLikeMarker` keep their mapping lists themselves, so an
+including class declares no `mappings_as_map` accessor; the lists are read-only, and
+`SimpleMap` attributes are set only by its constructor. Passing a non-map or non-marker is a
+compile error rather than a `RuntimeError`. Positions are `Bio::Locations` (zero-based once
+parsed) checked against the map's length, `Mapping#<=>` compares the bounds of the whole
+location, and `Mapping#==` is identity. `ordered_mappings` is new.
 
 ### FlatFile framework and detection
 
@@ -289,6 +310,7 @@ the Phase 3–6 module tables.
 - `Bio::Blast::NCBIOptions` (legacy `blastall` option parsing).
 - `Bio::Features` (the mutable feature collection).
 - `method_missing`-based conveniences.
+- `Bio::Reference#rd` (RD, the Ruby Document format, has no escape syntax).
 
 If you relied on one of these, check [`plan.md`](plan.md) or open an issue
 before building on it.
