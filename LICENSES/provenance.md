@@ -428,6 +428,102 @@ invented enzymes (`DemAI` ...), organisms, suppliers, references, GEO accessions
 `GPL99001`, `GSM9900x`, `GDS99001`), sequences, and TRANSFAC entries (`M99001`, ...) written in
 each format's layout. No Biopython or BioJava source was consulted.
 
+Graphs (`Bio::Pathway`, `Bio::Relation`) and restriction enzymes (`Bio::RestrictionEnzyme`)
+import nothing. They are Crystal ports, under the BSDL option recorded above, of BioRuby's
+`lib/bio/pathway.rb` (SHA-256 `5982e2883256041ea1e648ac8a4267416f9bb9b7cdb96f4e8af33242e43eba73`;
+Copyright (C) 2001 Toshiaki Katayama, Shuichi Kawashima) and of
+`lib/bio/util/restriction_enzyme.rb`
+(`e7d7674fd1219b879129c62fb1f89e84943167572961c11238e7a8e6e2ec8137`) with these files under
+`lib/bio/util/restriction_enzyme/` (Copyright (c) 2005-2007 Midwinter Laboratories, LLC; author
+Trevor Wennblom): `single_strand.rb`
+(`c3ff0739c9bf6e94d07e8073c7ef8529232ab1d63287cfe1d36ea881b874e997`),
+`single_strand_complement.rb`
+(`d902cedac2129460a1fdd3408cd8bdb8314d72f051aeca1da93c34ffd5892b4b`),
+`single_strand/cut_locations_in_enzyme_notation.rb`
+(`ce42561e0bb4f43c5997abc10c32684ffa37951970b54224332e6952118e49cf`), `double_stranded.rb`
+(`7bbb2d56b33b7113fe61cd4912471b28f34c4c3f56d039043c8eeee91322aa42`),
+`double_stranded/aligned_strands.rb`
+(`4c9f832512c7bd714f3519f2e4cbcae641eabe20b861d2a2b5b05128306b6e0d`),
+`double_stranded/cut_location_pair.rb`
+(`9d849388f0f6691ab87d3fdfe1e6d55698df79049b93bc09972d4bf98bfdded6`),
+`double_stranded/cut_location_pair_in_enzyme_notation.rb`
+(`5281b2833ece6cae6cd3ddcafa38e261a4b427f3cb6909903459e40a3cbfec88`),
+`double_stranded/cut_locations.rb`
+(`e03d803b8352255ec227013a1639d0a9e8511ddfbbf11939e82984ee7f208382`),
+`double_stranded/cut_locations_in_enzyme_notation.rb`
+(`146790c0b04376c7da456928908f66f356858e146bc869006992120686cbf0f1`), `string_formatting.rb`
+(`20825b401ea6644b78825f1dcedda3872eb163f1feb71bf37400baaf13403c0b`), `cut_symbol.rb`
+(`2a6790db38055526a6e31eadaa4ad293ce81974c2d98fe8e94499179d6235750`), `range/cut_range.rb`
+(`d6eb663412027fe3eedd58b7a61893efa3eb63b717f8130c8e0d84c829cac176`), `range/cut_ranges.rb`
+(`445bdf55e5fae021d47c756b9c9eca99788a9b93acb20a2c01d2ad1017acf188`),
+`range/horizontal_cut_range.rb`
+(`d0b69341d3850ad289b3989854a790f04002e1203b8db371d72a7891accf2686`),
+`range/vertical_cut_range.rb`
+(`a1de1d7275e4f383e76e4077ed0df18f4c9caa801bfb5d2fa30754fc3a36e3d6`), `range/sequence_range.rb`
+(`60b0dceb2416e6e37d8f7687d201048a85e0d714319005d9fe688f840b82f617`),
+`range/sequence_range/calculated_cuts.rb`
+(`40717e8a47517c716bdde2bd5cc5bf3ee16e04c82a708b48a1d2fc2e03408cf1`),
+`range/sequence_range/fragment.rb`
+(`4ca9358cbb51642e05589d68c591cee14b739154de2af58296928e1a966544e5`),
+`range/sequence_range/fragments.rb`
+(`c987a84db406b24885ec99a03481d065750f77e6cc2eccb715f8300d6863b045`), `analysis.rb`
+(`48976b6810297a7cef36018626d762f9313ea22da0dae58ef69dc7a6b1297f67`), and `analysis_basic.rb`
+(`b8be9dc6bb6b4ffda522cd6970e1ff894773472c20a7f2e987d584b53a4edffc`). The traversal orders and
+edge classes, the shortest-path relaxations, `dump_matrix`/`dump_list` layouts, enzyme notation,
+padding, strand alignment, cut calculation, fragment bins, site competition, and the order of
+permutations follow them so that results are BioRuby's. The typed immutable graph, Kruskal's
+union-find, the Dijkstra heap, the iterative depth-first search, the errors, the reverse-strand
+site search, and the `Status` results are new; maximal cliques follow Bron and Kerbosch (Commun.
+ACM 16:575, 1973) with Tomita et al.'s pivot (Theor. Comput. Sci. 363:28, 2006). BioRuby's
+internal integer lists `sorted_num_array.rb`
+(`b88d7eb04fa5a22c1ba80684bf2d2eb0631fe23642e05195169506b061099d97`) and `dense_int_array.rb`
+(`59b4af71044e7e56f36f9e25278e98b3f080668ce6c69be2921e0266e1bb37f9`; Copyright (C) 2011 Naohisa
+Goto, Tomoaki Nishiyama) were read only to confirm the set semantics that `Array` and `Set`
+replace.
+
+BioRuby's tests `test/unit/bio/test_pathway.rb`
+(`8599c11dede4cc4fcd8b32453a5257b60c4da7b00d96fbdf847d68c56bdf5ba8`),
+`test/unit/bio/util/test_restriction_enzyme.rb`
+(`278e353e412b8201b85a2d91127f05c9bbd1635f6babe981bc2d13f7be5b2d12`), and under
+`test/unit/bio/util/restriction_enzyme/`: `test_single_strand.rb`
+(`dcbb6f3a53b230247c71d4b996205b175d381d907004fa59738c5d49942822e6`),
+`test_single_strand_complement.rb`
+(`b5bbe7153c33932b8a0dd323d7977e46902b061d33e396ecfe86aad10621b73e`), `test_double_stranded.rb`
+(`ba03b20f171f3ab5515fa85229666cfc4e9624982f303adfc353846985d8b6ab`), `test_string_formatting.rb`
+(`26b33a15718710a0811c28227d0519b8219ffa9acb804f7533da81252568caf5`), `test_cut_symbol.rb`
+(`4e42feefd50f62e8a9ddc243c98580c2824aab15e44a5bd653c113aced10a669`), `test_analysis.rb`
+(`989412dff0f03a5c5b782b134895093dc203e67a51c50debbeedbb7e1767a676`), `test_sorted_num_array.rb`
+(`dae9a45ece3e47c6d088d2c6106b7bb56b5b646b2748954147e3a17bad69f29b`), `test_dense_int_array.rb`
+(`0960c747ceb726a4f576ce9f8ccd21a5fd5639769a879ce4a33f60cf7abd7c63`),
+`single_strand/test_cut_locations_in_enzyme_notation.rb`
+(`007b9699213ab05922b274895928e5d1c120f98ae8b3a43246954ee6eafb827a`),
+`double_stranded/test_aligned_strands.rb`
+(`2571914dd061576cafd389d8814b61d24062ba8dd86b883e8e62314137a00762`),
+`double_stranded/test_cut_location_pair.rb`
+(`d49b9b95bf462e1676196293adfb1d307378424537bcd6066b97230343e5d2e9`),
+`double_stranded/test_cut_location_pair_in_enzyme_notation.rb`
+(`144eae5ae706c0669e1431cdc34a8af81b20b3a6530d02cdd8a7e9184264383d`),
+`double_stranded/test_cut_locations.rb`
+(`48a2cb7a7e11b6e046e0461ce436fe15677d8c3e02c34ec8fe3495a8bfb5ef56`),
+`double_stranded/test_cut_locations_in_enzyme_notation.rb`
+(`2e422cd448edfbb14ddb8c22d713a045fb4914c4b762639a66e689f28a7cc2b4`),
+`analysis/test_calculated_cuts.rb`
+(`68873db22199ea5e48fe1896eace74895bfbcc056d5fc96419bab2a07e08b001`),
+`analysis/test_cut_ranges.rb`
+(`6b99c65ddb556a27ec2ab12112c6aaf1a55b3ce2d30887e9f55eb86da04efc73`), and
+`analysis/test_sequence_range.rb`
+(`3e6a67c0dc578e11c9025e499c835175d4f69ebfcf2b114d446f667beb3d6267`) were read only to inventory
+their cases (see [`coverage.md`](coverage.md#pathways-and-restriction-enzymes)); no test source is
+copied. The graphs, sequences, and patterns in `spec/bio/pathway_spec.cr` and
+`spec/bio/restriction_enzyme/` are original, except the cut layouts of the three `analysis/`
+tests, which are bare positions on a digit ruler with no sequence data and are restated because
+they define the fragment model. Expected values were compared with BioRuby 2.0.6 run outside the
+test suite on the same inputs; the digest was also compared on 1,900 random sequences and
+enzymes, with the reverse-strand search added to BioRuby for that comparison. The enzymes come
+from the invented `spec/fixtures/rebase/` files above; the enzyme names in BioRuby's tests
+(`EcoRII`, `HincII`, `AarI`) come from its bundled REBASE copy, which is not imported. No
+Biopython or BioJava source was consulted.
+
 The files in `spec/fixtures/eutils/` are NCBI's responses to the requests in its `record.sh`,
 which sends only `tool=bio-crystal` (no email address or API key). They are unmodified except
 that each MEDLINE abstract (`AB`, `OAB`, with its continuation lines) is replaced by

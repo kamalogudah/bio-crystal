@@ -128,6 +128,15 @@ lib/bio/db/transfac.rb (Copyright (C) 2001 Shuichi Kawashima), all at the same
 commit, under the same BSDL option. Their test fixtures are original; no
 REBASE, GEO, PIR, or TRANSFAC data is included.
 
+The graph algorithms in src/bio/pathway.cr are ported from BioRuby's
+lib/bio/pathway.rb (Copyright (C) 2001 Toshiaki Katayama, Shuichi Kawashima),
+and the restriction enzyme model and digest in src/bio/restriction_enzyme.cr
+and src/bio/restriction_enzyme/ from lib/bio/util/restriction_enzyme.rb and
+lib/bio/util/restriction_enzyme/ (Copyright (c) 2005-2007 Midwinter
+Laboratories, LLC; author Trevor Wennblom), all at the same commit, under the
+same BSDL option. Their tests use original graphs, sequences, and the invented
+enzymes in spec/fixtures/rebase/; no REBASE data is included.
+
 The LITDB entry in spec/fixtures/litdb/ (1717226.litdb) and the
 chromatograms in spec/fixtures/sanger_chromatogram/
 (test_chromatogram_abif.ab1, test_chromatogram_scf_v2.scf, and

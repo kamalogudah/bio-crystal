@@ -287,6 +287,26 @@ private SELECTIVE_PROGRAMS = {
     rebase["DemAI"].primary_strand_cuts.size + rebase.enzymes.size
     rebase.enzyme_name?("demai") && Bio::REBASE.raw_to_reference("A, B., Unpublished observations.").title
     CRYSTAL
+  "bio-crystal/bio/pathway" => <<-CRYSTAL,
+    graph = Bio::Pathway.new([Bio::Relation.new("a", "b", 2), Bio::Relation.new("b", "c", 1)], nodes: ["z"])
+    graph.bfs("a")[0].size + graph.dfs[:tree_edges].size + graph.dijkstra("a")[0]["c"]
+    graph.bellman_ford("a").try(&.[0].size)
+    graph.floyd_warshall[1][3].to_s + graph.kruskal.dump_list + graph.dump_matrix(0)
+    graph.to_undirected.cliques.size + graph.subgraph(["a", "b"]).edge_count
+    graph.to_undirected.cliquishness("b").to_s + graph.dfs_topological_sort.first
+    CRYSTAL
+  "bio-crystal/bio/restriction_enzyme" => <<-CRYSTAL,
+    rebase = Bio::REBASE.new("DemCI AGGCCT 6 2 1 3 3 0 0\n")
+    enzyme = Bio::RestrictionEnzyme.new(rebase, "demci")
+    enzyme.primary.with_cut_symbols + enzyme.aligned_strands_with_cuts.complement
+    result = Bio::RestrictionEnzyme.cut("ttaggcctt", enzyme, "g^aattc", view_ranges: true)
+    result.as(Bio::RestrictionEnzyme::Fragments).primary.size
+    Bio::Sequence::NA.new("cagagag").cut_with_enzyme("ag^ag").as(Bio::RestrictionEnzyme::Fragments).complement
+    Bio::RestrictionEnzyme::Analysis.cut_without_permutations("ttaggcctt", "agg^cct").size
+    range = Bio::RestrictionEnzyme::SequenceRange.new(0, 5)
+    range.add_cut_range(0, nil, nil, 3)
+    range.fragments.for_display.size
+    CRYSTAL
   "bio-crystal/bio/db/soft" => <<-CRYSTAL,
     soft = Bio::SOFT.new("^SAMPLE = S\n!Sample_title = t\n")
     soft.samples["S"]["title"] + soft.samples["S"].values("title").size.to_s

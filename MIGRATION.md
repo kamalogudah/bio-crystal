@@ -87,6 +87,9 @@ is compiled by [`spec/selective_require_spec.cr`](spec/selective_require_spec.cr
 | `Bio::Command.query_command` (string) | `Bio::Command.query([program] + args)` | Arguments are an `Array(String)`, never a split string; takes an optional stdin `Input`. |
 | `Bio::Command.run` (string) | `Bio::Command.run([program] + args)` | Same, without capturing stdout. |
 | `ref.format('genome biol')` | `ref.format(:genome_biol)` | Styles are `Bio::Reference::Style` members; an unknown one does not compile. |
+| `Bio::Pathway.new(rels)`, `graph.append(rel)` | `Bio::Pathway.new(rels)`, `graph.with_relation(rel)` | Immutable, typed `Pathway(N, W)`; `nodes` lists the nodes, `node_count` counts them. |
+| `Bio::RestrictionEnzyme.new('EcoRI')` | `Bio::RestrictionEnzyme.new(rebase, "EcoRI")` | Names are looked up in a `Bio::REBASE` read from local files. |
+| `Analysis.cut(seq, 'EcoRI', {view_ranges: true})` | `Analysis.cut(seq, "EcoRI", rebase: rebase, view_ranges: true)` | Returns `Fragments` or an `Analysis::Status` instead of a symbol. |
 | `ref.bibtex('misc', key, {'url' => false, 'note' => x})` | `ref.bibtex("misc", key, fields: {"note" => x}, omit: {"url"})` | Values are LaTeX-escaped. |
 
 For the exact signature and return type of any call, see the type's API docs
@@ -212,6 +215,56 @@ bytes); Nexus is deferred.
 `Format`; consensus is a method (`consensus_string`, `consensus_iupac`).
 Writers cover ClustalW, FASTA, PHYLIP, GCG MSF, and
 MOLPHY; reading alignment files is deferred.
+
+### Pathways
+
+`Bio::Pathway(N, W)` is an immutable, typed graph of `Bio::Relation(N, W)`s:
+
+- `append`/`delete` become `with_relation`/`without_relation`, and
+  `directed`/`undirected` become `to_directed`/`to_undirected`; each returns a
+  new graph. There is no `clear_relations!`, `index`, or `label`.
+- `nodes` lists the nodes (BioRuby: their count); `node_count` and
+  `edge_count` count them, and an undirected edge counts once.
+- Node and neighbor order follow the relations, so results are the same on
+  every run; `to_matrix`/`dump_matrix`/`floyd_warshall` take an `order:`, and
+  `subgraph` takes the nodes to keep. `to_matrix` returns rows, not a `Matrix`.
+- `dijkstra`, `bellman_ford`, and `floyd_warshall` leave unreachable nodes out
+  (`nil` in the matrix) instead of `Infinity`; `dijkstra` raises for negative
+  values; `bellman_ford` returns `nil` for a negative cycle (BioRuby `false`).
+- `depth_first_search` returns a named tuple with every classified edge as a
+  `{from, to}` pair (BioRuby kept one per node); the search is iterative.
+- `cliquishness` is `nil` for fewer than two neighbors. `cliques` lists the
+  maximal cliques (BioRuby's `clique` and `common_subgraph` raise
+  `NotImplementedError`). `kruskal` keeps every node, giving a spanning forest.
+- Shortest-path and spanning-tree methods need numeric edge values; other
+  values fail to compile. A node not in the graph raises `KeyError`.
+
+### Restriction enzymes
+
+`Bio::RestrictionEnzyme` is a module; `.new` returns a
+`Bio::RestrictionEnzyme::DoubleStranded`, as in BioRuby.
+
+- No enzyme list is bundled: `RestrictionEnzyme.rebase` and `.enzyme_name?`
+  are not ported. Read REBASE with `Bio::REBASE.read` and pass it:
+  `RestrictionEnzyme.new(rebase, "EcoRI")`, `RestrictionEnzyme.new(entry)`, or
+  `Analysis.cut(seq, "EcoRI", rebase: rebase)`.
+- `Analysis.cut` also cuts sites on the complementary strand of enzymes whose
+  site is not its own reverse complement (BioRuby searched the primary strand
+  only, so it missed half the sites of enzymes such as BbvI or AarI).
+  Palindromic enzymes give BioRuby's results.
+- `Analysis.cut` returns `Fragments` or an `Analysis::Status`
+  (`SequenceEmpty`, `NoCutsFound`, `TooManyPermutations`) instead of a symbol;
+  `max_permutations:` and `view_ranges:` are named arguments.
+- `SingleStrand` holds its pattern instead of being a `String`; patterns are
+  checked (IUPAC codes only, no `x`, no `^^`, not both cut symbols and cuts).
+  A `DoubleStranded` cut pair needs a cut on each strand.
+- The `Range` namespace is gone: `SequenceRange`, `CutRange`,
+  `VerticalCutRange`, `HorizontalCutRange`, `CutRanges`, and `CalculatedCuts`
+  sit directly under `Bio::RestrictionEnzyme`. `SortedNumArray` and
+  `DenseIntArray` become `Array`/`Set`, and `CalculatedCuts#dup` copies its
+  lists.
+- The cut symbol is always `^` (`CUT_SYMBOL`); `set_cut_symbol` changed a
+  global and is not ported. Circular sequences are unsupported, as in BioRuby.
 
 ### External programs
 
@@ -339,8 +392,9 @@ class reads one entry, streams through `Bio::FlatFile`, and is detected from its
   Without a references file `organism`, `methylation`, and `source` are `nil` (BioRuby `""`),
   and `isoschizomers` is an `Array` (BioRuby: the comma-separated `String`).
   `primary_strand_cuts` and `complementary_strand_cuts` list the cuts without the zeros.
-- `save_yaml` and `load_yaml` are not ported. `Bio::RestrictionEnzyme` (a later release)
-  will read `Enzyme` records from local REBASE files instead of a bundled YAML file.
+- `save_yaml` and `load_yaml` are not ported. `Bio::RestrictionEnzyme` reads `Enzyme`
+  records from local REBASE files instead of a bundled YAML file (see
+  [Restriction enzymes](#restriction-enzymes)).
 - Malformed lines raise `Bio::ParseError` with the file and line; an `emboss_r` entry with no
   references is read correctly.
 
@@ -455,6 +509,8 @@ the Phase 3–6 module tables.
 - `io/fastacmd.rb` → `Bio::FlatFileIndex` (and a `blastdbcmd` wrapper later).
 - Shell string helpers → `Process`/`Bio::Command` argument arrays.
 - `Bio::Sequence::Format` `method_missing` lookup → explicit registration.
+- `Bio::RestrictionEnzyme.rebase` (bundled YAML) → a `Bio::REBASE` read from
+  local files and passed in.
 
 ### Skipped (not planned)
 

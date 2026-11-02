@@ -16,7 +16,7 @@ subformats that are not ported, are collected in
 
 This table is the audit entry point. `Crystal examples` is the number of
 examples each module's spec files contribute to `crystal spec --tag '~network'`
-(2,385 in total). Reproduce the counts with:
+(2,525 in total). Reproduce the counts with:
 
 ```sh
 crystal spec --tag '~network' --junit_output=./junit   # one XML per run
@@ -81,6 +81,8 @@ Status vocabulary (see `plan.md` §4):
 | 3 (0.4.0) | FANTOM | `test/unit/bio/db/test_fantom.rb` | — | 0 | skipped | Planned skip: the FANTOM DB web service it queries is gone. [below](#fantom) |
 | 3 (0.4.0) | Trees and Newick | `test/unit/bio/test_tree.rb`, `test/unit/bio/db/test_newick.rb` | `Bio::Tree`, `Tree::Node`, `Tree::Edge`, `Bio::Newick::Reader/Writer`, `Bio::Newick.parse` | 145 | adapted (partial) | Immutable rooted tree; reshaping returns a new tree; Nexus is deferred. [below](#trees-and-newick) |
 | 4 (0.5.0) | Multiple alignments | `test/unit/bio/test_alignment.rb` | `Bio::Alignment`, `Alignment::Row`, `::Site`, `::Names`, `::Format` | 157 | adapted (partial) | Immutable alignment; `!` mutators become new values; readers are deferred. [below](#alignments) |
+| 4 (0.5.0) | Pathways | `test/unit/bio/test_pathway.rb` | `Bio::Pathway`, `Bio::Relation` | 40 | adapted (partial) | Immutable typed graph; deterministic orders; `label` subgraphs unsupported; maximal cliques new. [below](#pathways-and-restriction-enzymes) |
+| 4 (0.5.0) | Restriction enzymes | `test/unit/bio/util/test_restriction_enzyme.rb`, `test/unit/bio/util/restriction_enzyme/**/test_*.rb` | `Bio::RestrictionEnzyme`, `::DoubleStranded`, `::SingleStrand`, `::Analysis`, `::SequenceRange`, `::CalculatedCuts`, `::Fragments` | 98 | adapted (partial) | Enzymes from a local `Bio::REBASE`; reverse-strand sites cut; global cut symbol unsupported; internal integer lists replaced. [below](#pathways-and-restriction-enzymes) |
 | 5 (0.6.0) | External programs | `test/unit/bio/test_command.rb`, `test/functional/bio/test_command.rb`, `test/network/bio/test_command.rb` | `Bio::Command`, `Command::Result`, `Command::Input`, `Bio::CommandError` | 43 | adapted (partial) | Argument arrays, never a shell; no shell-escaping, temp-dir, or HTTP helpers. [below](#external-programs) |
 | 5 (0.6.0) | BLAST | `test/unit/bio/appl/blast/test_report.rb`, `test_blast.rb`, `test_ncbioptions.rb`, `test_rpsblast.rb`, `bl2seq/test_report.rb`, network tests | `Bio::Blast`, `Blast::Report`, `::Iteration`, `::Hit`, `::Hsp`, `::Reader`, `::TextReader`, `::TabularReader`, `::XMLReader`, `::Runner` | 110 | adapted (partial) | One model per layout; BLAST+ `Runner` replaces `blastall`; RPS-BLAST, bl2seq, remote, and WU-BLAST deferred/skipped. [below](#blast) |
 | 5 (0.7.0) | PAML | `test_codeml.rb`, `codeml/test_rates.rb`, `codeml/test_report.rb`, `test_report_single.rb` | `Bio::PAML::Control`, `::Codeml`, `::Baseml`, `::Yn00`, `::Rates`, `::Report`, `::Model`, sites | 63 | adapted | Typed values and checked control files; baseml and yn00 reports are new. [below](#paml) |
@@ -91,9 +93,9 @@ Status vocabulary (see `plan.md` §4):
 | 6 (0.8.0) | PubMed and MEDLINE | `test/network/bio/io/test_pubmed.rb`, `test/unit/bio/db/test_medline.rb` | `Bio::PubMed`, `Bio::MEDLINE`, `Bio::MEDLINE::Reader` | 32 | adapted (partial) | Deprecated `search`/`query`/`pmfetch` and class-method forms are unsupported. [below](#ncbi-e-utilities-pubmed-and-medline) |
 | 6 (0.8.0) | Flat-file index | (no upstream test) | `Bio::FlatFileIndex` | 37 | ported | OBDA `flat/1` read/write; Berkeley DB backend skipped. [below](#flat-file-index) |
 | All | Benchmarks and provenance | (no upstream benchmark or test) | `bench/`, `spec/fixture_provenance_spec.cr` | 20 | ported | Original corpus generators and provenance checks. [below](#benchmarks) |
-| All | Selective requires | (no upstream test) | `bio-crystal/<module>` entry points | 49 | ported | Each module compiles with only its own `require`. |
+| All | Selective requires | (no upstream test) | `bio-crystal/<module>` entry points | 64 | ported | Each module compiles with only its own `require`. |
 | All | Package and spec helpers | (no upstream test) | `Bio`, `Bio::VERSION`, `spec/spec_helper.cr` | 12 | ported | Version/re-exports and the helper suite. |
-| | **Total** | | | **2,159** | 0 failures, 1 pending | Pending: local-BLAST+ example, off by default. |
+| | **Total** | | | **2,525** | 0 failures, 1 pending | Pending: local-BLAST+ example, off by default. |
 
 ## FASTA
 
@@ -804,7 +806,7 @@ record (a `LEGAL` exception), and TRANSFAC records are licensed, so none is impo
 | `test_methods` (`enzyme_name?`) | adapted | "looks up enzyme names ignoring case". |
 | `save_yaml`, `load_yaml` (no upstream test) | unsupported | The EMBOSS files are the offline cache; YAML would add a libyaml dependency to the core shard. |
 
-The data that `Bio::RestrictionEnzyme` (issue #34, `RestrictionEnzyme::DoubleStranded`'s
+The data that `Bio::RestrictionEnzyme` (`DoubleStranded.new(entry)`, BioRuby's
 `initialize_with_rebase`) reads from an entry is the pattern and the four cut columns.
 "enzyme data for restriction analysis, read offline" checks them from local files, in
 BioRuby's column order, including negative cuts, enzymes cutting twice on each strand, and
@@ -1063,6 +1065,84 @@ whitespace, and collisions within each format's width, the ClustalW name-width s
 characters, invalid options, and gap symbols a strict FASTA reader rejects.
 [`selective_require_spec.cr`](../spec/selective_require_spec.cr) compiles the model and each
 writer on its own and checks that requiring the model registers no writer.
+
+## Pathways and restriction enzymes
+
+Read at the pinned BioRuby commit; no test source or data copied. The graphs, sequences, and
+patterns are original; enzymes come from the invented `spec/fixtures/rebase/` files, since the
+names in the upstream tests (`EcoRII`, `HincII`, `AarI`) are looked up in BioRuby's bundled
+REBASE copy. The cut layouts of the three `analysis/` tests are bare positions on a digit ruler
+and are restated as they are (see [`provenance.md`](provenance.md)). Expected values were
+compared with BioRuby 2.0.6 on the same inputs, and the digest on 1,900 random cases.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/test_pathway.rb` | `Bio::Pathway`, `Bio::Relation` | adapted (partial) | [`pathway_spec.cr`](../spec/bio/pathway_spec.cr); `label` subgraphs unsupported. |
+| `test/unit/bio/util/test_restriction_enzyme.rb` | `Bio::RestrictionEnzyme` | adapted (partial) | [`analysis_spec.cr`](../spec/bio/restriction_enzyme/analysis_spec.cr); no bundled REBASE. |
+| `test/unit/bio/util/restriction_enzyme/test_single_strand.rb`, `test_single_strand_complement.rb`, `single_strand/test_cut_locations_in_enzyme_notation.rb`, `test_string_formatting.rb` | `SingleStrand`, `SingleStrandComplement`, `StringFormatting` | adapted | [`single_strand_spec.cr`](../spec/bio/restriction_enzyme/single_strand_spec.cr). |
+| `test_double_stranded.rb`, `double_stranded/test_aligned_strands.rb`, `test_cut_location_pair.rb`, `test_cut_location_pair_in_enzyme_notation.rb`, `test_cut_locations.rb`, `test_cut_locations_in_enzyme_notation.rb` | `DoubleStranded` and its cut and alignment types | adapted | [`double_stranded_spec.cr`](../spec/bio/restriction_enzyme/double_stranded_spec.cr). |
+| `test_analysis.rb` | `Analysis` | adapted | [`analysis_spec.cr`](../spec/bio/restriction_enzyme/analysis_spec.cr). |
+| `analysis/test_calculated_cuts.rb`, `test_cut_ranges.rb`, `test_sequence_range.rb` | `CalculatedCuts`, `CutRanges`, `SequenceRange` | adapted | [`sequence_range_spec.cr`](../spec/bio/restriction_enzyme/sequence_range_spec.cr). |
+| `test_cut_symbol.rb` | `CutSymbol` | unsupported | `set_cut_symbol` changes a global; the symbol is the constant `CUT_SYMBOL` (`^`). |
+| `test_sorted_num_array.rb`, `test_dense_int_array.rb` | internal integer lists | replaced | Internal to BioRuby (its docs say not to use them); `Array` and `Set` replace them. |
+
+### `test_pathway.rb`
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestMyGraph#test_cliquishness` | adapted | "gives each node's clustering coefficient"; the case upstream leaves out (one neighbor) is `nil`: "is nil for a node with one neighbor". |
+| `TestRelation#test_comparison_operator`, `test_uniq` | adapted | "compares nodes in either direction and the value", "keeps one of each pair with uniq": `==` and `hash` stand for `===`/`eql?`. |
+| `TestSampleGraph#test_to_matrix`, `test_to_matrix_fixed_index` | adapted | Rows instead of a `Matrix`; `order:` replaces writing to `index`. |
+| `test_dump_matrix`, `test_dump_list` | adapted | Same layouts; node order comes from the relations. |
+| `test_extract_subgraph_by_label` | unsupported | There is no mutable `label` hash; pass the labelled nodes to `subgraph`. |
+| `test_extract_subgraph_by_list`, `test_extract_subgraph_retains_disconnected_nodes` | adapted | "extracts a subgraph by a list of nodes", "keeps disconnected nodes in a subgraph". |
+| `test_undirected_cliquishness`, `test_small_world_aka_node_degree_histogram` | adapted | On `to_undirected`; the histogram is sorted by degree. |
+| `test_breadth_first_search`, `test_bfs_shortest_path` | adapted | Same distances, predecessors, and path. |
+| `test_depth_first_search` | adapted | Same timestamps and tree edges; back, cross, and forward edges are `{from, to}` pairs, all of them. |
+| `test_dijkstra`, `test_bellman_ford` | adapted | Unreachable nodes are left out instead of `Infinity`. |
+| `TestTopologicalSort#test_dfs_topological_sort` | adapted | An original DAG with a self-loop. |
+| `TestWeightedGraph#test_dijkstra_on_weighted_graph`, `test_bellman_ford_on_negative_weighted_graph` | adapted | `with_relation` instead of `append`. |
+| (no upstream test) `floyd_warshall`, `kruskal`, `to_undirected`/`to_directed`, `delete` | ported | Boundary specs below. |
+| (no upstream test) `clique`, `common_subgraph` | ported / unsupported | Both raise `NotImplementedError` upstream; `cliques` lists maximal cliques, `common_subgraph` is not ported. |
+
+Boundary specs cover inferred types, counts, neighbors, and `edge?`; `KeyError` for unknown
+nodes in every method that takes one; extra nodes without edges; a repeated edge replacing the
+value; `with_relation`/`without_relation` leaving the graph unchanged; converting between
+directed and undirected; undirected relations given once and symmetric matrices; diagonal
+values beside a self-loop; unreachable targets; Dijkstra rejecting negative values; negative
+cycles that can and cannot be reached; Floyd–Warshall in given orders and through a negative
+cycle; Kruskal on undirected, directed, and disconnected graphs with ties; maximal cliques with
+self-loops, isolated nodes, a complete graph, and an empty graph; directed cliquishness; a cross
+edge; a 200,000-node chain searched without recursion; and `Float64` and `Symbol` graphs.
+
+### Restriction enzyme tests
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `test_restriction_enzyme.rb` `test_rebase`, `test_enzyme_name` | adapted | On a `Bio::REBASE` read from the fixtures: "looks enzymes up in a REBASE read from local files", "tells enzyme names apart, ignoring case". `RestrictionEnzyme.rebase` (bundled YAML) is unsupported. |
+| `test_single_strand.rb`, `test_single_strand_complement.rb` (all cases) | adapted | Run for both classes; `assert_equal(String, strand)` becomes `strand.to_s`. The commented-out `x` and `nil` cases are a validation error and a compile error. `test_to_re` is empty upstream; "accepts upper case and ambiguity codes, and matches them". |
+| `single_strand/test_cut_locations_in_enzyme_notation.rb` (all cases) | adapted | `nil` cuts fail to compile. |
+| `test_string_formatting.rb` (all cases) | adapted | Module functions instead of a mixin. |
+| `test_double_stranded.rb` `test_primary`, `test_complement`, `*_with_cut_symbols`, `test_cut_locations*` | adapted | The REBASE enzyme (`@obj_13`..`@obj_15`, `EcoRII`) is `DemCI` from the fixtures. |
+| `test_double_stranded.rb` `test_argument_error` | adapted | A four-cut pair raises `ArgumentError`; an unknown name raises `KeyError` (BioRuby: `ArgumentError`). |
+| `double_stranded/test_aligned_strands.rb` (all cases) | adapted | `AlignedStrands` is a module; its argument errors are on `align`. |
+| `double_stranded/test_cut_location_pair*.rb`, `test_cut_locations*.rb` (all cases) | adapted | Pairs are structs (`to_a` gives the array); a `String` argument fails to compile. |
+| `test_analysis.rb` `test_cut`, `test_cut_without_permutations` | adapted | Original sequences; the `EcoRII`/`HincII` cases use fixture enzymes and a `ccwgg` enzyme cutting at -1/5. |
+| `test_analysis.rb` `test_cut_from_bio_sequence_na`, `test_view_ranges` | adapted | `cut_with_enzyme(s)`; `:no_cuts_found` is `Status::NoCutsFound`. |
+| `test_analysis.rb` `@obj_98`, `@obj_99` (empty sequence) | adapted | `Status::SequenceEmpty` and empty `Fragments`. |
+| `analysis/test_calculated_cuts.rb` (all cases) | adapted | `test_strands_for_display_current` is empty upstream; drawings are not cached. |
+| `analysis/test_cut_ranges.rb`, `test_sequence_range.rb` (all cases) | adapted | `include?` is `includes?`. |
+
+Boundary specs cover overlapping sites in every order with their positions; sites on the
+complementary strand of a non-palindromic enzyme (which BioRuby misses), cut in mirror image;
+a palindromic site searched once; single-strand nicks leaving one fragment; blunt, staggered,
+and excising double-strand cuts; an enzyme cutting twice on each strand (`DemEI`); an enzyme
+without cuts (`DemFI`); interrupted palindromes; cuts outside the site and negative cuts;
+padding that needs flanking bases; `max_permutations`; BioRuby's permutation order; sequence
+normalization; errors for names without `rebase:`, unknown names, invalid patterns, pairs
+without a cut on each strand, repeated cuts, and REBASE entries with unequal cuts; and
+`SequenceRange` and `CalculatedCuts` bounds. The digest makes no network calls, so no spec
+needs the `network` tag.
 
 ## External programs
 
