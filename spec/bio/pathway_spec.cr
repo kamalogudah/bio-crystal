@@ -177,6 +177,13 @@ describe Bio::Pathway do
       unit_graph.bfs_shortest_path("pfk", "hxk").should eq({7, %w[pfk ald gap pgk pgm eno pyk hxk]})
     end
 
+    it "keeps false nodes when reconstructing a shortest path" do
+      graph = Bio::Pathway.new([Bio::Relation.new(false, true, 1)])
+      graph.bfs_shortest_path(false, true).should eq({1, [false, true]})
+      graph.bfs_shortest_path(false, false).should eq({0, [false]})
+      graph.bfs_shortest_path(true, false).should be_nil
+    end
+
     it "searches depth first and classifies edges (test_depth_first_search)" do
       result = unit_graph.depth_first_search
       result[:timestamps].should eq({

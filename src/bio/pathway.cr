@@ -391,7 +391,7 @@ module Bio
       steps = distance[to]? || return
       path = [to]
       node = to
-      while previous = predecessor[node]
+      until (previous = predecessor[node]).nil?
         path.unshift(previous)
         node = previous
       end

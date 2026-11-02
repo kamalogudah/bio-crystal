@@ -186,6 +186,23 @@ describe Analysis do
       Analysis.cut("tgcatgcatgca", middle_cutter, max_permutations: 1).should be_a(Fragments)
     end
 
+    it "includes every site in a chain of competing sites" do
+      # Sites at 0, 4, and 8. The last site's cut destroys the middle
+      # site, even though the middle site already competes with the first.
+      Analysis.cut("tgcatgcatgcatgca", middle_cutter, max_permutations: 1)
+        .should eq(Analysis::Status::TooManyPermutations)
+    end
+
+    it "detects competition in either direction regardless of enzyme order" do
+      # The short site's cut (after base 1) destroys the long site, but
+      # the long site's cut (after base 3) is outside the short site.
+      long = Bio::RestrictionEnzyme.new("acgaa", {4, 4})
+      short = Bio::RestrictionEnzyme.new("acg", {2, 2})
+      expected = %w[ac attc ga gaattc]
+      strands(Analysis.cut("acgaattc", long, short))[0].should eq(expected)
+      strands(Analysis.cut("acgaattc", short, long))[0].should eq(expected)
+    end
+
     it "builds every ordering as BioRuby does" do
       Analysis.permute(1).should eq([[0]])
       Analysis.permute(3).should eq([[2, 1, 0], [2, 0, 1], [1, 2, 0], [0, 2, 1], [1, 0, 2], [0, 1, 2]])

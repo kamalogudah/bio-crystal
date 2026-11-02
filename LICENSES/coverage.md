@@ -1114,6 +1114,8 @@ cycles that can and cannot be reached; Floyd–Warshall in given orders and thro
 cycle; Kruskal on undirected, directed, and disconnected graphs with ties; maximal cliques with
 self-loops, isolated nodes, a complete graph, and an empty graph; directed cliquishness; a cross
 edge; a 200,000-node chain searched without recursion; and `Float64` and `Symbol` graphs.
+The BFS path spec also checks a `false` node, so path reconstruction distinguishes it from
+the root's `nil` predecessor.
 
 ### Restriction enzyme tests
 
@@ -1143,6 +1145,9 @@ normalization; errors for names without `rebase:`, unknown names, invalid patter
 without a cut on each strand, repeated cuts, and REBASE entries with unequal cuts; and
 `SequenceRange` and `CalculatedCuts` bounds. The digest makes no network calls, so no spec
 needs the `network` tag.
+Additional digest regressions cover three sites whose competition forms a chain and asymmetric
+competition in either enzyme order. Every competing site is included in permutation limits and
+the partial digest.
 
 ## External programs
 

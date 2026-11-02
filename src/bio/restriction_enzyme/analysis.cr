@@ -179,13 +179,14 @@ module Bio
         end
         competing = Set(Int32).new
         all.each_with_index do |current, i|
-          next if competing.includes?(i) || current.cut_ranges.empty?
+          next if current.cut_ranges.empty?
           ((i + 1)...all.size).each do |j|
-            next if competing.includes?(j)
-            other = all[j].cut_ranges
-            next if other.empty?
-            low, high = other.min_vertical, other.max_vertical
-            next if low && high && (current.right <= low || current.left > high)
+            other = all[j]
+            next if other.cut_ranges.empty?
+            # Either action can destroy the other. Already competing sites
+            # must still be compared, since they can compete with more sites.
+            next unless other.cut_ranges.any? { |cut| destroys?(cut, current) } ||
+                        current.cut_ranges.any? { |cut| destroys?(cut, other) }
             competing << i << j
           end
         end
