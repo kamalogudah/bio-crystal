@@ -190,3 +190,12 @@ describe "NCBI E-utilities fixture provenance" do
     File.read(fixture_path("eutils", "http429.json")).should contain(%("api-key":"192.0.2.1"))
   end
 end
+
+describe "live service response provenance" do
+  it "preserves the dated Dbfetch and TogoWS responses" do
+    {"ebi_L12344.fasta" => "82c0ea91c7fb15c4bd7e909e17ad37c11601a554c5129df3a6b613acd6f25ca4",
+     "togows_P04637.fasta" => "86fc809f1fe26aac485c2aa526e13334ba5d71a2258d4615022f6f0d82fe7d78"}.each do |name, checksum|
+      Digest::SHA256.hexdigest(File.read(fixture_path("services", name))).should eq(checksum)
+    end
+  end
+end

@@ -969,6 +969,37 @@ upstream record.
 
 ## Procedure for each future import
 
+## EBI Dbfetch and TogoWS recorded responses
+
+No upstream source or test file was imported for the Phase 6 services. The
+current endpoint shape was checked against EMBL-EBI's [Dbfetch REST
+documentation](https://www.ebi.ac.uk/Tools/dbfetch/syntax.jsp) and the TogoWS
+REST description in the [TogoWS paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC2896079/).
+On 2026-11-10, HTTPS GET requests to the supported endpoint forms returned
+HTTP 200 for ENA `L12344` FASTA and UniProt `P04637` FASTA respectively. These
+responses are recorded verbatim in `spec/fixtures/services/` and checked by
+opt-in live specs. The records are service output; no source code is copied.
+
+| Destination | Request | Recorded | SHA-256 |
+| --- | --- | --- | --- |
+| `spec/fixtures/services/ebi_L12344.fasta` | `https://www.ebi.ac.uk/Tools/dbfetch/dbfetch/ena_sequence/L12344/fasta?style=raw` | 2026-11-10 | `82c0ea91c7fb15c4bd7e909e17ad37c11601a554c5129df3a6b613acd6f25ca4` |
+| `spec/fixtures/services/togows_P04637.fasta` | `https://togows.org/entry/uniprot/P04637.fasta` | 2026-11-10 | `86fc809f1fe26aac485c2aa526e13334ba5d71a2258d4615022f6f0d82fe7d78` |
+
+Both clients use HTTPS GET and expose a configurable per-request timeout
+(default 30 seconds). They do not retry requests and impose no client-side
+rate limit; callers should follow each service's current usage policy. Any
+non-2xx response raises `Bio::NetworkError` with its HTTP status and response
+body, while connection, TLS, and timeout failures are wrapped with their
+cause. `blastdbcmd` is run with literal argument arrays through
+`Bio::Command`; absent executables raise `Bio::CommandError`.
+
+BioRuby's `test/network/bio/io/test_biofetch.rb` and
+`test/network/bio/io/test_togows.rb` were inventoried at the pinned commit
+above; case dispositions are in `coverage.md`. Retired DAS, H-Inv, and
+GenomeNet services were not implemented. OBDA registry parsing is deferred.
+
+## Procedure for each future import
+
 1. Select the smallest set of files a supported feature or test actually uses.
    Record the exact upstream commit SHA and repository URL; never use a moving
    branch or tag as the only reference.

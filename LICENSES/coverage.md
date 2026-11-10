@@ -16,7 +16,7 @@ subformats that are not ported, are collected in
 
 This table is the audit entry point. `Crystal examples` is the number of
 examples each module's spec files contribute to `crystal spec --tag '~network'`
-(2,662 in total). Reproduce the counts with:
+(2,670 in total). Reproduce the counts with:
 
 ```sh
 crystal spec --tag '~network' --junit_output=./junit   # one XML per run
@@ -100,10 +100,12 @@ Status vocabulary (see `plan.md` §4):
 | 6 (0.8.0) | NCBI E-utilities | (no upstream test) | `Bio::NCBI::REST`, `::SearchResult`, `::DbInfo`, `::DocSum`, `::LinkSet`, `::History`, `::RateLimiter`, `::Transport` | 55 | ported | Typed results replace regexp scanning; shortcut modules not ported. [below](#ncbi-e-utilities-pubmed-and-medline) |
 | 6 (0.8.0) | PubMed and MEDLINE | `test/network/bio/io/test_pubmed.rb`, `test/unit/bio/db/test_medline.rb` | `Bio::PubMed`, `Bio::MEDLINE`, `Bio::MEDLINE::Reader` | 32 | adapted (partial) | Deprecated `search`/`query`/`pmfetch` and class-method forms are unsupported. [below](#ncbi-e-utilities-pubmed-and-medline) |
 | 6 (0.8.0) | Flat-file index | (no upstream test) | `Bio::FlatFileIndex` | 37 | ported | OBDA `flat/1` read/write; Berkeley DB backend skipped. [below](#flat-file-index) |
+| 6 (0.8.0) | EBI Dbfetch and TogoWS | `test/network/bio/io/test_biofetch.rb`, `test/network/bio/io/test_togows.rb` | `Bio::Fetch::REST`, `Bio::TogoWS::REST` | 6 | adapted (partial) | Entry retrieval only; dynamic metadata/OBDA registry and retired endpoints are omitted. Recorded fixtures and live checks in [`services_spec.cr`](../spec/bio/services_spec.cr). |
+| 6 (0.8.0) | blastdbcmd | `test/unit/bio/appl/blast/test_fastacmd.rb` | `Bio::BlastDB::Cmd` | 2 | replaced | Uses argument arrays via `Bio::Command`; no legacy fastacmd emulation. |
 | All | Benchmarks and provenance | (no upstream benchmark or test) | `bench/`, `spec/fixture_provenance_spec.cr` | 20 | ported | Original corpus generators and provenance checks. [below](#benchmarks) |
 | All | Selective requires | (no upstream test) | `bio-crystal/<module>` entry points | 77 | ported | Each module compiles with only its own `require`. |
 | All | Package and spec helpers | (no upstream test) | `Bio`, `Bio::VERSION`, `spec/spec_helper.cr` | 12 | ported | Version/re-exports and the helper suite. |
-| | **Total** | | | **2,662** | 0 failures, 1 pending | Pending: local-BLAST+ example, off by default. |
+| | **Total** | | | **2,670** | 0 failures, 1 pending | Pending: local-BLAST+ example, off by default. |
 
 ## FASTA
 

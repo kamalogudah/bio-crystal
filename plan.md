@@ -33,3 +33,14 @@ Every parser is fixture-backed and runs without the programs installed; runners 
 `Bio::Command`. The upstream inventory is in `LICENSES/coverage.md` ("Secondary search and
 alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
 Deferred: HMMER 3 text reports and remote BLAST through the reporter.
+
+# Phase 6: live data services and local BLAST database queries
+
+Issue #38 adds `Bio::Fetch::REST` for EMBL-EBI Dbfetch and `Bio::TogoWS::REST`
+for TogoWS entry retrieval, plus `Bio::BlastDB::Cmd` as a thin `blastdbcmd`
+wrapper on `Bio::Command`. Service response fixtures and their live tagged
+checks are in `spec/bio/services_spec.cr`; command argument and missing-binary
+boundaries are checked there too. Recorded responses, endpoints, checksums,
+retry/timeout/rate behavior, and the BioRuby test inventory are documented in
+`LICENSES/provenance.md` and `LICENSES/coverage.md`. Retired DAS, H-Inv, and
+GenomeNet endpoints are skipped. OBDA registry parsing is deferred.
