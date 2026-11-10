@@ -214,7 +214,11 @@ bytes); Nexus is deferred.
 `normalize`, `convert_match`, …) and offers `Row`, `Site`, `Names`, and
 `Format`; consensus is a method (`consensus_string`, `consensus_iupac`).
 Writers cover ClustalW, FASTA, PHYLIP, GCG MSF, and
-MOLPHY; reading alignment files is deferred.
+MOLPHY. Readers are `Bio::Alignment::MultiFastaFormat` (aligned FASTA),
+`Bio::ClustalW::Report` (`.aln`, including MUSCLE, ProbCons, and T-Coffee
+output), `Bio::GCG::Msf`, and `Bio::Phylip::AlignmentReader`; each returns an
+immutable `Bio::Alignment`. See "Multiple alignment programs" for the
+factories.
 
 ### Pathways
 
@@ -283,8 +287,16 @@ give is `nil`, never a guessed value; spans are zero-based `Bio::Span`s; the
 REXML/XMLParser back ends are replaced by the libxml2 streaming reader. The
 runner is `Bio::Blast::Runner`, which runs BLAST+ programs and rejects options
 it sets itself (`Runner::RESERVED_OPTIONS`); legacy `Bio::Blast.local` (`blastall`)
-and `Bio::Blast::NCBIOptions` have no equivalent. RPS-BLAST, bl2seq, remote
-searches via the reporter, and WU-BLAST are deferred or skipped.
+and `Bio::Blast::NCBIOptions` have no equivalent. RPS-BLAST, legacy bl2seq,
+and WU-BLAST are explicit extensions of the same model:
+`Bio::Blast::RPSBlast.reports` (the text reader, checked to be RPS-BLAST),
+`Bio::Blast::Bl2seq.reports` (text without a program line; `program`,
+`version`, `reference`, and `db` are `nil` rather than undefined), and
+`Bio::Blast::WUBlastReader` (`Format::WUBlast`, detected from the `WashU`
+version; P-values in `Hsp#pvalue` and `#sum_n`). WU-BLAST is discontinued, so
+it is parser-only and `Runner` rejects it. `Report#version_number` and
+`#version_date` split the version line. Remote searches via the reporter are
+deferred.
 
 ### PAML
 
@@ -310,6 +322,50 @@ MEME reader is new.
 `Bio::EMBOSS` runs EMBOSS programs with argument arrays and typed errors;
 `Bio::EMBOSS::PairwiseReport` parses pairwise reports. There are no upstream
 tests.
+
+### HMMER and FASTA search reports
+
+`Bio::HMMER.reports` reads HMMER 2 `hmmpfam` and `hmmsearch` text into
+`Report`, `Hit`, and `Hsp` with typed fields: BioRuby's `program`,
+`parameter`, and `query_info` hashes become `program_name`, `version`,
+`parameters`, `query_name`, `accession`, and `description` (`[none]` is
+`nil`); `Hit#num` is `domain_count`; `statistical_detail` values are
+`Float64` and the top-hit summaries `TopHits` records. `append_hsp`,
+`target_def` (`"<4> ..."`), and the constant frames are not kept. HMMER 3
+output is rejected. `Bio::HMMER::Runner` replaces `Bio::HMMER.new(...).query`.
+
+`Bio::Fasta::Report.parse` reads FASTA package `-m 10` output, one report per
+query (`1>>>` line), with `al_cons` kept apart as `Hit#consensus` (BioRuby
+appends it to the library sequence), queries without hits read as empty
+reports, and `Side#span` giving zero-based spans. `Bio::Fasta::Runner`
+replaces `Bio::Fasta.local`; the remote GenomeNet server is not supported.
+
+### Multiple alignment programs
+
+`Bio::ClustalW`, `Bio::MAFFT`, `Bio::Muscle`, `Bio::Probcons`, and
+`Bio::Tcoffee` are `Bio::Alignment::Factory` subclasses (BioRuby's
+`FactoryTemplate`): `new(options, executable:, env:, timeout:)`, then `query`
+(a `Result` with the alignment, raw output, and standard error),
+`query_by_filename`, or `align`. Input is written to a private temporary
+directory and the program runs through `Bio::Command`; options that would
+change where or in what format it writes are rejected. `Bio::Muscle` runs
+MUSCLE 5 (`-align`/`-output`) unless `legacy: true` (MUSCLE 3, as BioRuby).
+BioRuby's `query_string`, `query_align` with sequence classes, and mutable
+`output`/`log` attributes are replaced by `Result`.
+
+### GCG, BLAT, sim4, and Spidey
+
+`Bio::GCG::Msf` and `Bio::GCG::Seq` are strict readers (lengths and names are
+checked; checksums are reported by `validate_checksum`, not enforced);
+`Seq#seq` is a `String`, and `Seq.to_gcg` writes the same text as BioRuby.
+`Bio::Blat::Report` reads `psl` and `pslx` with every column checked; block
+coordinates are zero-based `Bio::Span`s with a strand (BioRuby: one-based
+`query_from`/`hit_to`), and `score`/`percent_identity` follow UCSC.
+`Bio::Sim4::Report` and `Bio::Spidey::Report` keep BioRuby's exons, introns,
+and segment pairs; a side without positions is `nil` (BioRuby: `0`), percent
+identities are `Float64` (BioRuby: strings), and malformed reports raise
+`Bio::ParseError`. Spidey and sim4 runners: `Bio::Sim4::Runner` runs sim4;
+Spidey is no longer distributed and has no runner.
 
 ### NCBI E-utilities, PubMed, and MEDLINE
 
@@ -492,19 +548,20 @@ the Phase 3–6 module tables.
 ### Deferred (planned for 1.x or later)
 
 - GFF1, GFF2, and GTF parsing; the GFF3 writer (`db/gff.rb`).
-- Alignment file readers and the remaining multi-aligners — ClustalW, MAFFT,
-  MUSCLE, ProbCons, and T-Coffee — behind a shared `Bio::Alignment::Factory`.
 - Nexus and other tree formats beyond Newick.
 - PDB and chromatogram detection in `Bio::FlatFile`, and indexing of chemical
   component dictionaries (`PDBChemicalComponentParser`).
 - KEGG `keggtab.rb`, BRITE hierarchy (htext) files, and AAindex2 `old_matrix`;
   UniProtKB structured `CC` topics and evidence tags; a UniProtKB writer.
-- RPS-BLAST reports, bl2seq, remote BLAST through the reporter, and WU-BLAST.
+- Remote BLAST through the reporter; HMMER 3 text reports.
 - `BufferedInputStream`.
 
 ### Replaced
 
 - `Bio::Blast.local` / legacy `blastall` → `Bio::Blast::Runner` (BLAST+).
+- `Bio::Alignment::FactoryTemplate` → `Bio::Alignment::Factory`;
+  `Bio::Fasta.local` → `Bio::Fasta::Runner`; `Bio::HMMER#query` →
+  `Bio::HMMER::Runner`.
 - `appl/blast/rexml.rb` and XMLParser back ends → the libxml2 streaming reader.
 - `io/fastacmd.rb` → `Bio::FlatFileIndex` (and a `blastdbcmd` wrapper later).
 - Shell string helpers → `Process`/`Bio::Command` argument arrays.

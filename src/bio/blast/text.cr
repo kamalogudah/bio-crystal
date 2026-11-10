@@ -58,6 +58,9 @@ module Bio::Blast
   class TextReader < Reader
     private SCORE_LINE = /\A\s*Score\s*=/
 
+    # WU-BLAST's `Plus Strand HSPs:` and `Minus Strand HSPs:` headings.
+    private STRAND_GROUP = /\A\s*(?:Plus|Minus)\s+Strand\s+HSPs:/
+
     private HEADER_KEYWORDS = /\A(?:Query=|Results from round|>|Sequences producing|\s*\*{5} No hits found|Lambda\s|Gapped$|\s*Database:|Search has CONVERGED|CONVERGED!|Effective search space|Matrix:|Gap Penalties:)/
 
     # A hit's alignments as they are read.
@@ -95,8 +98,13 @@ module Bio::Blast
       end
     end
 
+    # The values of a `Score` line. `pvalue` and `sum_n` are WU-BLAST's
+    # `P =` or `Sum P(N) =`.
+    private record ScoreFields, bit_score : Float64, score : Int32, evalue : Float64, pvalue : Float64? = nil,
+      sum_n : Int32? = nil
+
     # One line of the hit summary.
-    private record SummaryLine, definition : String, hit_id : String, bit_score : Float64, evalue : Float64
+    private record SummaryLine, definition : String, hit_id : String, bit_score : Float64?, evalue : Float64?
 
     private class IterationDraft
       property num : Int32
@@ -157,6 +165,9 @@ module Bio::Blast
     @next_round = 1
     @gapped_stats = false
 
+    # Reports without a program line (legacy `bl2seq`) are allowed.
+    @headerless = false
+
     # Reads *io*, decompressing it if it is gzip (see
     # `Bio::FlatFile.uncompressed`). *max_line_size* caps one line.
     def self.new(io : IO, *, gzip : Bool? = nil, sync_close : Bool = false, max_line_size : Int? = nil) : self
@@ -183,7 +194,24 @@ module Bio::Blast
     # :nodoc:
     def initialize(input : FlatFile::Buffer, closer : IO?, max_line_size : Int64?)
       super(input, closer)
-      @lines = Lines.new(input, max_line_size, Format::Text)
+      @lines = Lines.new(input, max_line_size, format)
+    end
+
+    # :nodoc:
+    #
+    # A reader for reports that start at `Query=` without a program line,
+    # as legacy `bl2seq` writes them. *program*, if given, is the program
+    # every report names (and decides how a lone `Frame` line is read).
+    def self.headerless(io : IO, *, program : String? = nil, gzip : Bool? = nil, sync_close : Bool = false,
+                        max_line_size : Int? = nil) : self
+      reader = new(io, gzip: gzip, sync_close: sync_close, max_line_size: max_line_size)
+      reader.allow_headerless(program)
+      reader
+    end
+
+    protected def allow_headerless(program : String?) : Nil
+      @headerless = true
+      @program = program
     end
 
     def format : Format
@@ -206,7 +234,7 @@ module Bio::Blast
     # the line starts the next one.
     private def top_level(line : String) : Report?
       return program_line(line) if PROGRAM_LINE.matches?(line)
-      if @program.nil?
+      if @program.nil? && !@headerless
         return if line.blank?
         raise @lines.error("Expected a BLAST program line, such as \"BLASTP 2.16.0+\"")
       end
@@ -268,7 +296,7 @@ module Bio::Blast
       parts = [line.lchop("Query=").strip]
       loop do
         text = @lines.gets || raise @lines.error("Input ends before the query length", draft.query_def)
-        if text =~ /\A\s*Length\s*=\s*([\d,]+)\s*\z/ || text =~ /\A\s*\(\s*([\d,]+)\s+letters\)\s*\z/
+        if text =~ /\A\s*Length\s*=\s*([\d,]+)\s*\z/ || text =~ /\A\s*\(\s*([\d,]+)\s+letters(?:;\s*record\s+[\d,]+)?\)\s*\z/
           draft.query_def = parts.reject(&.empty?).join(" ")
           draft.query_len = Numbers.int64?($1)
           break
@@ -360,7 +388,7 @@ module Bio::Blast
       hit = HitDraft.new(parts.reject(&.empty?).join(" "), len)
       draft.iteration.alignments << hit
       while text = @lines.peek
-        if text.blank?
+        if text.blank? || text.matches?(STRAND_GROUP)
           @lines.gets
         elsif text.matches?(SCORE_LINE)
           @lines.gets
@@ -374,7 +402,7 @@ module Bio::Blast
     # One HSP, from its `Score` line to its last alignment row.
     private def hsp(score_line : String, num : Int32, draft : ReportDraft) : Hsp
       entry = draft.query_def
-      bit_score, score, evalue = score(score_line, entry)
+      values = score(score_line, entry)
       fields = HspDraft.new
       while (text = @lines.peek) && !row?(text, "Query")
         break if text.matches?(SCORE_LINE) || text.starts_with?('>') || text.matches?(HEADER_KEYWORDS)
@@ -386,7 +414,8 @@ module Bio::Blast
         alignment_block(text, fields, entry)
       end
       query_from, query_to, hit_from, hit_to = fields.coordinates || raise @lines.error("HSP without alignment rows", entry)
-      Hsp.new(num: num, bit_score: bit_score, score: score, evalue: evalue,
+      Hsp.new(num: num, bit_score: values.bit_score, score: values.score, evalue: values.evalue,
+        pvalue: values.pvalue, sum_n: values.sum_n,
         query_from: query_from, query_to: query_to, hit_from: hit_from, hit_to: hit_to,
         query_frame: fields.query_frame, hit_frame: fields.hit_frame, identity: fields.identity,
         positive: fields.positive, gaps: fields.gaps, align_len: fields.align_len || fields.qseq.bytesize,
@@ -394,13 +423,13 @@ module Bio::Blast
     end
 
     # The bit score, raw score, and E-value of a `Score` line.
-    private def score(line : String, entry : String) : {Float64, Int32, Float64}
+    private def score(line : String, entry : String) : ScoreFields
       unless line =~ /Score\s*=\s*(\S+)\s+bits\s*\(\s*(\d+)\s*\),\s*Expect(?:\(\d+\))?\s*=\s*([^\s,]+)/
         raise @lines.error("Invalid Score line: #{line.strip.inspect}", entry)
       end
-      {Numbers.float?($1) || raise(@lines.error("Invalid bit score #{$1.inspect}", entry)),
-       Numbers.int32?($2) || raise(@lines.error("Invalid raw score #{$2.inspect}", entry)),
-       Numbers.float?($3) || raise(@lines.error("Invalid E-value #{$3.inspect}", entry))}
+      ScoreFields.new(Numbers.float?($1) || raise(@lines.error("Invalid bit score #{$1.inspect}", entry)),
+        Numbers.int32?($2) || raise(@lines.error("Invalid raw score #{$2.inspect}", entry)),
+        Numbers.float?($3) || raise(@lines.error("Invalid E-value #{$3.inspect}", entry)))
     end
 
     # The `Identities`, `Strand`, and `Frame` lines between `Score` and the
@@ -519,6 +548,11 @@ module Bio::Blast
         iteration.db_len ||= Numbers.int64?($1)
       when /\A\s*Number of sequences in database:\s*([\d,]+)/
         iteration.db_num ||= Numbers.int64?($1)
+      when /\ANumber of Sequences:\s*([\d,]+)/
+        # Legacy footers; the only database size bl2seq writes.
+        iteration.db_num ||= Numbers.int64?($1)
+      when /\A[Ll]ength of database:\s*([\d,]+)/
+        iteration.db_len ||= Numbers.int64?($1)
       when /\A\s*effective search space used:\s*(\S+)/i
         iteration.eff_space = Numbers.float?($1)
       when /\A\s*effective HSP length:\s*(\d+)/
@@ -561,7 +595,7 @@ module Bio::Blast
       iterations = draft.iterations.map { |iteration| build_iteration(iteration) }
       parameters = Parameters.new(matrix: draft.matrix, expect: draft.expect, sc_match: draft.sc_match,
         sc_mismatch: draft.sc_mismatch, gap_open: draft.gap_open, gap_extend: draft.gap_extend)
-      Report.new(format: Format::Text, iterations: iterations, program: @program, version: @version,
+      Report.new(format: format, iterations: iterations, program: @program, version: @version,
         reference: @reference, db: @db, query_def: draft.query_def, query_len: draft.query_len,
         parameters: parameters)
     end

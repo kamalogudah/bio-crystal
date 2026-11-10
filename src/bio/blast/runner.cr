@@ -93,6 +93,9 @@ module Bio::Blast
         raise ArgumentError.new("Invalid tabular fields: #{@fields.inspect}")
       end
       @executable = executable || @program
+      if @format.wu_blast?
+        raise ArgumentError.new("WU-BLAST is discontinued; Bio::Blast::Runner runs BLAST+ only (WU-BLAST reports are parse-only)")
+      end
     end
 
     # The `-outfmt` value for *format*.
@@ -101,6 +104,7 @@ module Bio::Blast
       in Format::Text    then "0"
       in Format::XML     then "5"
       in Format::Tabular then "7 #{@fields.join(' ')}"
+      in Format::WUBlast then raise ArgumentError.new("WU-BLAST is discontinued; Bio::Blast::Runner runs BLAST+ only")
       end
     end
 

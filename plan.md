@@ -13,3 +13,23 @@ inventory are implemented. Reviewable change sets for this port are:
 The upstream test inventory and per-case outcomes are in `LICENSES/coverage.md`; source and
 fixture boundaries, pinned versions, notices, checksums, and destinations are in
 `LICENSES/provenance.md`. Network specs remain opt-in.
+
+# Phase 5: optional 0.6.0 coverage
+
+Issue #36's secondary search and alignment report parsers are implemented. Reviewable change sets:
+
+1. BLAST extensions: `Bio::Blast::RPSBlast`, `Bio::Blast::Bl2seq` (headerless text), and the
+   parser-only `Bio::Blast::WUBlastReader` (`Format::WUBlast`, `Hsp#pvalue`/`#sum_n`), with
+   `spec/bio/blast/extensions_spec.cr`.
+2. `Bio::HMMER` (HMMER 2 `hmmpfam`/`hmmsearch`) and `Bio::Fasta::Report` (`-m 10`) with runners,
+   `spec/bio/hmmer_spec.cr` and `spec/bio/fasta_search_spec.cr`.
+3. Alignment readers (`Bio::ClustalW::Report`, `Bio::Alignment::MultiFastaFormat`, `Bio::GCG::Msf`)
+   and `Bio::Alignment::Factory` with ClustalW, MAFFT, MUSCLE, ProbCons, and T-Coffee, plus
+   `Bio::GCG::Seq`; `spec/bio/alignment/readers_spec.cr`, `factory_spec.cr`, `spec/bio/gcg_spec.cr`.
+4. cDNA/genome alignments: `Bio::Blat` (PSL), `Bio::Sim4` (with runner), and `Bio::Spidey`
+   (parser-only), with their specs.
+
+Every parser is fixture-backed and runs without the programs installed; runners use
+`Bio::Command`. The upstream inventory is in `LICENSES/coverage.md` ("Secondary search and
+alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
+Deferred: HMMER 3 text reports and remote BLAST through the reporter.

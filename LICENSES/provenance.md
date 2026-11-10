@@ -17,7 +17,7 @@ travel with the package and are not replaced by its `license: MIT` metadata.
 
 | Project | Commit | Boundary and source of terms | Imported here |
 | --- | --- | --- | --- |
-| [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures, the 51 FASTQ example files of Cock et al. (2010), two GenBank/GenPept records, two EMBL records, three CC BY 4.0 UniProtKB records, four BLAST reports, five PAML codeml outputs and control files, one MAST hit list, one LITDB entry, three Sanger chromatograms (one ABIF, two SCF), and their license/notice files below. |
+| [BioRuby](https://github.com/bioruby/bioruby) | `47968752183684dd950a07c658e3779302c79103` | [`COPYING`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/COPYING) offers the Ruby license or 2-clause BSDL; [`BSDL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/BSDL) contains its terms. [`LEGAL`](https://github.com/bioruby/bioruby/blob/47968752183684dd950a07c658e3779302c79103/LEGAL) lists exceptions, including GPL/LGPL samples and separately restricted UniProt records. Check file headers and data origins too. | Two FASTA test fixtures, the 51 FASTQ example files of Cock et al. (2010), two GenBank/GenPept records, two EMBL records, three CC BY 4.0 UniProtKB records, four BLAST reports, five PAML codeml outputs and control files, one MAST hit list, one LITDB entry, three Sanger chromatograms (one ABIF, two SCF), two HMMER 2 reports, two ClustalW alignments, one GCG MSF alignment, three sim4 reports, two bl2seq reports, one RPS-BLAST report, and their license/notice files below. |
 | [Biopython](https://github.com/biopython/biopython) | `590285be7eaed8a21e5fc14290a66e591ea70ed8` | [`LICENSE.rst`](https://github.com/biopython/biopython/blob/590285be7eaed8a21e5fc14290a66e591ea70ed8/LICENSE.rst) says the Biopython License Agreement applies by default; some individual files explicitly offer BSD 3-Clause as an alternative. Inspect each header, fixture origin, and any bundled data terms before copying. | None. |
 | [NCBI genetic codes](https://ftp.ncbi.nlm.nih.gov/entrez/misc/data/gc.prt) | `gc.prt` Version 4.6 (`Last-Modified: Wed, 10 Jun 2020 17:12:15 GMT`), pinned by the SHA-256 below because the FTP file has no commit history | Data produced by NCBI, a U.S. Government agency, and not subject to copyright in the United States; the [NCBI policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) asks that NCBI be credited as the source. The file names its original contributors in its header comments, which are kept. | `gc.prt` and the codon tables transcribed from it (below). |
 | [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25501/) | Responses recorded 2026-10-09 by `spec/fixtures/eutils/record.sh` (PubMed build `Build-2026.10.08.23.37`), pinned by the SHA-256s below because the service has no versions | Responses produced by NCBI, a U.S. Government agency, and not subject to copyright in the United States; the [NCBI policy](https://www.ncbi.nlm.nih.gov/home/about/policies/) asks that NCBI be credited. PubMed citations are NLM data, but publishers may hold copyright in abstracts, so every `AB`/`OAB` field is replaced by a placeholder. | 21 recorded responses in `spec/fixtures/eutils/` (below). |
@@ -239,6 +239,63 @@ their text is the programs' own report layout. The original files are, in `paml/
 `needle.txt`, `protein.fa`, `proteins.fa`, `revseq.fa`, `seqret.embl`, `transeq.fa`, `water.txt`.
 PAML and MEME reports print the time a run took and EMBOSS alignment reports the time of the
 run (`Rundate`), so regenerating changes only those lines.
+
+Secondary search and alignment reports (`Bio::HMMER`, `Bio::Fasta::Report`, `Bio::ClustalW`,
+`Bio::MAFFT`, `Bio::Muscle`, `Bio::Probcons`, `Bio::Tcoffee`, `Bio::Alignment::Factory`,
+`Bio::Alignment::MultiFastaFormat`, `Bio::GCG`, `Bio::Blat`, `Bio::Sim4`, `Bio::Spidey`, and the
+`Bio::Blast::RPSBlast`, `Bl2seq`, and `WUBlastReader` extensions; issue #36) import eleven BioRuby
+fixtures (listed below). The sim4 and Spidey readers follow BioRuby's way of cutting a report into
+exons, introns, and alignment segments, and `Bio::GCG::Seq.to_gcg` writes BioRuby's layout, so
+those parts are a Crystal port of `lib/bio/appl/sim4/report.rb` (SHA-256
+`9482280372a299c66ed8a073cbf433db28caf5a9fa7d5257f7e2312aadd38ce6`; Copyright (C) 2004 GOTO
+Naohisa), `lib/bio/appl/spidey/report.rb` (SHA-256
+`e7ec75fc26c812cc81deaa8653dfba4418ce4910a4ae63cc6dc6e938673b17df`; Copyright (C) 2004 GOTO
+Naohisa), and `lib/bio/appl/gcg/seq.rb` (SHA-256
+`4aae0d8bde943bf48bd28128c9a9206ba0d75a437420f3023c58d0035edc7f40`; Copyright (C) 2003, 2006
+GOTO Naohisa) under their BSDL option, recorded above, with the same notice files.
+`lib/bio/appl/fasta/format10.rb` (SHA-256
+`9bf77b83abc82ab68e6c1f61092a6816b2356bf6aec6018dbd36f401dbb46e7a`),
+`lib/bio/appl/blat/report.rb` (SHA-256
+`1c97d4b9deb9901ec00ac643fd795812aa9bf3c687fa3f89bab91b7730bb3376`), and
+`lib/bio/appl/blast/wublast.rb` (SHA-256
+`e10886505ef1146cd2dd1abbd4cb67dcc7c58c05d04054369dc40e774ea1de02`) were read only to list the
+fields and layout details to cover; those parsers, and the HMMER, ClustalW, MSF, and aligned-FASTA
+readers, the PSL reader (which follows the UCSC PSL description and UCSC's published `pslScore`
+and `pslCalcMilliBad` formulas), and the runners on `Bio::Command`, are new code. The tests
+`test/unit/bio/appl/hmmer/test_report.rb` (SHA-256
+`f489009ae37bd1faeb13457d930c6171e4b794edc57d7966ab85c2be4d9fdd27`),
+`test/unit/bio/appl/blast/test_rpsblast.rb` (SHA-256
+`3c64c828275aed53e60e6d03b9cd6f13f33deab55cc38dcad5a23648157e1a7a`),
+`test/unit/bio/appl/bl2seq/test_report.rb` (SHA-256
+`e09fa6635d8ea55f76d4f55bc8aa124937f384b212fa66bfa8c8daa234baa077`),
+`test/unit/bio/appl/clustalw/test_report.rb` (SHA-256
+`65be968bc6209b5be175d60a6a6a8315dd9b82357fec031e49efc947d8af289f`),
+`test/unit/bio/appl/gcg/test_msf.rb` (SHA-256
+`6141d95c384c546ad13806cc309765368080492ade7e28775f32a63beded8286`),
+`test/unit/bio/appl/mafft/test_report.rb` (SHA-256
+`3a07eaad07bc3b85661b1d4f352d1a0e1b67833f24ac56fc0a1412e0f6418381`),
+`test/unit/bio/appl/sim4/test_report.rb` (SHA-256
+`37ae8fd648b611cecec0cfaf17cd3dbb9da97dd657c327a3496e6c5ee65fd91e`), and
+`test/unit/bio/appl/test_fasta.rb` (SHA-256
+`b71c71d83d5a20423be288dbc8fe297ee1084bd44c1c9ee89b22da21275755bd`) were read to inventory their
+cases (see [`coverage.md`](coverage.md#secondary-search-and-alignment-reports)); no test source is
+copied. They were read from the BioRuby 2.0.6 gem, whose copies differ from the pinned commit only
+in quoting and line wrapping (the same cases); the checksums above are of the pinned commit's files,
+and the library files are identical in both. No Biopython or BioJava source was consulted.
+
+None of the programs is installed for the specs, so the other fixtures of these modules are
+original and were written by hand to each program's published layout, with their alignment rows,
+counts, and coordinates computed by one-off scripts (not kept) so that every figure agrees with
+the residues shown. All sequences are invented; no record comes from a database. They are, in
+`spec/fixtures/blat/`: `mrna.psl`, `mrna-nohead.psl`, `protein.pslx` (PSL as described by UCSC);
+in `spec/fixtures/spidey/`: `spidey.txt` (the Spidey 1.40 layout); in
+`spec/fixtures/fasta_search/`: `fasta36-m10.txt` (FASTA 36 `-m 10`); in `spec/fixtures/blast/`:
+`wublastp.txt` (WU-BLAST 2.0MP); and in `spec/fixtures/alignment_tools/`: `aligned.fa`,
+`muscle.aln`, `tcoffee.aln` (aligned FASTA and the MUSCLE and T-Coffee ClustalW headers). No
+program output was recorded for them. As a check of the files, BioRuby 2.0.6's BLAT, Spidey,
+FASTA, and WU-BLAST readers were run on them and read the same values as these parsers, except
+where BioRuby's own behaviour differs as recorded in
+[`coverage.md`](coverage.md#secondary-search-and-alignment-reports).
 
 `Bio::MEDLINE` is a Crystal port of BioRuby's `lib/bio/db/medline.rb` (SHA-256
 `4c78a0c7db33b0b7ccedc9fc6b3446c1edd8bef9686b1422d71c63c3b59dd454`; Copyright (C) 2001, 2005
@@ -621,6 +678,17 @@ must be checked again at release review.
 | `test/data/paml/codeml/models/results0-3.txt` | BioRuby BSDL option for the file; a codeml report (models M0 and M3) on six Phytophthora infestans coding sequences (`PITG_23253T0` to `PITG_23293T0`, Broad Institute T30-4 genome annotation), printed in the report. Re-check their data rights at release review. Same required notice files. | `spec/fixtures/paml/bioruby/results0-3.txt` | `b7689667764422c4c0c118e245cd88d58519482eb92debdf445f53b5db5ac154` |
 | `test/data/paml/codeml/models/results7-8.txt` | BioRuby BSDL option for the file; the same sequences under models M7 and M8, same data note. Same required notice files. | `spec/fixtures/paml/bioruby/results7-8.txt` | `37d4a57c457c55ac5e09b585c7020cdbb79a765833e85b41674c26aea9032f01` |
 | `test/data/meme/mast.out` | BioRuby BSDL option for the file; a MAST 4 hit list naming eleven PDB chains by NCBI identifier (for example `gi\|33357914\|pdb\|1P85\|M`), with motif numbers, positions, and p-values but no sequence. Same required notice files. | `spec/fixtures/meme/bioruby/mast.out` | `0b4335e26f7f1e3558443ed2d6c96e3f1403bda23599b41bfc54d403ad674222` |
+| `test/data/HMMER/hmmpfam.out` | BioRuby BSDL option for the file; a HMMER 2.3.2 `hmmpfam` report of UniProtKB/Swiss-Prot 104K_THEPA against Pfam (model PF04385.4), printing four fragments of that sequence and the Pfam consensus. UniProtKB data is CC BY 4.0 and Pfam CC0; re-check the attribution needed for the printed fragments at release review. Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/hmmer/bioruby/hmmpfam.out` | `e832f4b86eebeb3d956ca1ecef073986f108f22553916975a061b49d61c55c02` |
+| `test/data/HMMER/hmmsearch.out` | BioRuby BSDL option; a HMMER 2.2g `hmmsearch` of HMMER's `7tm_1` demonstration model against UniProtKB/Swiss-Prot P08908 (5H1A_HUMAN), printing that sequence's aligned region; same data note. Same required notice files. | `spec/fixtures/hmmer/bioruby/hmmsearch.out` | `575ce8e79d16903c9cf7670748e88bad399066ef5b9bb35f93cb36298d76b8f9` |
+| `test/data/clustalw/example1.aln` | BioRuby BSDL option; a ClustalW 2.0.9 alignment of a query and four proteins named by NCBI identifiers (sp P10425, sp P25910, gi 2984094, pir S25844). Re-check the data rights of the sequences at release review. Same required notice files. | `spec/fixtures/clustalw/bioruby/example1.aln` | `c42d8d3ae4600eb9450f98e211f9325b84af2580cc486f333b59bfa75c28bff5` |
+| `test/data/clustalw/example1-seqnos.aln` | BioRuby BSDL option; the same alignment with residue counts (`-seqnos=on`), same data note. Same required notice files. | `spec/fixtures/clustalw/bioruby/example1-seqnos.aln` | `b9bf2f48dee39221526a9a27260ceb4e8f04f5be561a2512d395096f7106211c` |
+| `test/data/gcg/pileup-aa.msf` | BioRuby BSDL option; a GCG PileUp MSF alignment of six proteins named by GenBank gi numbers (`xx_3183087` and so on, NCBI). Re-check the data rights of the sequences at release review. Same required notice files. | `spec/fixtures/gcg/bioruby/pileup-aa.msf` | `94a8f78752867af033bc76e9541f8a8a1e5ad2c52030364c6655bb3a8f1b7cb8` |
+| `test/data/sim4/simple-A4.sim4` | BioRuby BSDL option; a sim4 `A=4` alignment of two sample sequences (`sample10-1.fst`, `sample10-2.fst`) whose origin the file does not give; re-check at release review. Same required notice files. | `spec/fixtures/sim4/bioruby/simple-A4.sim4` | `ab1a4c389192697f64269ca4af532edd7ee94977ef0ca5c64694bef727bb6768` |
+| `test/data/sim4/simple2-A4.sim4` | BioRuby BSDL option; the same sequences with two more cDNA bases, same data note. Same required notice files. | `spec/fixtures/sim4/bioruby/simple2-A4.sim4` | `dce2c8000b726b2ead80fae52e4765da3572e174534e691e919d38d9787fd301` |
+| `test/data/sim4/complement-A4.sim4` | BioRuby BSDL option; a complement-strand sim4 `A=4` alignment of two further sample sequences, same data note. Same required notice files. | `spec/fixtures/sim4/bioruby/complement-A4.sim4` | `49975dc65d349b605448e7248be76ae2f91fcab52bc9ae14e45d202bfa21f244` |
+| `test/data/bl2seq/cd8a_cd8b_blastp.bl2seq` | BioRuby BSDL option; a legacy `bl2seq` blastp report of UniProtKB/Swiss-Prot CD8A_HUMAN (P01732) against CD8B_HUMAN (P10966), printing an aligned fragment of each; same data note as the HMMER reports. Same required notice files. | `spec/fixtures/blast/bioruby/cd8a_cd8b_blastp.bl2seq` | `bacf6a696044c0751edd37d72025326ac19417e39f76139e1ac568d54c098e2f` |
+| `test/data/bl2seq/cd8a_p53_e-5blastp.bl2seq` | BioRuby BSDL option; the same query against P53 with `-e 1e-5`, no alignment printed. Same required notice files. | `spec/fixtures/blast/bioruby/cd8a_p53_e-5blastp.bl2seq` | `7f6e883493ac3be2114dfe4794e4a324bb67e7e9064c211bed60a6527c783b33` |
+| `test/data/rpsblast/misc.rpsblast` | BioRuby BSDL option; an RPS-BLAST 2.2.18 report of three queries (a test sequence, a random sequence, and GenBank AAD49229.2) against Pfam 22.0 via CDD, printing Pfam family descriptions (CC0) and aligned fragments. Re-check the data rights of the queries at release review. Same required notice files. | `spec/fixtures/blast/bioruby/misc.rpsblast` | `9e44883a6a78e25db6da697431f3d64a6844cc4fd05d39e2bc2eca7b4cf428c4` |
 | `test/data/litdb/1717226.litdb` | BioRuby BSDL option for the file; a LITDB citation of Boyd et al. (1991) *Gene* 103:45-52 (title, journal, keywords, authors; no abstract). Same required notice files via [`NOTICE`](../NOTICE). | `spec/fixtures/litdb/1717226.litdb` | `dcacd8b0a50aa28d404086920e9f9caab8beb064499540015ffb2d9ee6209c98` |
 | `test/data/sanger_chromatogram/test_chromatogram_abif.ab1` | BioRuby BSDL option for the file (not a `LEGAL` exception); an ABI 3730 trace (sample `3276528`) of a 428-base read, contributed with the readers in 2009. Its biological origin is not documented; re-check its data rights at release review. Same required notice files. | `spec/fixtures/sanger_chromatogram/test_chromatogram_abif.ab1` | `8dcd2b30c70cc4ca455868b9f0df5dc588c54ff0be00066810c11442acd6effc` |
 | `test/data/sanger_chromatogram/test_chromatogram_scf_v2.scf` | BioRuby BSDL option; the same trace converted to SCF version 2, same data note. Same required notice files. | `spec/fixtures/sanger_chromatogram/test_chromatogram_scf_v2.scf` | `bc906663f3e6051bad5bd77d351c855991ce7dd4f68ba59909245aafe918153e` |
@@ -919,7 +987,8 @@ upstream record.
 5. Verify each destination against its recorded checksum (`sha256sum
    spec/fixtures/fasta/* spec/fixtures/ncbi/* spec/fixtures/fastq/* spec/fixtures/genbank/* spec/fixtures/embl/* spec/fixtures/uniprot/*
    spec/fixtures/blast/bioruby/* spec/fixtures/paml/bioruby/* spec/fixtures/meme/bioruby/* spec/fixtures/litdb/*
-   spec/fixtures/sanger_chromatogram/* spec/fixtures/pdb/*` for the current set). Add the upstream test case to
+   spec/fixtures/sanger_chromatogram/* spec/fixtures/pdb/* spec/fixtures/hmmer/bioruby/*
+   spec/fixtures/clustalw/bioruby/* spec/fixtures/gcg/bioruby/* spec/fixtures/sim4/bioruby/*` for the current set). Add the upstream test case to
    the [coverage table](coverage.md) with `passed`, `adapted`,
    `unsupported`, or `deferred` and a reason. Add Crystal boundary specs as the
    relevant parser or writer is implemented. Keep network specs tagged

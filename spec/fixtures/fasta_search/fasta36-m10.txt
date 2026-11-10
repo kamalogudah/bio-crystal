@@ -1,0 +1,116 @@
+# fasta36 -q -H -m 10 query.aa invented.fa
+FASTA searches a protein or DNA sequence data bank
+ version 36.3.8i May, 2023
+Please cite:
+ W.R. Pearson & D.J. Lipman PNAS (1988) 85:2444-2448
+
+Query: query.aa
+  1>>>q1 invented query protein - 60 aa
+Library: invented.fa
+      262 residues in     3 sequences
+
+The best scores are:                                      opt bits E(3)
+h1 first invented hit                              (  62)  300 72.1 1.2e-17
+h2 second invented hit                             ( 120)  120 33.9 0.0021
+
+>>>q1, 60 aa vs invented.fa library
+; pg_name: fasta36
+; pg_ver: 36.3.8i
+; pg_argv: fasta36 -q -H -m 10 query.aa invented.fa
+; pg_name_alg: FASTA
+; pg_ver_rel: 3.8 Nov 2011
+; pg_matrix: BL50 (15:-5)
+; pg_gap-pen: -10 -2
+; pg_ktup: 2
+; pg_optcut: 24
+; pg_cgap: 36
+; mp_extrap: 60000 3
+; mp_stats: (shuffled [500]) MLE statistics: Lambda= 0.1720;  K=0.03321
+>>h1 first invented hit
+; fa_frame: f
+; fa_initn: 300
+; fa_init1: 300
+; fa_opt: 300
+; fa_z-score: 356.2
+; fa_bits: 72.1
+; fa_expect: 1.2e-17
+; sw_score: 300
+; sw_ident: 0.967
+; sw_sim: 0.983
+; sw_overlap: 60
+>q1 ..
+; sq_len: 60
+; sq_offset: 1
+; sq_type: p
+; al_start: 1
+; al_stop: 60
+; al_display_start: 1
+MKVLAAGIVALLLAAGCSSHHHHHHWDEKQRSTNPLLGVYAAKMTEELRQAFDGKPVSLW
+>h1 ..
+; sq_len: 62
+; sq_offset: 1
+; sq_type: p
+; al_start: 3
+; al_stop: 62
+; al_display_start: 3
+MKVLAAGIVSLLLAAGCSSHHHHHHWDEKQRSTNPLLGVYGAKMTEELRQAFDGKPVSLW
+; al_cons:
+:::::::::.:::::::::::::::::::::::::::::: :::::::::::::::::::
+>>h2 second invented hit
+; fa_frame: f
+; fa_initn: 98
+; fa_init1: 80
+; fa_opt: 120
+; fa_z-score: 150.4
+; fa_bits: 33.9
+; fa_expect: 0.0021
+; sw_score: 120
+; sw_ident: 0.880
+; sw_sim: 1.000
+; sw_overlap: 27
+>q1 ..
+; sq_len: 60
+; sq_offset: 1
+; sq_type: p
+; al_start: 1
+; al_stop: 25
+; al_display_start: 1
+MKVLAAGIVALLLAAG--CSSHHHHHH
+>h2 ..
+; sq_len: 120
+; sq_offset: 1
+; sq_type: p
+; al_start: 11
+; al_stop: 37
+; al_display_start: 11
+MKVIAAGLVALLLSAGPPCSSHHHHHH
+; al_cons:
+:::.:::.:::::.::  :::::::::
+>>><<<
+  2>>>q2 invented query without hits - 12 aa
+Library: invented.fa
+      262 residues in     3 sequences
+
+!! No sequences with E() < 10
+
+>>>q2, 12 aa vs invented.fa library
+; pg_name: fasta36
+; pg_ver: 36.3.8i
+; pg_argv: fasta36 -q -H -m 10 query.aa invented.fa
+; pg_name_alg: FASTA
+; pg_ver_rel: 3.8 Nov 2011
+; pg_matrix: BL50 (15:-5)
+; pg_gap-pen: -10 -2
+; pg_ktup: 2
+; pg_optcut: 24
+; pg_cgap: 36
+>>><<<
+
+
+72 residues in 2 query   sequences
+262 residues in 3 library sequences
+ Tcomplib [36.3.8i May, 2023] (4 proc in memory [0G])
+ start: Mon Nov  9 09:00:00 2026 done: Mon Nov  9 09:00:00 2026
+ Total Scan time:  0.010 Total Display time:  0.000
+
+Function used was FASTA [36.3.8i May, 2023]

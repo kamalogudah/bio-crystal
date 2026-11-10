@@ -1,6 +1,9 @@
 require "./blast/report"
 require "./blast/reader"
 require "./blast/text"
+require "./blast/wublast"
+require "./blast/rpsblast"
+require "./blast/bl2seq"
 require "./blast/tabular"
 require "./blast/runner"
 

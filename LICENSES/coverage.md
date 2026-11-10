@@ -16,7 +16,7 @@ subformats that are not ported, are collected in
 
 This table is the audit entry point. `Crystal examples` is the number of
 examples each module's spec files contribute to `crystal spec --tag '~network'`
-(2,525 in total). Reproduce the counts with:
+(2,662 in total). Reproduce the counts with:
 
 ```sh
 crystal spec --tag '~network' --junit_output=./junit   # one XML per run
@@ -80,11 +80,19 @@ Status vocabulary (see `plan.md` §4):
 | 3 (0.4.0) | TRANSFAC | (no upstream test; `test_autodetection.rb` `test_transfac`) | `Bio::TRANSFAC` and `::MATRIX`, `::SITE`, `::FACTOR`, `::CELL`, `::CLASS`, `::GENE` | 11 | ported | Parser only, on invented entries (TRANSFAC data is licensed); typed matrix; `.auto` picks the class. [below](#transfac) |
 | 3 (0.4.0) | FANTOM | `test/unit/bio/db/test_fantom.rb` | — | 0 | skipped | Planned skip: the FANTOM DB web service it queries is gone. [below](#fantom) |
 | 3 (0.4.0) | Trees and Newick | `test/unit/bio/test_tree.rb`, `test/unit/bio/db/test_newick.rb` | `Bio::Tree`, `Tree::Node`, `Tree::Edge`, `Bio::Newick::Reader/Writer`, `Bio::Newick.parse` | 145 | adapted (partial) | Immutable rooted tree; reshaping returns a new tree; Nexus is deferred. [below](#trees-and-newick) |
-| 4 (0.5.0) | Multiple alignments | `test/unit/bio/test_alignment.rb` | `Bio::Alignment`, `Alignment::Row`, `::Site`, `::Names`, `::Format` | 157 | adapted (partial) | Immutable alignment; `!` mutators become new values; readers are deferred. [below](#alignments) |
+| 4 (0.5.0) | Multiple alignments | `test/unit/bio/test_alignment.rb` | `Bio::Alignment`, `Alignment::Row`, `::Site`, `::Names`, `::Format` | 157 | adapted (partial) | Immutable alignment; `!` mutators become new values; readers are Phase 5 (below). [below](#alignments) |
 | 4 (0.5.0) | Pathways | `test/unit/bio/test_pathway.rb` | `Bio::Pathway`, `Bio::Relation` | 40 | adapted (partial) | Immutable typed graph; deterministic orders; `label` subgraphs unsupported; maximal cliques new. [below](#pathways-and-restriction-enzymes) |
 | 4 (0.5.0) | Restriction enzymes | `test/unit/bio/util/test_restriction_enzyme.rb`, `test/unit/bio/util/restriction_enzyme/**/test_*.rb` | `Bio::RestrictionEnzyme`, `::DoubleStranded`, `::SingleStrand`, `::Analysis`, `::SequenceRange`, `::CalculatedCuts`, `::Fragments` | 98 | adapted (partial) | Enzymes from a local `Bio::REBASE`; reverse-strand sites cut; global cut symbol unsupported; internal integer lists replaced. [below](#pathways-and-restriction-enzymes) |
 | 5 (0.6.0) | External programs | `test/unit/bio/test_command.rb`, `test/functional/bio/test_command.rb`, `test/network/bio/test_command.rb` | `Bio::Command`, `Command::Result`, `Command::Input`, `Bio::CommandError` | 43 | adapted (partial) | Argument arrays, never a shell; no shell-escaping, temp-dir, or HTTP helpers. [below](#external-programs) |
-| 5 (0.6.0) | BLAST | `test/unit/bio/appl/blast/test_report.rb`, `test_blast.rb`, `test_ncbioptions.rb`, `test_rpsblast.rb`, `bl2seq/test_report.rb`, network tests | `Bio::Blast`, `Blast::Report`, `::Iteration`, `::Hit`, `::Hsp`, `::Reader`, `::TextReader`, `::TabularReader`, `::XMLReader`, `::Runner` | 110 | adapted (partial) | One model per layout; BLAST+ `Runner` replaces `blastall`; RPS-BLAST, bl2seq, remote, and WU-BLAST deferred/skipped. [below](#blast) |
+| 5 (0.6.0) | BLAST | `test/unit/bio/appl/blast/test_report.rb`, `test_blast.rb`, `test_ncbioptions.rb`, network tests | `Bio::Blast`, `Blast::Report`, `::Iteration`, `::Hit`, `::Hsp`, `::Reader`, `::TextReader`, `::TabularReader`, `::XMLReader`, `::Runner` | 110 | adapted (partial) | One model per layout; BLAST+ `Runner` replaces `blastall`; remote deferred. [below](#blast) |
+| 5 (0.6.0) | RPS-BLAST, bl2seq, WU-BLAST | `test/unit/bio/appl/blast/test_rpsblast.rb`, `bl2seq/test_report.rb` (WU-BLAST: no upstream test) | `Bio::Blast::RPSBlast`, `::Bl2seq`, `::WUBlastReader`, `Format::WUBlast`, `Hsp#pvalue`/`#sum_n` | 19 | adapted (partial) | Extensions of the BLAST model; splitter internals replaced; WU-BLAST parser-only. [below](#secondary-search-and-alignment-reports) |
+| 5 (0.6.0) | HMMER 2 | `test/unit/bio/appl/hmmer/test_report.rb` | `Bio::HMMER`, `HMMER::Report`, `::Hit`, `::Hsp`, `::TopHits`, `::Runner` | 26 | adapted (partial) | Typed fields replace hashes; `target_def`, `append_hsp`, constant frames not kept. [below](#secondary-search-and-alignment-reports) |
+| 5 (0.6.0) | FASTA `-m 10` | `test/unit/bio/appl/test_fasta.rb` | `Bio::Fasta::Report`, `::Report::Hit`, `::Report::Side`, `Bio::Fasta::Runner` | 12 | adapted (partial) | Original `-m 10` fixture; option strings and GenomeNet unsupported. [below](#secondary-search-and-alignment-reports) |
+| 5 (0.6.0) | Alignment readers and factories | `test/unit/bio/appl/clustalw/test_report.rb`, `mafft/test_report.rb` | `Bio::ClustalW::Report`, `Bio::Alignment::MultiFastaFormat`, `Bio::Alignment::Factory`, `Bio::ClustalW`, `Bio::MAFFT`, `::Report`, `Bio::Muscle`, `Bio::Probcons`, `Bio::Tcoffee` | 23 | adapted | Strict readers; factories on `Bio::Command` with reserved options. [below](#secondary-search-and-alignment-reports) |
+| 5 (0.6.0) | GCG MSF and sequences | `test/unit/bio/appl/gcg/test_msf.rb` (GCG sequences: no upstream test) | `Bio::GCG::Msf`, `Bio::GCG::Seq`, `Bio::GCG.checksum` | 11 | adapted | Strict readers; checksums reported, not enforced; `to_gcg` byte-identical to BioRuby. [below](#secondary-search-and-alignment-reports) |
+| 5 (0.6.0) | BLAT (PSL) | (no upstream test) | `Bio::Blat::Report`, `::Hit`, `::Block`, `::SeqDesc` | 9 | ported | Original PSL fixtures; zero-based block spans; UCSC scoring. [below](#secondary-search-and-alignment-reports) |
+| 5 (0.6.0) | sim4 | `test/unit/bio/appl/sim4/test_report.rb` | `Bio::Sim4::Report`, `::Hit`, `::SegmentPair`, `::Segment`, `::SeqDesc`, `::Runner` | 14 | adapted | `nil` for missing positions (BioRuby `0`); `Float64` identities. [below](#secondary-search-and-alignment-reports) |
+| 5 (0.6.0) | Spidey | (no upstream test) | `Bio::Spidey::Report`, `::Hit`, `::SegmentPair`, `::Segment`, `::SeqDesc` | 7 | ported | Original fixture; parser-only (Spidey is retired). [below](#secondary-search-and-alignment-reports) |
 | 5 (0.7.0) | PAML | `test_codeml.rb`, `codeml/test_rates.rb`, `codeml/test_report.rb`, `test_report_single.rb` | `Bio::PAML::Control`, `::Codeml`, `::Baseml`, `::Yn00`, `::Rates`, `::Report`, `::Model`, sites | 63 | adapted | Typed values and checked control files; baseml and yn00 reports are new. [below](#paml) |
 | 5 (0.7.0) | PHYLIP | (no upstream test) | `Bio::Phylip::PhylipFormat`, `::AlignmentReader`, `::DistanceMatrix`, `::DistanceMatrixReader` | 23 | ported | No upstream tests; checked against PHYLIP 3.697 output. [below](#phylip) |
 | 5 (0.7.0) | MEME and MAST | `meme/test_motif.rb`, `mast/test_report.rb`, `test_mast.rb` | `Bio::Meme::MotifFile`, `::Motif`, `::Site`, `::Mast`, `::Mast::Report`, `::Mast::Hit` | 26 | adapted | `Bio::Meme::Motif` is a MEME motif (BioRuby's was a MAST hit); MEME reader is new. [below](#meme-and-mast) |
@@ -93,9 +101,9 @@ Status vocabulary (see `plan.md` §4):
 | 6 (0.8.0) | PubMed and MEDLINE | `test/network/bio/io/test_pubmed.rb`, `test/unit/bio/db/test_medline.rb` | `Bio::PubMed`, `Bio::MEDLINE`, `Bio::MEDLINE::Reader` | 32 | adapted (partial) | Deprecated `search`/`query`/`pmfetch` and class-method forms are unsupported. [below](#ncbi-e-utilities-pubmed-and-medline) |
 | 6 (0.8.0) | Flat-file index | (no upstream test) | `Bio::FlatFileIndex` | 37 | ported | OBDA `flat/1` read/write; Berkeley DB backend skipped. [below](#flat-file-index) |
 | All | Benchmarks and provenance | (no upstream benchmark or test) | `bench/`, `spec/fixture_provenance_spec.cr` | 20 | ported | Original corpus generators and provenance checks. [below](#benchmarks) |
-| All | Selective requires | (no upstream test) | `bio-crystal/<module>` entry points | 64 | ported | Each module compiles with only its own `require`. |
+| All | Selective requires | (no upstream test) | `bio-crystal/<module>` entry points | 77 | ported | Each module compiles with only its own `require`. |
 | All | Package and spec helpers | (no upstream test) | `Bio`, `Bio::VERSION`, `spec/spec_helper.cr` | 12 | ported | Version/re-exports and the helper suite. |
-| | **Total** | | | **2,525** | 0 failures, 1 pending | Pending: local-BLAST+ example, off by default. |
+| | **Total** | | | **2,662** | 0 failures, 1 pending | Pending: local-BLAST+ example, off by default. |
 
 ## FASTA
 
@@ -1002,7 +1010,7 @@ alignment instead, and BioRuby's `nil` for "nothing changed" becomes an equal al
 | Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
 | --- | --- | --- | --- |
 | `test/unit/bio/test_alignment.rb` | `PropertyMethods`, `Site`, `EnumerableExtension`, `Output` name helpers, `OriginalAlignment` | adapted (partial) | [`bioruby_spec.cr`](../spec/bio/alignment/bioruby_spec.cr); per-case status below. |
-| `test/unit/bio/appl/mafft/test_report.rb` | `Bio::Alignment::MultiFastaFormat` via MAFFT reports | deferred | Alignment *readers* and the MAFFT report are Phase 5 (`appl/mafft`). |
+| `test/unit/bio/appl/mafft/test_report.rb` | `Bio::Alignment::MultiFastaFormat` via MAFFT reports | adapted | See [below](#secondary-search-and-alignment-reports). |
 
 ### `test_alignment.rb` cases
 
@@ -1031,7 +1039,7 @@ BioRuby's `OriginalAlignment` mutators (`store`, `<<`, `shift`, `unshift`, `dele
 `purge`, `compact`, `isolate`, `rehash`, `replace_slice`), its readers (`readfiles`,
 `do_align`, `FactoryTemplate`), and `to_fasta_array`/`to_fastaformat_array` have no tests at
 the pinned commit. The mutators are unsupported (build a new alignment with `copy_with`);
-readers and factories are Phase 5.
+readers and factories are in [Phase 5](#secondary-search-and-alignment-reports).
 
 ### Writer coverage
 
@@ -1213,8 +1221,8 @@ and one example tagged `blast` searches with a local BLAST+ when `blastp` is on 
 | `test/unit/bio/appl/blast/test_report.rb` | `Bio::Blast::Report` (XML, tabular), `Bio::Blast::Default::Report` (text): report, iteration, hit, HSP | adapted | [`bioruby_spec.cr`](../spec/bio/blast/bioruby_spec.cr); per-case status [below](#test_reportrb). |
 | `test/unit/bio/appl/test_blast.rb` | `Bio::Blast.reports`, `reports_xml`; the `blastall` factory | adapted (partial) | `reports` in [`bioruby_spec.cr`](../spec/bio/blast/bioruby_spec.cr); the factory as `Bio::Blast::Runner`; per-case status [below](#test_blastrb). |
 | `test/unit/bio/appl/blast/test_ncbioptions.rb` | `Bio::Blast::NCBIOptions`: parsing and normalizing legacy option strings | unsupported | The runner takes an argument array and never splits a string; options it sets itself are rejected ([`runner_spec.cr`](../spec/bio/blast/runner_spec.cr) "arguments"). |
-| `test/unit/bio/appl/blast/test_rpsblast.rb` | RPS-BLAST text reports | deferred | `appl/blast/rpsblast.rb` is its own `plan.md` 0.6.0 item. `Runner` accepts `rpsblast` and `rpstblastn`, whose BLAST+ XML and tabular reports these readers read. |
-| `test/unit/bio/appl/bl2seq/test_report.rb` | Legacy `bl2seq` reports | deferred | Its own `plan.md` 0.6.0 item. BLAST+ replaced `bl2seq` with `-subject`, which `Runner.new(program, subject: path)` passes. |
+| `test/unit/bio/appl/blast/test_rpsblast.rb` | RPS-BLAST text reports | adapted (partial) | `Bio::Blast::RPSBlast`; see [below](#secondary-search-and-alignment-reports). `Runner` also runs `rpsblast` and `rpstblastn`. |
+| `test/unit/bio/appl/bl2seq/test_report.rb` | Legacy `bl2seq` reports | adapted | `Bio::Blast::Bl2seq`; see [below](#secondary-search-and-alignment-reports). BLAST+ replaced `bl2seq` with `-subject`, which `Runner.new(program, subject: path)` passes. |
 | `test/network/bio/appl/test_blast.rb` | Searches through GenomeNet | unsupported | Needs the GenomeNet BLAST service (`appl/blast/genomenet.rb`), planned only if it is still live. |
 | `test/network/bio/appl/blast/test_remote.rb` | Remote database lists (`Bio::Blast::Remote`) | deferred | Remote BLAST (NCBI URL API) is its own `plan.md` 0.6.0 item; local BLAST+ already searches remotely with `options: ["-remote"]`. |
 | `test/unit/bio/io/flatfile/test_autodetection.rb` (`test_blast`, `test_blastxml`) | Detecting BLAST text and XML | adapted | `Bio::Blast.detect` ([`blast_spec.cr`](../spec/bio/blast_spec.cr) ".detect"); `2.2.15.blastp.m7` is not imported, so `b0002.faa.m7`, `blastp-multi.m7`, and original XML stand in. BLAST is not registered with `Bio::FormatDetector`, since its reports are not `Bio::DB` entries. |
@@ -1281,6 +1289,72 @@ after success, a missing program, and a timeout
 [`selective_require_spec.cr`](../spec/selective_require_spec.cr) compiles `bio-crystal/bio/blast`
 and `bio-crystal/bio/blast/xml` on their own and checks that `require "bio-crystal"` leaves the
 XML reader, and libxml2, out.
+
+## Secondary search and alignment reports
+
+Issue #36 (`plan.md` Phase 5, optional 0.6.0 coverage). Read at the pinned BioRuby commit; no test
+source copied. The cases are restated on BioRuby's fixtures where it has them (HMMER, ClustalW,
+MSF, sim4, bl2seq, RPS-BLAST; imported as recorded in [`provenance.md`](provenance.md)) and on
+original fixtures otherwise (FASTA `-m 10`, BLAT, Spidey, WU-BLAST, aligned FASTA, MUSCLE and
+T-Coffee `.aln`). Every parser reads saved text and needs no program installed. Runners use
+`Bio::Command` argument arrays and are checked against
+[`fake_report.sh`](../spec/support/command/fake_report.sh) and
+[`fake_aligner.sh`](../spec/support/command/fake_aligner.sh); WU-BLAST and Spidey, which are
+discontinued, are parser-only. Each model documents its coordinate convention (one-based closed
+as the program prints it, plus zero-based `Bio::Span`s), and fields a report does not give are
+`nil`.
+
+| Upstream BioRuby test path | Scope | Status | Reason / Crystal coverage |
+| --- | --- | --- | --- |
+| `test/unit/bio/appl/hmmer/test_report.rb` | `Bio::HMMER::Report` (hmmpfam, hmmsearch), `Hit`, `Hsp` | adapted (partial) | [`hmmer_spec.cr`](../spec/bio/hmmer_spec.cr); per-case status below. |
+| `test/unit/bio/appl/test_fasta.rb` | `Bio::Fasta` factory | adapted (partial) | `Bio::Fasta::Runner` in [`fasta_search_spec.cr`](../spec/bio/fasta_search_spec.cr); the `-m 10` report has no upstream test. |
+| `test/unit/bio/appl/clustalw/test_report.rb` | `Bio::ClustalW::Report` | adapted | [`readers_spec.cr`](../spec/bio/alignment/readers_spec.cr). |
+| `test/unit/bio/appl/mafft/test_report.rb` | `Bio::Alignment::MultiFastaFormat` | adapted | [`readers_spec.cr`](../spec/bio/alignment/readers_spec.cr), restated with original sequences. |
+| `test/unit/bio/appl/gcg/test_msf.rb` | `Bio::GCG::Msf` | adapted | [`gcg_spec.cr`](../spec/bio/gcg_spec.cr). |
+| `test/unit/bio/appl/sim4/test_report.rb` | `Bio::Sim4::Report` and its parts | adapted | [`sim4_spec.cr`](../spec/bio/sim4_spec.cr). |
+| `test/unit/bio/appl/blast/test_rpsblast.rb` | RPS-BLAST reports and splitter | adapted (partial) | [`extensions_spec.cr`](../spec/bio/blast/extensions_spec.cr). |
+| `test/unit/bio/appl/bl2seq/test_report.rb` | Legacy bl2seq reports | adapted | [`extensions_spec.cr`](../spec/bio/blast/extensions_spec.cr). |
+| (none) | WU-BLAST, BLAT, Spidey, GCG sequences, MUSCLE/ProbCons/T-Coffee factories | ported | No upstream tests; original fixtures and boundary specs below. |
+
+### Per-case status
+
+| Test case(s) | Status | Reason / Crystal coverage |
+| --- | --- | --- |
+| `TestHMMERReportClassMethods`, `TestHMMERReportConstants` | adapted / unsupported | `Bio::HMMER.reports` returns one report per query. `RS`/`DELIMITER` are FlatFile splitter constants with no equivalent. |
+| `TestHMMERReportHmmpfam` (`program`, `parameter`, `query_info`, hits, `each*`, the nil hmmsearch sections) | adapted | Typed fields: `program_name`, `version`, `copyright`, `license`, `parameters`, `query_name`, `accession`, `description` (`[none]` is `nil`). |
+| `TestHMMERReportHit` (accession, ids, description, scores, `num`, `each*`) | adapted | `name` serves `accession`/`hit_id`/`target_id`/`entry_id`; `num` is `domain_count`. |
+| `TestHMMERReportHit#test_target_def`, `#test_append_hsp` | unsupported | `"<4> ..."` is not kept; hits are immutable. |
+| `TestHMMERReportHsp` (domain, positions, ends, scores, sequences, `csline`, `rfline`) | adapted | `seq_from`/`hmm_to`… plus spans; `query_*`/`target_*` aliases are not kept (they swap between hmmpfam and hmmsearch; see `Report#query_is_model?`). |
+| `TestHMMERReportHsp#test_query_frame`, `#test_target_frame` | unsupported | Always `1` in BioRuby; HMMER 2 does not search translated sequences. |
+| `TestHMMERReportHmmsearch` (histogram, statistical detail, totals, top hits) | adapted | `statistical_detail` values are `Float64`; summaries are `TopHits` records. |
+| `TestFastaInitialize`, `TestFasta#test_program`, `test_db`, `test_options`, `test_option` | adapted | `Runner.new(program, library, options:)` and `#command`; options are arrays. |
+| `TestFastaInitialize#test_option_backward_compatibility`, `TestFasta#test_server`, `test_ktup`, `test_matrix`, `test_output`, `test_format*`, setters | unsupported | No option strings, mutable factory state, or GenomeNet server; the runner always asks for `-m 10`. |
+| `TestFastaQuery` | no upstream assertions | Empty upstream; the runner spec runs a recorded report. |
+| `TestClustalWReport*` (header, sequences, consensus, match line; with alphabet; `-seqnos`) | adapted | `alphabet:` replaces the `"PROTEIN"` argument; residue counts are checked. |
+| `TestAlignmentMultiFastaFormat` | adapted | `entries` are `{name, residues}`; the alphabet replaces `@seq_method`. |
+| `TestGCGMsf` (all) | adapted | `description` keeps its line breaks as BioRuby does. |
+| `TestSim4Report*`, `TestSim4ReportHit*`, `SegmentPair*_exon`, `_intron*`, `SeqDesc`, `Segment` | adapted, with differences | Missing positions are `nil` (BioRuby `0`); `percent_identity` is `Float64` (BioRuby `"94"`); `Segment` is a record. |
+| `TestRPSBlastSplitter` | unsupported | Byte offsets and SHA-1s of BioRuby's splitter chunks; the streaming reader keeps the header per report instead. |
+| `TestRPSBlastReport`, `...Hit`, `...HSP` | adapted | Same values; `version_number` and `version_date` are new `Report` methods. |
+| `TestBl2seqReport*` | adapted, with a difference | Header methods return `nil` instead of being undefined. |
+
+### Boundary specs
+
+Each module has original boundary specs: several queries per file and queries without hits
+(HMMER `[no hits above thresholds]`, FASTA `!! No sequences`, WU-BLAST `*** NONE ***`, Spidey
+`No alignment found.`, sim4 headers without exons); HMMER `CS`/`RF` rows, blank match rows, and
+domains without alignments; ClustalW blocks without conservation lines and T-Coffee/MUSCLE headers;
+MSF written by `MsfFormatter` read back; `to_gcg` output read back; PSL minus strands, translated
+`pslx` (three bases per residue on both target strands), and headerless files; sim4 complement
+hits and `A=0` exon lists; Spidey minus strands and intron flanks; FASTA reverse-complement
+matches; WU-BLAST `Sum P(N)`, summary rows without alignments, strand groups, and frames. Each
+malformed input raises `Bio::ParseError` with format and line: wrong column counts, bad numbers,
+out-of-order or out-of-range positions, block lists of the wrong length, names that differ
+between blocks, counts that disagree with the residues, and truncated sections. Runner specs check
+argument arrays (spaces and `;` stay literal), reserved options, the temporary input file and its
+removal, output read from standard output or the program's file, a failed exit with its standard
+error, and missing or unparsable output. [`selective_require_spec.cr`](../spec/selective_require_spec.cr)
+compiles each new module on its own.
 
 ## PAML
 

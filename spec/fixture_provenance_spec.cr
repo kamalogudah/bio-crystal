@@ -11,7 +11,8 @@ describe "release package provenance" do
     paths = rows.map(&.[1])
     paths.uniq.size.should eq(paths.size)
 
-    imported_dirs = %w[fasta fastq genbank embl uniprot ncbi eutils blast/bioruby paml/bioruby meme/bioruby litdb sanger_chromatogram pdb]
+    imported_dirs = %w[fasta fastq genbank embl uniprot ncbi eutils blast/bioruby paml/bioruby meme/bioruby litdb sanger_chromatogram pdb
+      hmmer/bioruby clustalw/bioruby gcg/bioruby sim4/bioruby]
     fixture_paths = imported_dirs.flat_map do |directory|
       Dir.glob(File.join(root, "spec", "fixtures", directory, "*"))
         .select { |path| File.file?(path) && !path.ends_with?("/record.sh") }
@@ -121,11 +122,12 @@ end
 describe "BLAST fixture provenance" do
   it "matches every BioRuby report to its row and checksum in LICENSES/provenance.md" do
     manifest = File.read(File.expand_path("../LICENSES/provenance.md", __DIR__))
-    rows = manifest.scan(%r{^\| `test/data/blast/([^`]+)` \|.*\| `spec/fixtures/blast/bioruby/\1` \| `([0-9a-f]{64})` \|$}m)
+    rows = manifest.scan(%r{^\| `test/data/(?:blast|bl2seq|rpsblast)/([^`]+)` \|.*\| `spec/fixtures/blast/bioruby/\1` \| `([0-9a-f]{64})` \|$}m)
       .to_h { |match| {match[1], match[2]} }
     files = Dir.children(File.join(FIXTURES_ROOT, "blast", "bioruby")).sort
 
-    files.should eq(["b0002.faa.m0", "b0002.faa.m7", "b0002.faa.m8", "blastp-multi.m7"])
+    files.should eq(["b0002.faa.m0", "b0002.faa.m7", "b0002.faa.m8", "blastp-multi.m7", "cd8a_cd8b_blastp.bl2seq",
+                     "cd8a_p53_e-5blastp.bl2seq", "misc.rpsblast"])
     rows.keys.sort!.should eq(files)
     files.each do |name|
       Digest::SHA256.hexdigest(File.read(fixture_path("blast", "bioruby", name))).should eq(rows[name])

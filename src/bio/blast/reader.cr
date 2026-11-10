@@ -60,6 +60,8 @@ module Bio::Blast
   #
   # * `Format::XML`: an XML declaration or `<BlastOutput>`, with
   #   `<BlastOutput` in *head* (BLAST XML2, `-outfmt 16`, does not match);
+  # * `Format::WUBlast`: a program line whose version names WashU, as
+  #   `BLASTP 2.0MP-WashU [04-May-2006]`;
   # * `Format::Text`: a first line naming the program and version, as
   #   `BLASTN 2.16.0+` or `BLASTP 2.2.10 [Oct-19-2004]`;
   # * `Format::Tabular`: a `# BLASTN 2.16.0+` comment, a first line with a
@@ -74,7 +76,9 @@ module Bio::Blast
       return text.includes?("<BlastOutput") ? Format::XML : nil
     end
     line = text.each_line.first
-    return Format::Text if PROGRAM_LINE.matches?(line)
+    if PROGRAM_LINE.matches?(line)
+      return line.includes?("WashU") ? Format::WUBlast : Format::Text
+    end
     return Format::Tabular if line.starts_with?('#') && PROGRAM_LINE.matches?(line.lchop('#').lstrip)
     return Format::Tabular if line.includes?('\t')
     nil
@@ -99,7 +103,7 @@ module Bio::Blast
     end
     buffer, closer = Reader.buffer(io, gzip, sync_close)
     format ||= detect(buffer.peek(FormatDetector::HEAD_SIZE)) ||
-               raise FormatDetectionError.new("Unknown BLAST report format (checked BLAST text, BLAST tabular, BLAST XML)")
+               raise FormatDetectionError.new("Unknown BLAST report format (checked BLAST text, WU-BLAST text, BLAST tabular, BLAST XML)")
     factory = @@factories[format]? ||
               raise ArgumentError.new("No reader for #{format.error_name}; require \"bio-crystal/bio/blast/#{format.to_s.downcase}\"")
     factory.call(buffer, closer, max_line_size.try(&.to_i64))

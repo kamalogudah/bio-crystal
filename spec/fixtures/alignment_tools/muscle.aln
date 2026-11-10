@@ -1,0 +1,12 @@
+MUSCLE (3.8) multiple sequence alignment
+
+
+seqA      MKVLAAGIV-
+seqB      MKVIAAG-VS
+seqC      MKVLAAGIVS
+          ***:***  .
+
+seqA      ALLLAAG
+seqB      ALLLAAG
+seqC      ALL-AAG
+

@@ -56,7 +56,7 @@ describe Bio::Blast do
       Bio::Blast.detect(%(<?xml version="1.0"?>\n<BlastXML2>\n).to_slice).should be_nil
       Bio::Blast.detect("Blast results\n".to_slice).should be_nil
       error = expect_raises(Bio::FormatDetectionError) { Bio::Blast.reports(">seq1\nACGT\n") }
-      error.message.should eq("Unknown BLAST report format (checked BLAST text, BLAST tabular, BLAST XML)")
+      error.message.should eq("Unknown BLAST report format (checked BLAST text, WU-BLAST text, BLAST tabular, BLAST XML)")
     end
   end
 

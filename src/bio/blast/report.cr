@@ -10,6 +10,8 @@ module Bio::Blast
     Tabular
     # NCBI BLAST XML, `-outfmt 5` (legacy `-m 7`). See `XMLReader`.
     XML
+    # WU-BLAST 2.0 (WashU) pairwise text. Parser only; see `WUBlastReader`.
+    WUBlast
 
     # The `Bio::ParseError#format` name of reports in this layout.
     def error_name : String
@@ -17,6 +19,7 @@ module Bio::Blast
       in Text    then "BLAST text"
       in Tabular then "BLAST tabular"
       in XML     then "BLAST XML"
+      in WUBlast then "WU-BLAST text"
       end
     end
   end
@@ -137,6 +140,11 @@ module Bio::Blast
     getter mismatch_count : Int32?
     # Alignment length in columns.
     getter align_len : Int32?
+    # WU-BLAST's P-value (`P =` or `Sum P(N) =`); `nil` in NCBI reports.
+    getter pvalue : Float64?
+    # WU-BLAST's `N` of `Sum P(N)`, the number of HSPs the P-value combines;
+    # `nil` for a single-HSP `P =` and in NCBI reports.
+    getter sum_n : Int32?
     # Score density (legacy XML).
     getter density : Int32?
     # PHI-BLAST pattern position (legacy XML).
@@ -154,6 +162,7 @@ module Bio::Blast
                    @score : Int32? = nil, @query_frame : Int32? = nil, @hit_frame : Int32? = nil,
                    @identity : Int32? = nil, @positive : Int32? = nil, @gaps : Int32? = nil,
                    @gap_opens : Int32? = nil, @mismatch_count : Int32? = nil, @align_len : Int32? = nil,
+                   @pvalue : Float64? = nil, @sum_n : Int32? = nil,
                    @density : Int32? = nil, @pattern_from : Int64? = nil, @pattern_to : Int64? = nil,
                    @qseq : String? = nil, @hseq : String? = nil, @midline : String? = nil,
                    percent_identity : Float64? = nil)
@@ -342,6 +351,18 @@ module Bio::Blast
     getter program : String?
     # Program and version, as `"BLASTP 2.16.0+"`.
     getter version : String?
+
+    # The version number of `version`, as `"2.16.0+"` or `"2.2.18"`.
+    def version_number : String?
+      @version.try { |version| version.split[1]? }
+    end
+
+    # The date in brackets after the version number, as `"Mar-02-2008"`
+    # in `"RPS-BLAST 2.2.18 [Mar-02-2008]"`, or `nil`.
+    def version_date : String?
+      @version.try { |version| version[/\A\S+\s+\S+\s+\[([^\]]+)\]/, 1]? }
+    end
+
     # The citation the report prints (XML keeps BLAST's `~` line marks).
     getter reference : String?
     # Database name.

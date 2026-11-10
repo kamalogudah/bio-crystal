@@ -233,6 +233,8 @@ private SELECTIVE_PROGRAMS = {
     Bio::Blast::TextReader.new(IO::Memory.new("")).to_a + Bio::Blast::TabularReader.new(IO::Memory.new("")).to_a
     Bio::Blast.detect(Bytes.empty).try(&.error_name)
     Bio::Blast::Runner.new("blastp", db: "nr", options: ["-evalue", "1e-5"], format: :text).command
+    Bio::Blast::RPSBlast.reports("").map(&.version_date) + Bio::Blast::Bl2seq.reports("").map(&.version_number)
+    Bio::Blast::WUBlastReader.new(IO::Memory.new("")).to_a.map { |report| report.hits.map(&.hsps.map(&.pvalue)) }
     CRYSTAL
   "bio-crystal/bio/blast/xml" => <<-CRYSTAL,
     Bio::Blast::XMLReader.new(IO::Memory.new("<BlastOutput></BlastOutput>")).to_a
@@ -368,6 +370,52 @@ private SELECTIVE_PROGRAMS = {
   "bio-crystal/bio/emboss" => <<-CRYSTAL,
     Bio::EMBOSS.command("seqret", ["-sequence", "a.fa"])
     Bio::EMBOSS::PairwiseReport.new("").alignments.map(&.span1) rescue nil
+    CRYSTAL
+  "bio-crystal/bio/hmmer" => <<-CRYSTAL,
+    Bio::HMMER.reports("").first.hits.map(&.hsps.map(&.seq_span)) rescue nil
+    Bio::HMMER::Runner.new("hmmpfam", "Pfam", "q.fa").command
+    CRYSTAL
+  "bio-crystal/bio/fasta_search" => <<-CRYSTAL,
+    Bio::Fasta::Report.parse("").first.hits.map(&.target.span) rescue nil
+    Bio::Fasta::Runner.new("fasta36", "db.fa").command("q.fa")
+    CRYSTAL
+  "bio-crystal/bio/alignment/multi_fasta" => <<-CRYSTAL,
+    Bio::Alignment::MultiFastaFormat.new(">a\nAC\n").alignment.consensus_string
+    CRYSTAL
+  "bio-crystal/bio/alignment/factory" => <<-CRYSTAL,
+    Bio::ClustalW::Report.new("CLUSTAL\n\na AC\n").match_line
+    Bio::ClustalW.new.command("in.fa", "out.aln")
+    CRYSTAL
+  "bio-crystal/bio/clustalw" => <<-CRYSTAL,
+    Bio::ClustalW::Report.new("CLUSTAL\n\na AC\n").alignment.names
+    Bio::ClustalW.new(["-type=protein"]).query(">a\nAC\n") rescue nil
+    CRYSTAL
+  "bio-crystal/bio/mafft" => <<-CRYSTAL,
+    Bio::MAFFT::Report.new(">a\nAC\n").alignment.size
+    Bio::MAFFT.new(["--auto"]).command("in.fa", "out.fa")
+    CRYSTAL
+  "bio-crystal/bio/muscle" => <<-CRYSTAL,
+    Bio::Muscle.new(legacy: true).command("in.fa", "out.fa")
+    CRYSTAL
+  "bio-crystal/bio/probcons" => <<-CRYSTAL,
+    Bio::Probcons.new.command("in.fa", "out.fa")
+    CRYSTAL
+  "bio-crystal/bio/tcoffee" => <<-CRYSTAL,
+    Bio::Tcoffee.new.align(">a\nAC\n") rescue nil
+    CRYSTAL
+  "bio-crystal/bio/gcg" => <<-CRYSTAL,
+    Bio::GCG::Msf.new("").alignment rescue nil
+    Bio::GCG::Seq.new(Bio::GCG::Seq.to_gcg(entry_id: "x", seq: "AC", seq_type: "N", date: "d")).naseq
+    CRYSTAL
+  "bio-crystal/bio/blat" => <<-CRYSTAL,
+    Bio::Blat::Report.new("").queries.map { |name, hits| {name, hits.map(&.blocks.map(&.target_span))} }
+    CRYSTAL
+  "bio-crystal/bio/sim4" => <<-CRYSTAL,
+    Bio::Sim4::Report.new("").hits.map(&.exons.map(&.hit_span)) rescue nil
+    Bio::Sim4::Runner.new("g.fa").command("m.fa")
+    CRYSTAL
+  "bio-crystal/bio/spidey" => <<-CRYSTAL,
+    Bio::Spidey::Report.parse("").map(&.hits.map(&.exons.map(&.genomic.span))) rescue nil
     CRYSTAL
   "bio-crystal/bio/db/fasta/defline" => <<-CRYSTAL,
     defline = Bio::FastaDefline.new(">gi|671595|emb|CAA85678.1| rubisco [Perovskia abrotanoides]")
