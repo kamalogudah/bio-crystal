@@ -34,6 +34,23 @@ Every parser is fixture-backed and runs without the programs installed; runners 
 alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
 Deferred: HMMER 3 text reports and remote BLAST through the reporter.
 
+# Phase 7: modern alignment formats and analysis (issue #40, §5 Tier 1)
+
+The core has independent text modules for Stockholm, A2M, NEXUS, BED, MAF,
+SAM, and UCSC chain, plus `Bio::Alignment::AlignInfo`. Existing modules cover
+PSL (`Bio::Blat`), BLAST tabular (`Bio::Blast::TabularReader`), and EMBOSS
+pairwise reports (`Bio::EMBOSS::PairwiseReport`). New text readers and writers
+are dependency free and their inline specs use invented records; no upstream
+source or fixture was imported.
+
+This phase is in progress. Still to implement or extend: HHR, Exonerate, and
+Mauve modules; BED12/BED optional fields and full UCSC chain block semantics;
+SAM header round trips; and binary bigBed, bigPsl, and bigMaf access through
+optional integrations. The BLAST tabular reader and PSL reader currently
+expose their existing APIs rather than `Bio::Alignment` format adapters.
+Do not count these as complete until the missing modules, boundary specs, and
+coverage inventory are added.
+
 # Phase 6: live data services and local BLAST database queries
 
 Issue #38 adds `Bio::Fetch::REST` for EMBL-EBI Dbfetch and `Bio::TogoWS::REST`

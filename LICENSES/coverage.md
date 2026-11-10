@@ -2092,3 +2092,17 @@ and length. [`qual_writer_spec.cr`](../spec/bio/db/fasta/qual_writer_spec.cr) co
 records, and QUAL and FASTA+QUAL round trips. [`sequence_spec.cr`](../spec/bio/sequence_spec.cr)
 covers scores-only records through every transformation.
 No spec uses the network; the HTTP spec uses a server on `127.0.0.1`.
+
+## Modern alignment formats (issue #40, in progress)
+
+No upstream source, fixture, or test file was imported for this work; the
+format list is used as a checklist and current Crystal examples use original
+inline records. [`modern_formats_spec.cr`](../spec/bio/alignment/modern_formats_spec.cr)
+covers Stockholm interleaving and annotations, A2M lowercase insertions, and
+NEXUS dimensions and round trips. [`sam_spec.cr`](../spec/bio/sam_spec.cr)
+covers streaming SAM rows, CIGAR spans, unmapped rows, and malformed CIGARs.
+[`bed_spec.cr`](../spec/bio/bed_spec.cr) covers BED12 coordinate and block
+round trips; [`maf_spec.cr`](../spec/bio/maf_spec.cr) covers MAF streaming and
+reverse-strand coordinates. HHR, Exonerate, Mauve, large-format stress cases,
+and optional binary big* integrations are deferred; the implementation scope
+is tracked in [`plan.md`](../plan.md#phase-7-modern-alignment-formats-and-analysis-issue-40-5-tier-1).

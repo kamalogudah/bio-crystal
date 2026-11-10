@@ -400,3 +400,4 @@ end
 
 require "./alignment/edit"
 require "./alignment/consensus"
+require "./alignment/info"
