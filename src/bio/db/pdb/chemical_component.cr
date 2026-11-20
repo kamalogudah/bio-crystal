@@ -10,10 +10,10 @@ module Bio
     #
     # ```
     # component = Bio::PDB::ChemicalComponent.new(text)
-    # component.entry_id      # => "ALA"
-    # component.hetnam        # => "ALANINE"
-    # component.formul        # => "C3 H7 N1 O2"
-    # component.conect["CA"]  # => ["N", "C", "CB", "HA"]
+    # component.entry_id     # => "ALA"
+    # component.hetnam       # => "ALANINE"
+    # component.formul       # => "C3 H7 N1 O2"
+    # component.conect["CA"] # => ["N", "C", "CB", "HA"]
     #
     # Bio::PDB::ChemicalComponent::Reader.open("het_dictionary.txt") do |reader|
     #   reader.each { |entry| puts entry.entry_id }
@@ -102,12 +102,12 @@ module Bio
       # The component ID: the `het_id` of the first record.
       def entry_id : String?
         case first = @data.first?
-        when Record::RESIDUE                 then first.het_id
-        when ::Bio::PDB::Record::HET         then first.het_id
-        when Record::HETSYN                  then first.het_id
-        when ::Bio::PDB::Record::HETNAM      then first.het_id
-        when ::Bio::PDB::Record::FORMUL      then first.het_id
-        else                                      nil
+        when Record::RESIDUE            then first.het_id
+        when ::Bio::PDB::Record::HET    then first.het_id
+        when Record::HETSYN             then first.het_id
+        when ::Bio::PDB::Record::HETNAM then first.het_id
+        when ::Bio::PDB::Record::FORMUL then first.het_id
+        else                                 nil
         end
       end
 

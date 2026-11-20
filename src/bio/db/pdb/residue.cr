@@ -9,10 +9,10 @@ module Bio
     #
     # ```
     # residue = chain["7"]
-    # residue.res_name             # => "ALA"
-    # residue["CA"].xyz            # => the alpha carbon's coordinates
-    # residue.geometric_centre     # => the mean position of its atoms
-    # residue.atoms.map(&.name)    # => ["N", "CA", "C", "O", "CB"]
+    # residue.res_name          # => "ALA"
+    # residue["CA"].xyz         # => the alpha carbon's coordinates
+    # residue.geometric_centre  # => the mean position of its atoms
+    # residue.atoms.map(&.name) # => ["N", "CA", "C", "O", "CB"]
     # ```
     #
     # `#id` is the residue number followed by the insertion code (`"7"`,

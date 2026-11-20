@@ -9,7 +9,7 @@ module Bio
     # `ENDMDL`, or every coordinate of a file without `MODEL` records.
     #
     # ```
-    # model = structure[1] # by serial number
+    # model = structure[1]   # by serial number
     # model.chains.map(&.id) # => ["A"]
     # model.atoms.size       # => every residue atom of every chain
     # model.solvents.size    # => the waters (HOH heterogens)

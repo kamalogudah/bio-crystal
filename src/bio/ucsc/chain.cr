@@ -10,12 +10,14 @@ module Bio::UCSC
     getter score : Int64
     getter id : String
     getter raw : Array(String)
+
     def initialize(@target_span, @query_span, @score, @id, @raw)
     end
   end
 
   class ChainReader
     include Iterator(ChainBlock)
+
     def initialize(@io : IO)
       @line_number = 0_i64
       @lines = [] of String
@@ -69,6 +71,7 @@ module Bio::UCSC
 
   class ChainWriter
     def initialize(@io : IO); end
+
     def write(block : ChainBlock) : Nil
       block.raw.each { |line| @io << line << '\n' }
     end

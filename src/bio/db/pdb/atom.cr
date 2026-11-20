@@ -54,9 +54,9 @@ module Bio
       # atom = Bio::PDB::Record::ATOM.from_line(
       #   "ATOM      2  CA  ALA A   7      23.849 -34.509  44.904  1.00 27.89           C")
       # {atom.serial, atom.name, atom.res_name, atom.chain_id, atom.res_seq} # => {2, "CA", "ALA", "A", 7}
-      # atom.xyz        # => Coordinate[23.849, -34.509, 44.904]
-      # atom.occupancy  # => 1.0
-      # atom.to_s       # the record written back, with a line break
+      # atom.xyz                                                             # => Coordinate[23.849, -34.509, 44.904]
+      # atom.occupancy                                                       # => 1.0
+      # atom.to_s                                                            # the record written back, with a line break
       # ```
       #
       # The serial number (columns 7-11), residue number (23-26), and

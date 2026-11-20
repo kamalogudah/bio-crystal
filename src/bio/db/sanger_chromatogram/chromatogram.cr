@@ -9,12 +9,12 @@ module Bio
   #
   # ```
   # trace = Bio::Abif.read("sample.ab1")
-  # trace.sequence           # => "nnnnnnnnnnnttggttgg..."
-  # trace.qualities[0, 3]    # => [0, 0, 0] (one Phred score per base)
-  # trace.peak_indices[11]   # => sample index of the 12th base on the traces
-  # trace.atrace.size        # => 5236 (one intensity per sample)
+  # trace.sequence            # => "nnnnnnnnnnnttggttgg..."
+  # trace.qualities[0, 3]     # => [0, 0, 0] (one Phred score per base)
+  # trace.peak_indices[11]    # => sample index of the 12th base on the traces
+  # trace.atrace.size         # => 5236 (one intensity per sample)
   # trace.complement.sequence # reverse complement, traces swapped and reversed
-  # trace.to_biosequence     # => a Bio::Sequence with Phred quality scores
+  # trace.to_biosequence      # => a Bio::Sequence with Phred quality scores
   # ```
   #
   # If the traces are plotted with the sample index on the x axis, the
@@ -68,10 +68,10 @@ module Bio
 
     # :nodoc:
     def initialize(@chromatogram_type : String, @version : String, @sequence : String,
-                             qualities : Enumerable(Int32), peak_indices : Enumerable(Int32),
-                             atrace : Enumerable(Int32), ctrace : Enumerable(Int32),
-                             gtrace : Enumerable(Int32), ttrace : Enumerable(Int32),
-                             @dye_mobility : String?)
+                   qualities : Enumerable(Int32), peak_indices : Enumerable(Int32),
+                   atrace : Enumerable(Int32), ctrace : Enumerable(Int32),
+                   gtrace : Enumerable(Int32), ttrace : Enumerable(Int32),
+                   @dye_mobility : String?)
       @qualities = Bio.read_only(qualities)
       @peak_indices = Bio.read_only(peak_indices)
       @atrace = Bio.read_only(atrace)

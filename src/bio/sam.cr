@@ -12,14 +12,37 @@ module Bio
         raise ArgumentError.new("SAM records need at least 11 fields") if @fields.size < 11
       end
 
-      def qname : String; @fields[0]; end
-      def flag : UInt16; @fields[1].to_u16; end
-      def rname : String; @fields[2]; end
-      def pos : Int64; @fields[3].to_i64; end
-      def mapq : UInt8; @fields[4].to_u8; end
-      def cigar : String; @fields[5]; end
-      def sequence : String?; @fields[9] == "*" ? nil : @fields[9]; end
-      def unmapped? : Bool; (flag & 0x4_u16) != 0 || pos == 0; end
+      def qname : String
+        @fields[0]
+      end
+
+      def flag : UInt16
+        @fields[1].to_u16
+      end
+
+      def rname : String
+        @fields[2]
+      end
+
+      def pos : Int64
+        @fields[3].to_i64
+      end
+
+      def mapq : UInt8
+        @fields[4].to_u8
+      end
+
+      def cigar : String
+        @fields[5]
+      end
+
+      def sequence : String?
+        @fields[9] == "*" ? nil : @fields[9]
+      end
+
+      def unmapped? : Bool
+        (flag & 0x4_u16) != 0 || pos == 0
+      end
 
       def reference_span : Bio::Span?
         return nil if unmapped?

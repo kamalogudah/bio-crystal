@@ -7,9 +7,9 @@ module Bio
     #
     # ```
     # n, ca, c = residue.atoms.first(3)
-    # Bio::PDB::Utils.distance(n, ca)        # => 1.46 (Å)
+    # Bio::PDB::Utils.distance(n, ca)            # => 1.46 (Å)
     # Bio::PDB::Utils.dihedral_angle(a, b, c, d) # radians, from -π to π
-    # residue.geometric_centre                # => a Bio::PDB::Coordinate
+    # residue.geometric_centre                   # => a Bio::PDB::Coordinate
     # ```
     #
     # The functions take a `Coordinate`, an atom (its `xyz`), or three

@@ -32,8 +32,10 @@ module Bio
     struct Block
       getter lines : Array(String)
       getter sequences : Array(Sequence)
+
       def initialize(@lines, @sequences)
       end
+
       def write(io : IO) : Nil
         @lines.each { |line| io << line << '\n' }
         io << '\n'
@@ -42,11 +44,13 @@ module Bio
 
     class Reader
       include Iterator(Block)
+
       def initialize(@io : IO)
         @line_number = 0_i64
         @pending = [] of String
         @header_seen = false
       end
+
       def next : Block | Iterator::Stop
         lines = [] of String
         while line = @io.gets
@@ -67,6 +71,7 @@ module Bio
         return stop if lines.empty?
         build_block(lines)
       end
+
       private def build_block(lines : Array(String)) : Block
         sequences = [] of Sequence
         lines.each_with_index do |line, index|
@@ -81,6 +86,7 @@ module Bio
       def initialize(@io : IO, *, @header : String = "##maf version=1\n")
         @io << @header unless @header.empty?
       end
+
       def write(block : Block) : Nil
         block.write(@io)
       end

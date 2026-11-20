@@ -5,7 +5,7 @@ module Bio
     #
     # ```
     # a = Bio::PDB::Coordinate.new(1.0, 2.0, 2.0)
-    # a.r                                     # => 3.0
+    # a.r                                                # => 3.0
     # (a - Bio::PDB::Coordinate.new(1.0, 2.0, 0.0)).to_a # => [0.0, 0.0, 2.0]
     # ```
     #

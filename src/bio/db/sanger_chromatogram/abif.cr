@@ -6,10 +6,10 @@ module Bio
   #
   # ```
   # abif = Bio::Abif.read("sample.ab1")
-  # abif.sequence[11, 8]  # => "ttggttgg"
-  # abif.sample_title     # => the sample name entered on the instrument
-  # abif.chemistry        # => "term."
-  # abif.data("FWO_")     # => "GATC" (any directory entry, decoded)
+  # abif.sequence[11, 8] # => "ttggttgg"
+  # abif.sample_title    # => the sample name entered on the instrument
+  # abif.chemistry       # => "term."
+  # abif.data("FWO_")    # => "GATC" (any directory entry, decoded)
   # ```
   #
   # An ABIF file is a directory of typed, numbered entries (`PBAS 1`,
@@ -95,13 +95,13 @@ module Bio
       # BCD, compressed, user-defined, and unknown types.
       def self.fixed_size(element_type : Int32) : Int32?
         case element_type
-        when 1, 2, 13             then 1
-        when 3, 4                 then 2
-        when 5, 7, 10, 11, 14     then 4
-        when 6, 8, 15, 16, 20     then 8
-        when 12                   then 10
-        when 17                   then 16
-        else                           nil
+        when 1, 2, 13         then 1
+        when 3, 4             then 2
+        when 5, 7, 10, 11, 14 then 4
+        when 6, 8, 15, 16, 20 then 8
+        when 12               then 10
+        when 17               then 16
+        else                       nil
         end
       end
 
@@ -113,23 +113,23 @@ module Bio
       # text; anything else as bytes.
       def value : Value
         case element_type
-        when 2      then String.new(@data[0, count.clamp(0, @data.size)])
-        when 18     then String.new(@data.size > 0 ? @data[1, Math.min(@data[0].to_i, @data.size - 1)] : @data)
-        when 19     then String.new(@data[0, @data.index(0_u8) || @data.size])
-        when 7      then Array.new(count) { |i| decode(Float32, i * 4).to_f64 }
-        when 8      then Array.new(count) { |i| decode(Float64, i * 8) }
-        when 1, 13  then Array.new(count) { |i| @data[i].to_i32 }
-        when 3      then Array.new(count) { |i| decode(UInt16, i * 2).to_i32 }
-        when 4      then Array.new(count) { |i| decode(Int16, i * 2).to_i32 }
-        when 5      then Array.new(count) { |i| decode(Int32, i * 4) }
+        when 2         then String.new(@data[0, count.clamp(0, @data.size)])
+        when 18        then String.new(@data.size > 0 ? @data[1, Math.min(@data[0].to_i, @data.size - 1)] : @data)
+        when 19        then String.new(@data[0, @data.index(0_u8) || @data.size])
+        when 7         then Array.new(count) { |i| decode(Float32, i * 4).to_f64 }
+        when 8         then Array.new(count) { |i| decode(Float64, i * 8) }
+        when 1, 13     then Array.new(count) { |i| @data[i].to_i32 }
+        when 3         then Array.new(count) { |i| decode(UInt16, i * 2).to_i32 }
+        when 4         then Array.new(count) { |i| decode(Int16, i * 2).to_i32 }
+        when 5         then Array.new(count) { |i| decode(Int32, i * 4) }
         when 6, 16, 20 then Array.new(count * 2) { |i| decode(Int32, i * 4) }
-        when 17     then Array.new(count * 4) { |i| decode(Int32, i * 4) }
-        when 14     then Array.new(count * 2) { |i| decode(Int16, i * 2).to_i32 }
-        when 15     then Array.new(count * 4) { |i| decode(Int16, i * 2).to_i32 }
-        when 10     then fields(4) { |base| [decode(Int16, base).to_i32, @data[base + 2].to_i32, @data[base + 3].to_i32] }
-        when 11     then fields(4) { |base| (0...4).map { |j| @data[base + j].to_i32 } }
-        when 12     then fields(10) { |base| [decode(Int32, base), decode(Int32, base + 4), @data[base + 8].to_i32, @data[base + 9].to_i32] }
-        else             @data
+        when 17        then Array.new(count * 4) { |i| decode(Int32, i * 4) }
+        when 14        then Array.new(count * 2) { |i| decode(Int16, i * 2).to_i32 }
+        when 15        then Array.new(count * 4) { |i| decode(Int16, i * 2).to_i32 }
+        when 10        then fields(4) { |base| [decode(Int16, base).to_i32, @data[base + 2].to_i32, @data[base + 3].to_i32] }
+        when 11        then fields(4) { |base| (0...4).map { |j| @data[base + j].to_i32 } }
+        when 12        then fields(10) { |base| [decode(Int32, base), decode(Int32, base + 4), @data[base + 8].to_i32, @data[base + 9].to_i32] }
+        else                @data
         end
       end
 

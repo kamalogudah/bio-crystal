@@ -72,6 +72,8 @@ require "./bio/db/nbrf"
 require "./bio/db/lasergene"
 require "./bio/db/transfac"
 require "./bio/io/flat_file_index"
+require "./bio/io/bgzf"
+require "./bio/io/offset_index"
 
 # Public namespace for bio-crystal.
 module Bio

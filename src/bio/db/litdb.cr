@@ -12,10 +12,10 @@ module Bio
   #
   # ```
   # entry = Bio::LITDB.new(File.read("1717226.litdb"))
-  # entry.entry_id # => "1717226"
-  # entry.journal  # => "Gene"
-  # entry.volume   # => "Vol.103, No.1, 45-52 (1991)"
-  # entry.keyword  # => ["*Betaine Aldehyde Dehydrogenase", "*betB Gene;E.coli", ...]
+  # entry.entry_id        # => "1717226"
+  # entry.journal         # => "Gene"
+  # entry.volume          # => "Vol.103, No.1, 45-52 (1991)"
+  # entry.keyword         # => ["*Betaine Aldehyde Dehydrogenase", "*betB Gene;E.coli", ...]
   # entry.reference.pages # => "45-52"
   #
   # Bio::FlatFile.open(Bio::LITDB, "entries.litdb") { |file| file.each { |e| puts e.title } }

@@ -6,9 +6,9 @@ module Bio
   #
   # ```
   # scf = Bio::Scf.read("sample.scf")
-  # scf.version          # => "3.00"
-  # scf.sequence[0, 8]   # => "attaacgt"
-  # scf.aqual[0, 3]      # => the probability that each of the first bases is an A
+  # scf.version           # => "3.00"
+  # scf.sequence[0, 8]    # => "attaacgt"
+  # scf.aqual[0, 3]       # => the probability that each of the first bases is an A
   # scf.comments["NAME"]? # => the sample name, from the comment block
   # ```
   #

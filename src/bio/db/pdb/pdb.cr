@@ -16,16 +16,16 @@ module Bio
   #
   # ```
   # structure = Bio::PDB.read("1CRN.pdb")
-  # structure.entry_id       # => "1CRN"
-  # structure.definition     # => "WATER STRUCTURE OF A HYDROPHOBIC PROTEIN AT ATOMIC RESOLUTION. PENTAGON RINGS ..."
-  # structure.seqres["A"]    # => Bio::Sequence::AA "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN"
-  # structure.helix.size     # => 2
+  # structure.entry_id    # => "1CRN"
+  # structure.definition  # => "WATER STRUCTURE OF A HYDROPHOBIC PROTEIN AT ATOMIC RESOLUTION. PENTAGON RINGS ..."
+  # structure.seqres["A"] # => Bio::Sequence::AA "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN"
+  # structure.helix.size  # => 2
   #
   # chain = structure.models.first["A"]
   # ca = chain.find_atom(&.name.==("CA"))
-  # Bio::PDB::Utils.distance(ca[0], ca[1])           # => 3.8
+  # Bio::PDB::Utils.distance(ca[0], ca[1])                     # => 3.8
   # Bio::PDB::Utils.dihedral_angle(ca[0], ca[1], ca[2], ca[3]) # radians
-  # chain.geometric_centre                            # => a Bio::PDB::Coordinate
+  # chain.geometric_centre                                     # => a Bio::PDB::Coordinate
   # ```
   #
   # Every line is read as a `Record` of its type (see `Record`), joined

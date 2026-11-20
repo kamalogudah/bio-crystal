@@ -12,9 +12,9 @@ module Bio
     #
     # ```
     # chain = structure.models.first["A"]
-    # chain.residues.size       # => 46
-    # chain["16"].res_name      # => "CYS"
-    # chain.aaseq.to_s          # => "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN"
+    # chain.residues.size                   # => 46
+    # chain["16"].res_name                  # => "CYS"
+    # chain.aaseq.to_s                      # => "TTCCPSIVARSNFNVCRLPGTPEAICATYTGCIIIPGATCPGDYAN"
     # chain.heterogens.map(&.res_name).uniq # => ["HOH"]
     # ```
     #

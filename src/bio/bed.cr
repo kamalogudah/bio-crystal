@@ -69,7 +69,11 @@ module Bio
 
     class Reader
       include Iterator(Record)
-      def initialize(@io : IO); @line_number = 0_i64; end
+
+      def initialize(@io : IO)
+        @line_number = 0_i64
+      end
+
       def next : Record | Iterator::Stop
         while line = @io.gets
           @line_number += 1
@@ -82,6 +86,7 @@ module Bio
 
     class Writer
       def initialize(@io : IO); end
+
       def write(record : Record) : Nil
         record.write(@io)
         @io << '\n'
