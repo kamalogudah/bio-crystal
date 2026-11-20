@@ -1,5 +1,18 @@
 # Upstream provenance and import procedure
 
+## SeqUtils calculations (issue #41)
+
+`src/bio/seq_utils.cr`, `spec/bio/seq_utils_spec.cr`, and
+`SEQUTILS.md` are independently written. No upstream code, tests, or
+fixtures were imported for these files, so there is no upstream artifact to
+pin or checksum. No BioJava source was copied or translated. The CRC and
+SEGUID test vectors are short published algorithm check strings written
+inline in the specs; see `SEQUTILS.md` for definitions and conventions.
+Checksum outputs were compared with published examples in Biopython 1.88's
+`Bio.SeqUtils.CheckSum` API documentation (upstream file is covered by its
+Biopython License Agreement / BSD 3-Clause option; no source or fixture was
+copied): <https://biopython.org/docs/1.88/api/Bio.SeqUtils.html>.
+
 This inventory records files copied into `bio-crystal`. The repository's own
 Crystal code is MIT licensed under the top-level [`LICENSE`](../LICENSE).
 An upstream project's repository license is a starting point, not proof that

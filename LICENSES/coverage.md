@@ -1,5 +1,21 @@
 # Upstream test coverage
 
+## SeqUtils calculations (issue #41)
+
+| Scope | Upstream inventory | Crystal coverage | Status | Reason |
+| --- | --- | --- | --- | --- |
+| GC fraction, six-frame translation, checksums, molecular mass, Tm, ProtParam properties, pI, local complexity, CAI | BioRuby sequence/NA/AA tests cover translation and base sequence operations; ProtParam and CAI reference cases are checked against published ExPASy and Sharp–Li definitions. No upstream implementation or test source was imported. | [`spec/bio/seq_utils_spec.cr`](../spec/bio/seq_utils_spec.cr) | partial | Crystal specs cover every implemented calculation with checksum vectors, hand-computed CAI/composition cases, and edge checks. Instability index, estimated half-life, and divalent-ion Tm correction remain deferred because their reference data/models are not included. |
+
+Applicable upstream test disposition:
+
+| Upstream test / reference | Applicable cases | Status | Local evidence or reason |
+| --- | --- | --- | --- |
+| BioRuby `test/unit/bio/sequence/test_na.rb`; `test/unit/bio/test_sequence.rb` NA cases | NA molecular weight, GC content, translation frames | adapted | Existing [`na_spec.cr`](../spec/bio/sequence/na_spec.cr) covers base operations; new SeqUtils specs cover ambiguity GC and all six frames. |
+| BioRuby `test/unit/bio/sequence/test_aa.rb`; `test/unit/bio/test_sequence.rb` AA cases | AA molecular weight and amino-acid calculations | adapted | Existing [`aa_spec.cr`](../spec/bio/sequence/aa_spec.cr) covers average mass; new specs cover mono mass, composition-derived properties, and pI. |
+| Biopython 1.88 `Bio.SeqUtils.CheckSum` published examples | CRC32, CRC64, GCG, SEGUID | adapted | Same algorithm outputs are asserted as independent vectors in the new SeqUtils specs; no source or fixture was imported (see [`provenance.md`](provenance.md#sequtils-calculations-issue-41)). |
+| ExPASy ProtParam definitions; Sharp–Li CAI definition | Composition properties, pI formula, CAI relative adaptiveness | adapted | Equations and small hand-computed checks are documented in [`SEQUTILS.md`](../SEQUTILS.md). Instability index and half-life are not implementable from these definitions alone without additional validated tables, so deferred. |
+| Divided-ion Tm correction | Alternative primer thermodynamic model | deferred | This implementation bounds monovalent sodium and documents that Mg²⁺/divalent correction is not modeled. |
+
 Status is against the current Crystal implementation, not against upstream.
 `adapted` means the upstream behavior is checked by a Crystal spec restated
 with original test data; `partial` means only some test cases in the file

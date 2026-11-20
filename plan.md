@@ -1,5 +1,21 @@
 # Phase 4: optional utilities
 
+## Issue #41: SeqUtils biochemical calculations (partial)
+
+`Bio::SeqUtils` provides expected IUPAC GC fraction, six-frame translation,
+mono/average nucleic acid and protein molecular weights, complementary DNA
+double-strand mass, Wallace and SantaLucia melting estimates, selected
+composition-based ProtParam properties, pI, CRC-32/CRC-64/GCG/SEGUID
+checksums, local complexity, and CAI. Formula and input conventions are in
+`SEQUTILS.md`; inline reference and edge specs are in
+`spec/bio/seq_utils_spec.cr`. Provenance and the test coverage status are
+recorded in `LICENSES/provenance.md` and `LICENSES/coverage.md`.
+
+Still deferred: ProtParam instability index (the 400 dipeptide instability
+weight table) and estimated half-life. The salt correction is monovalent only;
+divalent-ion correction is deferred. See the coverage table for the adapted
+cases and limitations.
+
 Issue #34's graph algorithms, restriction models, offline REBASE lookup, and upstream test
 inventory are implemented. Reviewable change sets for this port are:
 
