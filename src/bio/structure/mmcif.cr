@@ -20,7 +20,9 @@ module Bio::Structure
   # `pdbx_PDB_ins_code`, the residue name from `label_comp_id`, and the
   # alternate location from `label_alt_id`. `group_PDB` of `HETATM` gives the
   # hetero field as in `PDBFile`. `_atom_site_anisotrop` fills `Atom#anisou`.
-  # `_cell` and `_symmetry` give `Structure#cell`; `_struct.title`,
+  # `_cell` and `_symmetry` give `Structure#cell`, `_space_group_symop` (or
+  # `_symmetry_equiv`) `Structure#symmetry_operations`,
+  # `_pdbx_struct_assembly*` `Structure#assemblies`; `_struct.title`,
   # `_struct_keywords.pdbx_keywords`, `_exptl.method`, and `_refine`/`_reflns`
   # resolution fill `header`.
   #
@@ -55,6 +57,8 @@ module Bio::Structure
         if a = block["atom_site"]?
           atoms(a, block, s, chains_by)
         end
+        s.assemblies = Assembly.from_cif(block)
+        s.symmetry_operations = symmetry_operations(block)
         s
       end
 
@@ -74,6 +78,22 @@ module Bio::Structure
             f.call("_cell.angle_gamma", 90.0), b.value("_symmetry.space_group_name_H-M") || "P 1",
             b.value("_cell.Z_PDB").try(&.to_i?) || 1)
         end
+      end
+
+      # The operations of `_space_group_symop.operation_xyz` or the older
+      # `_symmetry_equiv_pos_as_xyz`; raises `Bio::ParseError` if one does
+      # not parse.
+      private def self.symmetry_operations(block : CIF::DataBlock) : Array(SymmetryOperation)
+        t = block["space_group_symop"]? || block["symmetry_equiv"]? || return [] of SymmetryOperation
+        column = t.has_column?("operation_xyz") ? "operation_xyz" : (t.has_column?("pos_as_xyz") ? "pos_as_xyz" : return [] of SymmetryOperation)
+        t.size.times.compact_map do |r|
+          text = t.present(r, column) || next
+          begin
+            SymmetryOperation.parse(text)
+          rescue ex : ArgumentError
+            raise Bio::ParseError.new("Bad symmetry operation: #{ex.message}", format: "mmCIF", line_number: (r + 1).to_i64)
+          end
+        end.to_a
       end
 
       private def self.atoms(t : CIF::Category, block : CIF::DataBlock, s : Structure, chains_by : Chains) : Nil

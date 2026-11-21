@@ -50,6 +50,49 @@ Every parser is fixture-backed and runs without the programs installed; runners 
 alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
 Deferred: HMMER 3 text reports and remote BLAST through the reporter.
 
+# Phase 15: native DSSP, biological assemblies, and crystallography (issue #50, §5.1 Tier 2)
+
+`Bio::Structure::DSSP.compute` assigns secondary structure natively (hydrogen-bond energies, turns,
+bridges, ladders, sheets, helices G/H/I, polyproline P, bends, accessibility) and writes and reads the
+classic DSSP file (`DSSP::Result`, `DSSP.read`, `Result#to_s`). `Bio::Structure::Assembly` builds
+biological assemblies from `REMARK 350` (`BIOMT`) and from `_pdbx_struct_assembly*` with operator
+expressions such as `(1-60)` and `(1,2)(3-5)`; chain copies are named `A`, `A-2`, ... as RCSB does, or
+from a single-character pool so the result can be written as PDB. `SymmetryOperation` (xyz notation),
+`SpaceGroup` (71 groups: all 65 chiral ones plus six others, generated and closed; any other group
+from explicit operators), `CrystalSystem`, `Bravais` (the 14 lattices), `Cell` additions (validity,
+reciprocal cell, metric tensor, system compatibility), `Symmetry.mates`/`unit_cell`/`build`, and
+`Lattice.points`/`supercell` model the crystal. mmCIF `_space_group_symop` is read into
+`Structure#symmetry_operations`; `Structure#assemblies` is filled by both readers.
+
+Checks against independent output (`LICENSES/coverage.md`, `LICENSES/provenance.md`): the assembly
+coordinates of 1AIE (tetramer from `P 4 2 2`) and 3SSI (dimer from `P 3(1) 2 1`) agree with the files
+RCSB generated to 1e-3 Å, the DSSP result for five entries agrees with DSSP 4.6.1's output in every
+discrete column (structure letter, turns, bridges, partners, ladders, sheet, polyproline mark),
+H-bond partners and the header statistics, and the generated operator list of every one of 69 space
+groups equals the `REMARK 290` list of a real entry. That last check found five groups whose
+generators had a valid but non-standard origin (Nos. 98, 152, 154, 212, 213) and the 3SSI operator
+check found one of them first. No optimization was made or measured, so `optimization.md` is
+unchanged. Nothing was imported from upstream source; no BioJava material was used.
+
+Open items, recorded rather than hidden:
+
+- The upstream test inventory has not been taken (no commit pinned); see the deferred row in
+  `LICENSES/coverage.md`.
+- Several DSSP rules were **fitted to the five reference outputs** rather than read from DSSP's
+  source or paper (listed in `LICENSES/provenance.md`); structures with unusual features (many
+  chain breaks, `P` runs of four or more, modified residues, nucleic acids) are not covered by a
+  reference. Accessibility agrees to a few Å², not exactly: the surface point set differs from
+  DSSP's. Chain-break lines were written as DSSP does from memory and not compared.
+- Space groups No. 12 and 62 were not found in any entry and are checked only for closure, order, and
+  chirality. The other non-chiral groups (the 165 not in the table) are not tabulated; use
+  `SpaceGroup.from_operations` with the operators from the file.
+- The `(a)(b)` order of a product operator expression is the dictionary's as recalled; no real file
+  with a product expression was read.
+- Not done: non-crystallographic `MTRIX` operators, `SCALEn`/`ORIGXn`, rhombohedral-axes settings of
+  `R` groups, non-standard settings and origin choices (`P 21 21 2 A`), Niggli cell reduction,
+  writing `REMARK 350`/assembly categories, DSSP's `SOURCE`/`AUTHOR` header lines, a DSSP runner
+  change (the `mkdssp` wrapper is untouched), contact lists between mates beyond closest approach.
+
 # Phase 14: motif models, PSSM scanning, and motif formats (issue #49, §5 Tier 2)
 
 `Bio::Motif` has `PFM` (counts, from sites or an alignment, consensus, degenerate IUPAC consensus,
@@ -126,8 +169,8 @@ Open items, recorded rather than hidden:
 - The BinaryCIF and PDBML layouts, the DSSP/NACCESS/P-SEA layouts and command lines, and the RCSB
   and AlphaFold endpoints were written from memory and checked only against invented fixtures;
   the two `network` specs have not been run.
-- Not done: assemblies (`BIOMT`), `SCALEn`/`ORIGXn`, MMTF, BinaryCIF and PDBML writers, the CE
-  Z-score, a native DSSP, a `Bio::PDB` ↔ `Bio::Structure` converter, residue-template internal
+- Not done (assemblies and a native DSSP were done in Phase 15): `SCALEn`/`ORIGXn`, MMTF, BinaryCIF and PDBML writers, the CE
+  Z-score, a `Bio::PDB` ↔ `Bio::Structure` converter, residue-template internal
   coordinates, MSMS-style depth. Ameba still reports short block-parameter names and `not_nil!`
   in the new files (the rest of the tree has findings too); `crystal tool format` is clean for
   them.

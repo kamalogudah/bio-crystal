@@ -734,6 +734,18 @@ module Bio::Structure
                    @gamma : Float64 = 90.0, @space_group : String = "P 1", @z : Int32 = 1)
     end
 
+    # Whether the six parameters describe a real, non-degenerate
+    # parallelepiped: positive finite lengths, angles strictly between 0 and
+    # 180 degrees, and a positive volume (so not, say, 120/120/120).
+    def valid? : Bool
+      return false unless {@a, @b, @c}.all? { |v| v.finite? && v > 0 }
+      return false unless {@alpha, @beta, @gamma}.all? { |v| v.finite? && v > 0 && v < 180 }
+      ca = Math.cos(@alpha * Math::PI / 180)
+      cb = Math.cos(@beta * Math::PI / 180)
+      cg = Math.cos(@gamma * Math::PI / 180)
+      1 - ca * ca - cb * cb - cg * cg + 2 * ca * cb * cg > 1e-12
+    end
+
     def volume : Float64
       ca = Math.cos(@alpha * Math::PI / 180)
       cb = Math.cos(@beta * Math::PI / 180)
@@ -742,6 +754,7 @@ module Bio::Structure
     end
 
     def orthogonalization : Mat3
+      raise ArgumentError.new("Not a valid unit cell: #{self}") unless valid?
       ca = Math.cos(@alpha * Math::PI / 180)
       cb = Math.cos(@beta * Math::PI / 180)
       cg = Math.cos(@gamma * Math::PI / 180)
@@ -773,6 +786,16 @@ module Bio::Structure
     getter id : String
     getter models : Array(Model) = [] of Model
     property cell : Cell?
+
+    # Biological assemblies the file defined (`REMARK 350`,
+    # `_pdbx_struct_assembly*`); see `Assembly`.
+    property assemblies : Array(Assembly) = [] of Assembly
+
+    # The explicit symmetry operations a file listed (mmCIF
+    # `_symmetry_equiv_pos_as_xyz` or `_space_group_symop.operation_xyz`),
+    # empty if it gave none. `Symmetry.space_group` prefers these over the
+    # cell's symbol.
+    property symmetry_operations : Array(SymmetryOperation) = [] of SymmetryOperation
     # Header values by name: `"title"`, `"resolution"`, `"method"`, and
     # others a reader fills in.
     property header : Hash(String, String) = {} of String => String
@@ -833,6 +856,8 @@ module Bio::Structure
       s = Structure.new(@id)
       s.cell = @cell
       s.header = @header.dup
+      s.assemblies = @assemblies.dup
+      s.symmetry_operations = @symmetry_operations.dup
       @models.each { |m| s.add(m.copy) }
       s
     end
@@ -895,3 +920,6 @@ module Bio::Structure
     "MSE" => 'M', "SEC" => 'U', "PYL" => 'O', "ASX" => 'B', "GLX" => 'Z', "UNK" => 'X',
   }
 end
+
+require "./symmetry"
+require "./assembly"

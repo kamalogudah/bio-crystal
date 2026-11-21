@@ -137,7 +137,7 @@ Specs live in `spec/bio/structure/`; fixtures in `spec/fixtures/structure/`, one
 | --- | --- | --- |
 | Structural IDs round-trip | [`entities_spec.cr`](../spec/bio/structure/entities_spec.cr): `full_id` at every level, parent links, duplicate and missing IDs. [`roundtrip_spec.cr`](../spec/bio/structure/roundtrip_spec.cr): PDB, mmCIF, PDB→mmCIF→PDB; chains, residue IDs (including insertion codes and hetero fields), atom names (primes quoted), serials (renumbered or preserved), 1CRN and 1UBQ. mmCIF `auth_asym_id`, `label_asym_id`, and `label_seq_id` are kept per residue for writing back. | covered; multi-character chain IDs round-trip in mmCIF only (PDB raises) |
 | Disorder and alternate locations round-trip | [`formats_spec.cr`](../spec/bio/structure/formats_spec.cr) and `roundtrip_spec.cr`: `DisorderedAtom` (selection by occupancy, switching, writes to the selected member), `DisorderedResidue` (a serine/proline pair sharing an ID), all altlocs written and read in PDB and mmCIF, the same atoms from PDB, mmCIF, BinaryCIF, and PDBML. | covered on one invented structure; no real disordered entry was read (the supplied 1CRN, 1UBQ, and 2MAG have no altlocs) |
-| Coordinate systems round-trip | `entities_spec.cr` "`Cell`": fractional ↔ Cartesian for a monoclinic and a hexagonal cell, volume against the closed form, `CRYST1`/`_cell` read and written. PDB and mmCIF models, `MODEL` serials. | partial: the cell is kept; `SCALEn`, `ORIGXn`, `MTRIXn`, `BIOMT` (assemblies), and symmetry operators are neither read nor written, so a biological assembly cannot be rebuilt |
+| Coordinate systems round-trip | `entities_spec.cr` "`Cell`": fractional ↔ Cartesian for a monoclinic and a hexagonal cell, volume against the closed form, `CRYST1`/`_cell` read and written. PDB and mmCIF models, `MODEL` serials. | partial: the cell is kept; `SCALEn`, `ORIGXn`, and `MTRIXn` are neither read nor written. `BIOMT` assemblies and symmetry operators are read since issue #50 (below) |
 | Geometry and superposition match reference outputs within a stated tolerance | [`geometry_spec.cr`](../spec/bio/structure/geometry_spec.cr): dihedral signs (±90°, 0, ±180°, exactly 60°); SVD reconstructs rank-2, rank-1, zero, and wide-range matrices to 1e-9 and reproduces the eigenvalues 2±√2 and 2; Kabsch and QCP recover an exact motion to 1e-9 (rotation) and 1e-6 Å (RMSD), the analytic one-dimensional RMSD √0.02 to 1e-9, collinear and coplanar sets, mirror images (a proper rotation is always returned), noisy data where the two methods agree to 1e-9 and no perturbed rotation does better. [`polypeptide_spec.cr`](../spec/bio/structure/polypeptide_spec.cr): φ, ψ, ω, τ of an independently built ideal backbone to 1e-6°. [`spatial_spec.cr`](../spec/bio/structure/spatial_spec.cr): SASA of one sphere exactly, of two overlapping spheres within 0.3% (20,000 points). | covered against closed forms. **Not compared with another program's output** (Biopython, ProDy, DSSP, NACCESS are not installed and no reference output was fetched), so the claim "matches published outputs" is not made |
 | Core needs no external binary or linear-algebra shard | `shard.yml` has no dependency; the SVD, Jacobi eigensolver, QCP, k-d tree, SASA, and CE are in `src/bio/structure/`. DSSP, NACCESS, and P-SEA are wrappers that run only when called and have parsers testable on saved output; the specs run the wrappers through `sh -c` stand-ins and need none of the programs. PDBList and AlphaFold use `HTTP::Client` and are not loaded by `require "bio-crystal"` (use `bio-crystal/bio/structure/remote`). | covered; PDBML reading uses the standard library's libxml2 binding, as the existing BLAST XML reader does |
 
@@ -171,13 +171,56 @@ Candidates, by name only: Biopython's `Tests/test_PDB*.py`, `test_Superimposer`,
 reason once pinned. BioJava tests are not consulted, as BioJava source must not be copied or
 translated.
 
-Not implemented, recorded rather than hidden: `BIOMT`/assembly generation and symmetry mates;
-`SCALEn`/`ORIGXn`; MMTF; BinaryCIF and PDBML writers; mmCIF dictionary validation and categories
+Not implemented, recorded rather than hidden (assemblies, symmetry mates, and a native DSSP were
+added in issue #50, below): `SCALEn`/`ORIGXn`; MMTF; BinaryCIF and PDBML writers; mmCIF dictionary validation and categories
 other than `_atom_site`, `_atom_site_anisotrop`, `_cell`, `_symmetry`, and the header items listed in
-`MMCIFFile`; the CE Z-score; a native DSSP; a converter between `Bio::PDB` (v1) and
+`MMCIFFile`; the CE Z-score; a converter between `Bio::PDB` (v1) and
 `Bio::Structure::Structure`; `Bio::Sequence` features for secondary structure; internal coordinates
 from residue templates (the Z-matrix is generic); the published HSE-CA pseudo-CB; MSMS-style
 molecular-surface depth.
+
+## Native DSSP, biological assemblies, and crystallography (issue #50)
+
+Acceptance criteria and where each is checked. No upstream source, test, or fixture was imported; the
+fixtures are public-domain or openly licensed reference outputs, pinned by checksum (see
+[`provenance.md`](provenance.md#biological-assemblies-dssp-and-crystallography-issue-50)). Specs live
+in `spec/bio/structure/`; fixtures in `spec/fixtures/structure/crystal/`.
+
+| Criterion | Crystal coverage | Status |
+| --- | --- | --- |
+| Published structures compare secondary structure to independent outputs within tolerance | [`dssp_spec.cr`](../spec/bio/structure/dssp_spec.cr) against the DSSP 4.6.1 output of the DSSP databank for 1CRN, 1UBQ, 1PGA, 3SSI, and 1AIE (317 residues): the structure letter, 3/4/5-turn marks, polyproline mark, bend, chirality, bridge partners and ladder letters, sheet letter, and the four hydrogen-bond partners agree for **every** residue; energies to the 0.1 kcal/mol DSSP prints, TCO to 0.011, κ/α/φ/ψ to 0.3°, Cα to the printed 0.1 Å; accessibility within 8 Å² per residue, mean error under 2 Å², total within 0.5%. The header statistics (total hydrogen bonds, bonds by offset, in parallel and antiparallel bridges, the four histograms, disulfides) agree. | covered for these five; the rules that go beyond the 1983 text were fitted to them (see provenance). **Accessibility is not identical** to DSSP's |
+| DSSP file IO | The same spec reads each reference file and writes the residue table back byte for byte; `read` errors name the line; chain breaks are written and re-read | covered; the break line (`!`) was not compared with a real file |
+| Published structures compare assembly coordinates to independent outputs within tolerance | [`assembly_spec.cr`](../spec/bio/structure/assembly_spec.cr): the assemblies built from 1AIE (PDB `BIOMT` and mmCIF routes) and 3SSI (mmCIF) equal the coordinate files RCSB generated for them (atom for atom, in order, names and residue names included) to 1e-3 Å, which is the 3-decimal precision of the PDB-format file; the mmCIF files agree to 1e-3 as well | covered; PDB `.pdb1` merges the copies in one chain, so only coordinates and atom order are compared there |
+| Crystal operators have boundary tests | [`symmetry_spec.cr`](../spec/bio/structure/symmetry_spec.cr) (parsing every written form and twelve malformed ones, composition, inverse, order, a singular rotation, Cartesian conversion for oblique cells), [`spacegroup_table_spec.cr`](../spec/bio/structure/spacegroup_table_spec.cr) (69 groups against the `REMARK 290` list of a real entry each), [`crystal_spec.cr`](../spec/bio/structure/crystal_spec.cr) (the published `_pdbx_struct_oper_list` Cartesian operators of four entries are reproduced from the cell and the xyz text to 1e-6; mates agree with a brute-force search of every operator and translation) | covered; Nos. 12 and 62 have no real-entry check |
+| Unit-cell conversions have boundary tests | [`cell_spec.cr`](../spec/bio/structure/cell_spec.cr): closed forms for cubic, hexagonal, monoclinic, rhombohedral; the orthogonalization convention; round trips far outside the cell and for a needle-like cell; reciprocal-of-reciprocal; metric tensor; eleven invalid cells (zero, negative, NaN, infinite lengths; 0°, 180°, negative, 181°; three coplanar vectors; face angles no solid angle has); valid boundary cases; tolerance edges of every crystal system; `wrap` at `-1e-17` | covered; the specs found two real bugs (`wrap` returned 1.0 for a tiny negative value; a trailing sign was accepted in an operator) |
+| Data tables/fixtures have explicit provenance; no BioJava code is translated | [`provenance.md`](provenance.md#biological-assemblies-dssp-and-crystallography-issue-50): 82 fixture rows with source URL, date, license, and SHA-256, re-verified by `crystal_spec.cr`; the space-group table, DSSP constants, and fitted rules are listed with how each was checked. No BioJava source was copied, translated, or consulted | covered |
+| Core stays free of runtime dependencies | `shard.yml` is unchanged; the new code uses only the standard library and the existing k-d tree | covered |
+
+Per capability:
+
+| Capability | Spec | Fixture | Status |
+| --- | --- | --- | --- |
+| Hydrogen bonds, turns, helices (G, H, I), bridges, ladders, sheets, bends, polyproline, accessibility | `dssp_spec.cr` | five DSSP 4.6.1 outputs | covered; ideal α, 3-10, π, strand, and PPII backbones give H, G, I, none, P |
+| Chain breaks, missing atoms, models, tiny inputs | `dssp_spec.cr` | built backbones, `pdb/2MAG.pdb` | covered |
+| `REMARK 350` reader | `assembly_spec.cr` (continuation lines, several biomolecules, several `APPLY` blocks, incomplete and non-numeric `BIOMT` rows with line numbers) | `1AIE.pdb`, `pdb/1CRN.pdb`, inline | covered |
+| mmCIF assembly reader, operator expressions | `assembly_spec.cr` (lists, ranges, products, three-factor products, fourteen malformed expressions, unknown operator, missing list, bad matrix cells) | `1AIE.cif`, `3SSI.cif`, inline | covered; product order unverified against a real file |
+| Assembly building and chain naming | `assembly_spec.cr` (suffix and pool naming, no ID reuse, a pool of 62 running out, serial renumbering, model choice, missing chain, alternate locations and disordered residues kept) | as above, `pdb/2MAG.pdb`, `disorder.pdb` | covered |
+| Space groups, operations, Bravais lattices | `symmetry_spec.cr`, `spacegroup_table_spec.cr` | 69 `REMARK 290` excerpts | covered |
+| Cells, reciprocal cells, system compatibility | `cell_spec.cr` | none (closed forms) | covered |
+| Symmetry mates, unit-cell contents, lattice points, supercells | `crystal_spec.cr`, `cell_spec.cr` | `1AIE.cif`, `3SSI.cif`, `1UBQ.cif`, `1PGA.cif` | covered |
+
+Applicable upstream test disposition (**deferred**): as for the earlier structure work, the issue's
+applicable upstream tests have not been listed because no upstream repository was pinned at a commit
+and read, and nothing in the tables above is claimed from them. By name only, the candidates are
+Biopython's `Tests/test_DSSP.py` and its `test_mmCIF*` and `test_PDB*` modules for assemblies and
+`CRYST1`. Each needs a status (`passed`, `adapted`, `unsupported`, `deferred`) and a reason once
+pinned. BioJava tests are not consulted, as BioJava source must not be copied or translated.
+
+Not supported, recorded rather than hidden: `MTRIX` (non-crystallographic) operators, `SCALEn`,
+`ORIGXn`; space groups outside the 71 tabulated (give explicit operators instead); rhombohedral-axes
+and non-standard settings; Niggli reduction; writing assemblies back as `REMARK 350` or mmCIF
+categories; DSSP `SOURCE`/`AUTHOR` header lines; nucleic acids and non-standard residues other
+than `MSE`, `SEC`, `PYL` in DSSP.
 
 ## Phylogenetic construction, consensus, formats, and drawing (issue #48)
 

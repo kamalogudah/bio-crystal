@@ -1,5 +1,8 @@
 require "./structure/linalg"
 require "./structure/entities"
+require "./structure/symmetry"
+require "./structure/assembly"
+require "./structure/crystal"
 require "./structure/pdb_file"
 require "./structure/mmcif"
 require "./structure/binary_cif"
@@ -10,6 +13,7 @@ require "./structure/analysis"
 require "./structure/polypeptide"
 require "./structure/ce_align"
 require "./structure/tools"
+require "./structure/dssp"
 require "./structure/gzip"
 
 module Bio::Structure

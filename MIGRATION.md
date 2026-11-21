@@ -270,6 +270,26 @@ coordinates of the sequence); windows with ambiguity codes are skipped unless yo
 frequency cutoff rather than Cavener's rule; counts are `Float64`. `Bio::Meme::Motif` (MEME reports)
 is unchanged; `Bio::Motif::MEME.read` returns the same motifs as PFMs.
 
+### Secondary structure, assemblies, and crystals
+
+`Bio::Structure::DSSP.compute(structure)` replaces running `mkdssp`: it returns a `DSSP::Result`
+whose rows carry the columns of a classic DSSP file (`ss`, `turns`, `bp1`/`bp2`, `ladders`, `sheet`,
+`acc`, `phi`/`psi`, ...); `result.to_s` writes the file and `DSSP.read` reads one. `ss_char` gives
+`-` for a blank, as Biopython's `DSSP` and `DSSP.parse` do; the row's `ss` keeps the blank. Residue
+indices, partner numbers, and hydrogen-bond offsets count the lines of the file, chain-break lines
+included, as DSSP does. Accessibility is a few Å² away from DSSP's own, not identical. The result
+includes DSSP 4's `P` (polyproline II) and its column 18.
+
+`structure.assemblies` lists the assemblies a file defines (PDB `REMARK 350` or mmCIF
+`_pdbx_struct_assembly*`); `assembly.build(structure)` gives a new `Structure` of all copies, with chain IDs `A`, `A-2`, `A-3` (`naming: :pool` gives single
+letters for the PDB writer). Chain matching is by `label_asym_id` for mmCIF assemblies and author
+chain for PDB `REMARK 350`, on whichever of the two the structure was read with. Coordinates are
+Cartesian ångströms; the source structure is not changed.
+
+`SpaceGroup.find("P 21 21 21")` (or its number, or the `P212121` spelling) gives the operations;
+`Cell#reciprocal`, `#metric_tensor`, and `Symmetry.mates(structure, cutoff)` cover the crystal
+geometry. Only 71 groups are tabulated; for another group give the operators from the file.
+
 ### Alignments
 
 `Bio::Alignment` is immutable (returning a new alignment for `remove_all_gaps`,
