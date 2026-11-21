@@ -32,6 +32,24 @@ private SELECTIVE_PROGRAMS = {
     Bio::Structure::PDBList.new("pdb").url("1CRN")
     Bio::Structure::AlphaFold.check_accession("P69905")
     CRYSTAL
+  "bio-crystal/bio/phylo" => <<-CRYSTAL,
+    aln = Bio::Alignment.new({"a" => "ACGTAC", "b" => "ACGTAA", "c" => "ACATAA", "d" => "TCATAA"})
+    matrix = Bio::Phylo::JukesCantor.new.matrix(aln)
+    nj = Bio::Phylo::Construct.neighbor_joining(matrix)
+    upgma = Bio::Phylo::Construct.upgma(matrix)
+    Bio::Phylo::Parsimony.search(aln)[1]
+    Bio::Phylo::Consensus.majority([nj, upgma], rooted: false).to_newick
+    Bio::Phylo::Consensus.adam([upgma, upgma]).to_ascii(width: 20)
+    Bio::Phylo::Bootstrap.tree(aln, 3, Random.new(1)) { |x| Bio::Phylo::Construct.upgma(Bio::Phylo::IdentityDistance.new.matrix(x)) }.to_svg
+    edited = nj.root_at_midpoint.ladderize.prune([nj.leaves.first]).collapse_short(0.1)
+    edited.trace(edited.root, edited.leaves.first)
+    CRYSTAL
+  "bio-crystal/bio/phylo/xml" => <<-CRYSTAL,
+    tree = Bio::Newick.parse("((a:1,b:2)90:1,c:3);", internal_labels: :support)
+    Bio::Phylo::PhyloXML.read(Bio::Phylo::PhyloXML.write(tree))
+    Bio::Phylo::NeXML.read(Bio::Phylo::NeXML.write(tree))
+    Bio::Phylo::CDAO.read(Bio::Phylo::CDAO.write(tree))
+    CRYSTAL
   "bio-crystal/bio/data/codon_table" => <<-CRYSTAL,
     standard = Bio::CodonTable[1]
     standard.translate("ATG")

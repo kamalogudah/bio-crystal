@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nex:nexml version="0.9" xmlns="http://www.nexml.org/2009" xmlns:nex="http://www.nexml.org/2009"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema#">
+  <otus id="taxa">
+    <otu id="t1" label="human"/>
+    <otu id="t2" label="chimp"/>
+    <otu id="t3" label="mouse"/>
+    <otu id="t4"/>
+  </otus>
+  <trees id="forest" otus="taxa">
+    <tree id="tree1" xsi:type="nex:FloatTree">
+      <node id="n0" root="true"/>
+      <node id="n1" label="apes">
+        <meta xsi:type="nex:LiteralMeta" property="cdao:has_Support_Value" datatype="xsd:double" content="98"/>
+      </node>
+      <node id="n2" otu="t1"/>
+      <node id="n3" otu="t2"/>
+      <node id="n4" otu="t3" label="ignored"/>
+      <node id="n5" otu="t4"/>
+      <edge id="e1" source="n0" target="n1" length="0.25"/>
+      <edge id="e2" source="n1" target="n2" length="0.5"/>
+      <edge id="e3" source="n1" target="n3" length="0.5"/>
+      <edge id="e4" source="n0" target="n4" length="1.5"/>
+      <edge id="e5" source="n0" target="n5"/>
+    </tree>
+  </trees>
+</nex:nexml>

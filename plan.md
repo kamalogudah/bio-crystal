@@ -50,6 +50,33 @@ Every parser is fixture-backed and runs without the programs installed; runners 
 alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
 Deferred: HMMER 3 text reports and remote BLAST through the reporter.
 
+# Phase 13: phylogenetic construction, consensus, formats, and drawing (issue #48, §5 Tier 2)
+
+`Bio::Phylo` works over the immutable v1 `Bio::Tree`. Distances: `IdentityDistance`, `JukesCantor`,
+`Kimura2P`, `PoissonDistance`, `KimuraProtein` (pairwise deletion; saturation raises) into a
+`DistanceMatrix`; `Construct.upgma` and `Construct.neighbor_joining` (negative lengths kept, NJ
+unrooted). `Parsimony` scores by Fitch/Hartigan and Sankoff, builds trees by stepwise addition, and
+`NNI` lists neighbors and hill-climbs. `Consensus` has strict, majority-rule, greedy, and Adam, as
+rooted clades or unrooted splits, with percentage support and mean lengths. `Bootstrap` resamples
+columns and annotates a reference tree's support. `Bio::Tree` gains `root_on_branch`, `root_at`,
+`root_with_outgroup`, `root_at_midpoint`, `ladderize`, `prune`, `collapse*`, and `trace`; support
+moves with its branch when rerooting. `ASCII.draw` and `SVG.render` (also `Tree#to_ascii`/`#to_svg`)
+are deterministic. PhyloXML, NeXML, and a CDAO profile are in `bio-crystal/bio/phylo/xml` (libxml2,
+opt-in). No upstream material was imported (`LICENSES/provenance.md`); no optimization was made, so
+`optimization.md` is unchanged.
+
+Open items, recorded rather than hidden:
+
+- The upstream test inventory has not been taken (no commit pinned); see the deferred row in
+  `LICENSES/coverage.md`.
+- The published examples are the two small textbook ones typed from memory and confirmed by hand;
+  nothing was compared with Biopython, BioRuby, or PHYLIP output.
+- The PhyloXML, NeXML, and CDAO element and property names were written from memory and checked only
+  against hand-written fixtures; CDAO is a round-trip profile, not yet an exchange format.
+- Not done: ML/ME search, parsimony branch lengths, SPR/TBR, Robinson–Foulds, Nexus tree blocks,
+  NeXML `rootedge`, richer PhyloXML annotations, and a circular layout. `crystal tool format` is
+  clean for the new files; ameba findings in them are listed with the rest of the tree's.
+
 # Phase 12: PDB structure model, I/O, geometry, and spatial analysis (issue #47, §5 Tier 2)
 
 `Bio::Structure` is the mutable SMCRA model next to the immutable v1 `Bio::PDB`: `Structure` →

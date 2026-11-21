@@ -179,6 +179,47 @@ other than `_atom_site`, `_atom_site_anisotrop`, `_cell`, `_symmetry`, and the h
 from residue templates (the Z-matrix is generic); the published HSE-CA pseudo-CB; MSMS-style
 molecular-surface depth.
 
+## Phylogenetic construction, consensus, formats, and drawing (issue #48)
+
+Acceptance criteria and where each is checked. No upstream source, test, or fixture was imported
+(see [`provenance.md`](provenance.md#phylogenetic-construction-consensus-formats-and-drawing-issue-48)).
+Specs live in `spec/bio/phylo/`; fixtures in `spec/fixtures/phylo/`.
+
+| Criterion | Crystal coverage | Status |
+| --- | --- | --- |
+| Published small-tree examples verify topology and branch lengths | [`construct_spec.cr`](../spec/bio/phylo/construct_spec.cr): the five-taxon UPGMA example `(((a:8.5,b:8.5):2.5,e:11):5.5,(c:14,d:14):2.5)` (ultrametric at 16.5) and the five-taxon neighbor-joining example (`a:2 b:3`, `c:4`, `d:2 e:1`), where the NJ tree also reproduces all ten entries of the additive matrix. [`distance_spec.cr`](../spec/bio/phylo/distance_spec.cr): Jukes–Cantor p=0.1 → 0.1073, Kimura 2P P=0.10 Q=0.05 → 0.170181, Poisson and Kimura protein at p=0.5. [`parsimony_spec.cr`](../spec/bio/phylo/parsimony_spec.cr) and [`consensus_spec.cr`](../spec/bio/phylo/consensus_spec.cr): hand-counted scores, consensus trees, and the Adam definition's examples. | covered by closed forms and hand arithmetic. The textbook examples were typed from memory; **no value was compared with Biopython, BioRuby, PHYLIP, or PAUP output** (none installed, none fetched), so "matches published output" is claimed only for the textbook numbers |
+| New formats parse/write documented semantics | [`xml_spec.cr`](../spec/bio/phylo/xml_spec.cr): reading rules and writer order for PhyloXML (attribute and element lengths, confidence choice, `S` tag, rooted flag, empty vs missing names, escaping), NeXML (otu labels, root marker, support meta, several trees), and CDAO; round trips; malformed input, networks, repeated ids, two parents, two roots, bad numbers, external entities, nesting past libxml2's 256. The rules are in the doc comments of `PhyloXML`, `NeXML`, and `CDAO`. | covered against the documented rules and hand-written fixtures. **Not read against another tool's files, and the schema names are from memory** (see provenance); CDAO is a round-trip profile only |
+| Bootstrap and rooting edge cases are specified | [`bootstrap_spec.cr`](../spec/bio/phylo/bootstrap_spec.cr): clade vs split comparison and the default by `Tree#rooted`, a clade in no replicate (0), the two halves of a two-child root, no replicates, mismatched leaves, seeded determinism, padding, empty alignment. [`edit_spec.cr`](../spec/bio/phylo/edit_spec.cr): support moving with its branch, a cut branch keeping support on both halves, a two-child root as one branch, the old root removed, `fraction` 0 and 1, midpoint on a node / in a branch / for two leaves / all-zero lengths / unknown lengths, outgroup errors, tree left unchanged. | covered; the rules are in the doc comments of `Tree#root_on_branch`, `Bootstrap`, and `Consensus` |
+| SVG and ASCII output have deterministic fixture-based tests | [`draw_spec.cr`](../spec/bio/phylo/draw_spec.cr) against `mammals.phylogram.{txt,svg}` and `mammals.cladogram.{txt,svg}`, plus reproducibility, escaping, width limits, one and two leaves, unknown and negative lengths, all-zero lengths, no trailing spaces. | covered; the fixtures were produced by the code and checked by eye and by hand, so they pin the format rather than compare with another drawer |
+| Core stays free of runtime dependencies | `shard.yml` is unchanged. `bio-crystal/bio/phylo` needs nothing outside the standard library and does not load libxml2; the three XML formats are in `bio-crystal/bio/phylo/xml`, opt-in like the BLAST XML reader. Both paths are in `selective_require_spec.cr`. | covered |
+
+Per capability:
+
+| Capability | Spec | Status |
+| --- | --- | --- |
+| Distance calculators (identity, JC, K2P, Poisson, Kimura protein), pairwise deletion, `DistanceMatrix` | `distance_spec.cr` | covered; saturation and no shared column raise `DistanceError` rather than return infinity |
+| UPGMA, neighbor joining | `construct_spec.cr` | covered; NJ keeps negative lengths and returns an unrooted tree |
+| Parsimony score (Fitch/Hartigan, Sankoff), stepwise addition, NNI neighbors and search | `parsimony_spec.cr` | covered; **no branch lengths are estimated**, the search is a local optimum, polytomies get one swap per child |
+| Strict, majority-rule, greedy, Adam consensus | `consensus_spec.cr` | covered; rooted clades by default, splits with `rooted: false`; Adam is rooted only |
+| Bootstrap resampling and support | `bootstrap_spec.cr` | covered |
+| Rooting (branch, node, outgroup, midpoint), ladderize, prune, collapse, trace | `edit_spec.cr` | covered |
+| ASCII and SVG drawing | `draw_spec.cr` | covered; rectangular only, no scale bar, no internal-name text in ASCII beyond branch labels |
+| PhyloXML, NeXML, CDAO | `xml_spec.cr` | covered for the subset a `Bio::Tree` holds (see above) |
+
+Applicable upstream test disposition (**deferred**): as for the structure work, the upstream
+repositories were not pinned and their test directories were not read, so nothing here is claimed
+from them. Candidates, by name only: Biopython's `Tests/test_Phylo*.py`, `test_TreeConstruction`,
+`test_Consensus`, `test_PhyloXML`, `test_NeXML`, `test_CDAO`, and `test_Phylo_NeXML`; BioRuby's
+`test/unit/bio/tree/` and `test/unit/bio/db/test_newick.rb`. Each needs a status (`passed`,
+`adapted`, `unsupported`, `deferred`) and a reason once pinned. BioJava tests are not consulted, as
+BioJava source must not be copied or translated.
+
+Not implemented, recorded rather than hidden: maximum-likelihood and minimum-evolution search,
+branch lengths for parsimony trees, SPR/TBR rearrangements, tree distances (Robinson–Foulds),
+Nexus `TREES` blocks, `rootedge` in NeXML, annotations beyond name, length, support, and species
+in the XML formats (`color`, `events`, `sequence`, properties, the `phylogeny` name), CDAO as an
+exchange format, networks, and a polar or unrooted-layout drawing.
+
 ## Module coverage summary (Phase 1–6)
 
 This table is the audit entry point. `Crystal examples` is the number of

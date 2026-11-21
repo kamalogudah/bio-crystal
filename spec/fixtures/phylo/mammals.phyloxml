@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phy:phyloxml xmlns:phy="http://www.phyloxml.org">
+  <phy:phylogeny rooted="true">
+    <phy:name>mammals</phy:name>
+    <phy:clade>
+      <phy:clade branch_length="0.25">
+        <phy:name>apes</phy:name>
+        <phy:confidence type="bootstrap">98</phy:confidence>
+        <phy:confidence type="probability">0.99</phy:confidence>
+        <phy:clade>
+          <phy:name>human</phy:name>
+          <phy:branch_length>0.5</phy:branch_length>
+          <phy:taxonomy><phy:scientific_name>Homo sapiens</phy:scientific_name></phy:taxonomy>
+        </phy:clade>
+        <phy:clade branch_length="0.5"><phy:name>chimp</phy:name></phy:clade>
+      </phy:clade>
+      <phy:clade>
+        <phy:name>rodents</phy:name>
+        <phy:branch_length>0.75</phy:branch_length>
+        <phy:confidence type="probability">0.76</phy:confidence>
+        <phy:clade><phy:name>mouse</phy:name><phy:branch_length>1</phy:branch_length></phy:clade>
+        <phy:clade><phy:name>rat</phy:name><phy:branch_length>1</phy:branch_length></phy:clade>
+        <phy:clade><phy:name>vole</phy:name><phy:branch_length>2</phy:branch_length></phy:clade>
+      </phy:clade>
+    </phy:clade>
+  </phy:phylogeny>
+  <phy:phylogeny rooted="false">
+    <phy:clade branch_length="0.1">
+      <phy:clade><phy:name>x</phy:name><phy:branch_length>1</phy:branch_length></phy:clade>
+      <phy:clade><phy:name>y</phy:name><phy:branch_length>2</phy:branch_length></phy:clade>
+    </phy:clade>
+  </phy:phylogeny>
+</phy:phyloxml>

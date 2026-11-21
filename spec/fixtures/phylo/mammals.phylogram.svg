@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="120" viewBox="0 0 400 120">
+<g fill="none" stroke="#000000" stroke-width="1">
+<path d="M10 30V80"/>
+<path d="M10 30H40.73"/>
+<path d="M10 80H102.18"/>
+<path d="M40.73 20V40"/>
+<path d="M40.73 20H102.18"/>
+<path d="M40.73 40H102.18"/>
+<path d="M102.18 60V100"/>
+<path d="M102.18 60H225.09"/>
+<path d="M102.18 80H225.09"/>
+<path d="M102.18 100H348"/>
+</g>
+<g font-family="sans-serif" font-size="12" fill="#000000" stroke="none">
+<text x="108.18" y="24.2">human</text>
+<text x="108.18" y="44.2">chimp</text>
+<text x="231.09" y="64.2">mouse</text>
+<text x="231.09" y="84.2">rat</text>
+<text x="354" y="104.2">vole</text>
+<text x="37.73" y="27" text-anchor="end">98</text>
+<text x="99.18" y="77" text-anchor="end">76</text>
+</g>
+</svg>

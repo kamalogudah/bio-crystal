@@ -1243,6 +1243,48 @@ ubiquitin), not outputs of another program, because none is installed. The "publ
 acceptance criterion is therefore met by definitions and closed forms, not by comparison with
 Biopython, ProDy, or DSSP output; see `coverage.md`.
 
+## Phylogenetic construction, consensus, formats, and drawing (issue #48)
+
+`src/bio/phylo.cr`, `src/bio/phylo/*.cr`, `spec/bio/phylo/*`, and `spec/fixtures/phylo/*` are
+independently written. **No upstream source, test, or fixture was imported, read, or translated**,
+so there is no upstream commit, path, license, or checksum to pin and no row is added to the
+"Imported files" manifest. **No BioJava source was copied or translated, and none was consulted.**
+Biopython (`Bio.Phylo`) and BioRuby (`Bio::Tree`, `Bio::Phylip`) were not read for this work; where
+a behavior is named after theirs (`trace`, `root_with_outgroup`, the Newick support conventions)
+only the public name and documented meaning were used.
+
+Original fixtures in `spec/fixtures/phylo/` (hand-written or produced by this code and checked by
+eye; no upstream data, so no third-party notice applies):
+
+| File | Origin | SHA-256 |
+| --- | --- | --- |
+| `mammals.nwk` | hand-written five-leaf tree | `6a4d824dfd2fd4fc6473a8aedaf30ac3d8acdcc7fabefb28d5559651546ddd64` |
+| `mammals.phylogram.txt`, `mammals.cladogram.txt` | `Tree#to_ascii`, checked against the tree | `975d5c24203a8b41931a2e337601e715dc0f75b34c04040bbb36c1d055ec5313`, `084e35de94ec43a6ffd429959a0060a8ed46e91870442a5fd6bef9099690112d` |
+| `mammals.phylogram.svg`, `mammals.cladogram.svg` | `Tree#to_svg`, coordinates checked by hand | `c75468afc4bd001e539fb343ce9c64c737b3a163cd4d7df5ad214ec07621ed6e`, `0cccf9fa853db09117ccd3641e4cbba24976fff88984166676c7c791c9dc2995` |
+| `mammals.phyloxml` | hand-written to the documented reading rules | `6bac49ccd348500f7858035c0c911344da5db719a8ae5321b1d149972c2e3feb` |
+| `mammals.nexml` | hand-written to the documented reading rules | `720b570434e974775e0b0b73d15a40e78a5a0f0e87516bb6fc17525eb0a3835c` |
+| `mammals.cdao.xml` | hand-written in the documented CDAO profile | `6831430af153bede644fe5aa32cafb4aa5e1f53c51d039a2519bf7f0f00aad14` |
+
+Algorithms and formulas, from published descriptions only:
+
+- UPGMA: Sokal and Michener (1958), *Univ. Kansas Sci. Bull.* 38, 1409. Neighbor joining: Saitou and
+  Nei (1987), *Mol. Biol. Evol.* 4, 406, with the Studier and Keppler (1988) form of the criterion.
+  The two five-taxon examples in the specs are the small textbook ones, **typed from memory**; their
+  expected trees were then confirmed by hand arithmetic (UPGMA heights, and NJ reproducing every
+  entry of the additive matrix), not compared with another program's output.
+- Distances: Jukes and Cantor (1969); Kimura (1980) two-parameter; the Poisson correction; Kimura
+  (1983) protein `−ln(1 − p − 0.2p²)`. Reference values in the specs are closed forms evaluated by
+  hand.
+- Parsimony: Fitch (1971), Hartigan (1973) for polytomies, Sankoff (1975); stepwise addition and
+  nearest-neighbor interchange as described in Felsenstein (2004), *Inferring Phylogenies*.
+- Consensus: strict and majority-rule (Margush and McMorris 1981), greedy (extended majority), and
+  Adam (Adams 1972). Bootstrap: Felsenstein (1985), *Evolution* 39, 783.
+- Formats: PhyloXML (Han and Zmasek 2009, *BMC Bioinformatics* 10, 356), NeXML (Vos et al. 2012,
+  *Syst. Biol.* 61, 675), CDAO (Prosdocimi et al. 2009). **Element, attribute, class, and property
+  names were written from memory of these specifications and were not checked against the schemas or
+  the CDAO ontology file**; no schema was fetched and no file from another tool was read. The
+  `cdao:has_Support_Value` property used for NeXML support is likewise from memory.
+
 ## Procedure for each future import
 
 1. Select the smallest set of files a supported feature or test actually uses.

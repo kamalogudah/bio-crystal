@@ -243,6 +243,17 @@ returns a new tree instead of mutating in place. `Bio::Newick::Reader`/
 `::Writer` and `Bio::Newick.parse` read and write Newick (`.gz` by magic
 bytes); Nexus is deferred.
 
+Tree construction and editing are in `Bio::Phylo` (`require "bio-crystal"`; the PhyloXML, NeXML, and
+CDAO formats need `require "bio-crystal/bio/phylo/xml"`). BioRuby has no tree builder, so the
+equivalents here are Biopython's: `DistanceCalculator`/`DistanceTreeConstructor` become
+`Bio::Phylo::JukesCantor#matrix` (and friends) with `Construct.upgma`/`.neighbor_joining`;
+`Bio.Phylo.Consensus` becomes `Bio::Phylo::Consensus`; `root_with_outgroup`, `root_at_midpoint`,
+`ladderize`, `prune`, `collapse`, and `trace` are methods on `Bio::Tree` that **return a new tree**
+instead of changing it. Differences to expect: a saturated or unmatched pair raises
+`Bio::Phylo::DistanceError` (no infinity), neighbor joining returns an unrooted tree, consensus
+support is a percentage (0–100) and clades are rooted unless `rooted: false`, rerooting moves
+support with its branch, and `prune` joins branches by summing lengths (unknown if either is).
+
 ### Alignments
 
 `Bio::Alignment` is immutable (returning a new alignment for `remove_all_gaps`,

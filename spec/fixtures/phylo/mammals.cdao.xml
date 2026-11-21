@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+    xmlns:cdao="http://www.evolutionaryontology.org/cdao/1.0/cdao.owl#">
+  <cdao:RootedTree rdf:ID="mammals"><cdao:has_Root rdf:resource="#r"/></cdao:RootedTree>
+  <cdao:Node rdf:ID="r"><cdao:belongs_to_Tree rdf:resource="#mammals"/></cdao:Node>
+  <cdao:Node rdf:ID="apes"><cdao:belongs_to_Tree rdf:resource="#mammals"/><rdfs:label>apes</rdfs:label>
+    <cdao:has_Support_Value rdf:datatype="http://www.w3.org/2001/XMLSchema#double">98</cdao:has_Support_Value></cdao:Node>
+  <cdao:Node rdf:ID="human"><cdao:belongs_to_Tree rdf:resource="#mammals"/><rdfs:label>human</rdfs:label></cdao:Node>
+  <cdao:Node rdf:ID="chimp"><cdao:belongs_to_Tree rdf:resource="#mammals"/><rdfs:label>chimp</rdfs:label></cdao:Node>
+  <cdao:Node rdf:ID="mouse"><cdao:belongs_to_Tree rdf:resource="#mammals"/><rdfs:label>mouse</rdfs:label></cdao:Node>
+  <cdao:DirectedEdge rdf:ID="e1"><cdao:belongs_to_Tree rdf:resource="#mammals"/>
+    <cdao:has_Parent_Node rdf:resource="#r"/><cdao:has_Child_Node rdf:resource="#apes"/>
+    <cdao:has_Annotation><cdao:EdgeLength><cdao:has_Value rdf:datatype="http://www.w3.org/2001/XMLSchema#double">0.25</cdao:has_Value></cdao:EdgeLength></cdao:has_Annotation>
+  </cdao:DirectedEdge>
+  <cdao:DirectedEdge rdf:ID="e2"><cdao:belongs_to_Tree rdf:resource="#mammals"/>
+    <cdao:has_Parent_Node rdf:resource="#apes"/><cdao:has_Child_Node rdf:resource="#human"/>
+    <cdao:has_Annotation><cdao:EdgeLength><cdao:has_Value rdf:datatype="http://www.w3.org/2001/XMLSchema#double">0.5</cdao:has_Value></cdao:EdgeLength></cdao:has_Annotation>
+  </cdao:DirectedEdge>
+  <cdao:DirectedEdge rdf:ID="e3"><cdao:belongs_to_Tree rdf:resource="#mammals"/>
+    <cdao:has_Parent_Node rdf:resource="#apes"/><cdao:has_Child_Node rdf:resource="#chimp"/>
+  </cdao:DirectedEdge>
+  <cdao:DirectedEdge rdf:ID="e4"><cdao:belongs_to_Tree rdf:resource="#mammals"/>
+    <cdao:has_Parent_Node rdf:resource="#r"/><cdao:has_Child_Node rdf:resource="#mouse"/>
+    <cdao:has_Annotation><cdao:EdgeLength><cdao:has_Value rdf:datatype="http://www.w3.org/2001/XMLSchema#double">1.5</cdao:has_Value></cdao:EdgeLength></cdao:has_Annotation>
+  </cdao:DirectedEdge>
+</rdf:RDF>
