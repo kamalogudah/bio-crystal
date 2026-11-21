@@ -50,6 +50,31 @@ Every parser is fixture-backed and runs without the programs installed; runners 
 alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
 Deferred: HMMER 3 text reports and remote BLAST through the reporter.
 
+# Phase 10: gene models, coordinate mapping, and genomic parsers (issue #45, §5.1 Tier 1)
+
+`Bio::GeneModel` holds `Chromosome` → `Gene` → `Transcript` (exons, introns,
+CDS, UTRs, `phase`, codon table) and maps positions between genomic, mRNA
+(cDNA), CDS, and protein coordinates on both strands, with `nil`/`raise`
+variants and `Region` classification; `Transcript#mrna`, `#cds_sequence`, and
+`#protein` splice with the v1 `Span`/`Locations` code. `GeneModel.from_gff3`
+builds a model from GFF3 blocks. Readers: `Bio::UCSC::RefFlat`,
+`Bio::UCSC::CytoBand`, `Bio::HGNC`, `Bio::GeneID` (GFF2), `Bio::GeneMark`
+(GTF). Also `Bio::FeatureGC`, `Bio::Fasta::Splitter`, `Bio::GFF3::Writer`, and
+`Bio::GFF3::UniProtConverter`. No upstream source, test, or fixture was
+imported (see `LICENSES/provenance.md`).
+
+Open items, recorded rather than hidden:
+
+- The upstream test inventory has not been taken (no commit pinned); see the
+  deferred row in `LICENSES/coverage.md`.
+- Every parser's specs use invented data written to the documented layout; no
+  real refFlat, cytoBand, HGNC, GeneID, or GeneMark output has been read.
+  Frame-as-phase for GeneID and GeneMark, and the GeneMark stop-codon rule,
+  are interpretations to verify against real output.
+- Not done: selenocysteine and `transl_except`, start-codon checks,
+  circular and trans-spliced transcripts, writing GTF or gene models to GFF3,
+  and an interval index for large annotations (lookups scan linearly).
+
 # Phase 9: packed sequence storage and zero-copy views (issue #44, §5.1 Tier 1)
 
 `Bio::Residues` is the read-only random-access interface to nucleotide

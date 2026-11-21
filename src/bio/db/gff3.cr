@@ -143,7 +143,7 @@ module Bio
   #
   # ## Not supported
   #
-  # GFF2, GTF, and writing GFF3. `Gap` is kept as attribute text; aligning
+  # GFF2 and GTF (see `Bio::GeneID` and `Bio::GeneMark`). Writing is `Bio::GFF3::Writer` (records and directives only; it does not write `##FASTA`). `Gap` is kept as attribute text; aligning
   # with it is not ported. A feature crossing the origin of a circular
   # sequence (`end` past its length) keeps its one-based coordinates and
   # is not split.

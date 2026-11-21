@@ -57,6 +57,40 @@ sources, and amino-acid views. `FileSequence` needs a plain, uniformly wrapped
 FASTA file; BGZF-compressed FASTA (`.fa.gz` with a `.gzi`) is refused, and so
 are records whose lines are not all one width.
 
+## Gene models, coordinate mapping, and genomic parsers (issue #45)
+
+Acceptance criteria and where each is checked. No upstream source, test, or
+fixture was imported (see [`provenance.md`](provenance.md#gene-models-coordinate-mapping-and-genomic-parsers-issue-45)).
+
+| Criterion | Crystal coverage | Status |
+| --- | --- | --- |
+| Mapping tests cover both strands, exon junctions, UTRs, partial CDS, and out-of-range positions | [`gene_model_spec.cr`](../spec/bio/gene_model_spec.cr): a 60 bp gene on the forward strand and the same gene on the reverse complement. Every position `-2..62` is mapped on both strands and the two must agree (`59 - p`); mRNA↔genomic round trip for every exon base; region classification of every boundary (`9, 10, 12, 13, 19, 20, 29, 30, 43, 44, 49, 50`); the junction codon (`19`, `30`, `31`) maps to two spans, a codon over three one-base exons to three; 5' UTR and 3' UTR positions return `nil` for CDS/protein and raise with the region; phase 1 and 2 (5'-partial), a CDS without stop (3'-partial), a CDS shorter than one codon; negative, past-the-end, and intron positions; a single-exon transcript; touching exons; noncoding transcripts. | covered |
+| Parsers have provenance and malformed-row specs | [`provenance.md`](provenance.md#gene-models-coordinate-mapping-and-genomic-parsers-issue-45) (layouts, sources, interpretations, and that no real sample is bundled). [`genomic_parsers_spec.cr`](../spec/bio/genomic_parsers_spec.cr): a table of malformed rows for each of refFlat (14), cytoBand (6 plus unknown stain and overlap), HGNC (5 plus bad headers), GeneID (5 plus score, frame, overlap, strands), and GeneMark (6 plus frame, overlap, strands), each asserting the strict `ParseError` (format, line, byte offset) and the lenient skip with its log line. | covered; the parsers have not been run on real files |
+| Gene products are consistent with v1 locations/features/translation | `gene_model_spec.cr` "agrees with the v1 feature locations and translation": `Bio::Feature` `join(...)` and `complement(join(...))` spliced with `NA#splice(Locations)` equal `Transcript#cds_sequence`, translation equals `#protein(stop: true)`, and the CDS spans equal `Locations#spans`; every mRNA base equals the chromosome base (complemented on `-`). `gene_model_gff3_spec.cr` splices the CDS `Bio::Feature` of a GFF3 `##FASTA` record and compares it with the transcript. | covered |
+| Feature GC statistics | [`feature_gc_spec.cr`](../spec/bio/feature_gc_spec.cr): span, `join`, `complement`, remote and past-the-end spans, IUPAC/`n`/gaps, empty, per-transcript parts, GC3 with phase, reverse-strand equality. | covered |
+| FASTA splitting | [`fasta_splitter_spec.cr`](../spec/bio/fasta_splitter_spec.cr): by records, by bases, wrapping, empty input, IO closing, limits, malformed input, files, windows with overlap. | covered |
+| BLAST UniProt hit → GFF3 | [`blast_gff3_spec.cr`](../spec/bio/blast_gff3_spec.cr) and [`gff3_writer_spec.cr`](../spec/bio/gff3_writer_spec.cr): parent/part records, strands, `Target`, filters, ID recognition, reading the output back with `Bio::GFF3::Reader`, BLAST tabular input through `SearchIO`. | covered |
+
+Applicable upstream test disposition (**deferred**): the issue asks for the
+applicable upstream tests to be listed with a status. That needs the upstream
+repositories pinned at a commit and their test directories read, which has not
+been done, and nothing in this table is claimed from them. The likely candidates
+(by name, not yet looked at) are BioRuby's GFF and feature tests,
+Biopython's `Tests/test_SeqFeature.py` (location mapping, `extract`,
+`translate` with `cds=True`), and the sample rows in the UCSC table schemas.
+Each needs a status
+(`passed`, `adapted`, `unsupported`, `deferred`) and a reason once pinned.
+BioJava tests are not consulted, as BioJava source must not be copied or
+translated.
+
+Not implemented, recorded rather than hidden: selenocysteine and
+`transl_except`, alternative start codons and `codon_start` in translation
+(the table's start codons are not consulted), trans-splicing and circular
+transcripts (an exon crossing the origin must be given as two exons),
+`genePred` with a `bin` column, GTF writing, writing gene models back to
+GFF3, a `Bio::GeneModel` index for large annotations (lookups scan linearly),
+and the poly(A) tail (mRNA and cDNA positions are the same numbers).
+
 ## Module coverage summary (Phase 1–6)
 
 This table is the audit entry point. `Crystal examples` is the number of

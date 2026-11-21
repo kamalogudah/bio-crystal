@@ -456,6 +456,37 @@ private SELECTIVE_PROGRAMS = {
     text[2, 5].reverse_complement.rna.to_s
     text.to_na.seq + text[1..3].to_sequence.seq
     CRYSTAL
+  "bio-crystal/bio/gene_model" => <<-CRYSTAL,
+    tx = Bio::GeneModel::Transcript.new("t", "c", Bio::Strand::Reverse, [Bio::Span.new(0, 12)], cds: Bio::Span.new(0, 12))
+    tx.genomic_to_protein?(5) || tx.protein("atgaaacccgga").seq
+    CRYSTAL
+  "bio-crystal/bio/gene_model_gff3" => <<-CRYSTAL,
+    Bio::GeneModel.from_gff3(Bio::GFF3::Reader.new(IO::Memory.new("##gff-version 3\n"))).genes
+    CRYSTAL
+  "bio-crystal/bio/refflat" => <<-CRYSTAL,
+    Bio::UCSC::RefFlat.parse("").size + Bio::UCSC::RefFlat.gene_models("").genes.size
+    CRYSTAL
+  "bio-crystal/bio/cytoband" => <<-CRYSTAL,
+    Bio::UCSC::CytoBand.parse("chr1\t0\t5\tp1\tgneg\n").locus("chr1", Bio::Span.new(0, 1))
+    CRYSTAL
+  "bio-crystal/bio/hgnc" => <<-CRYSTAL,
+    Bio::HGNC.parse("symbol\thgnc_id\nA\t1\n")["A"].hgnc_id
+    CRYSTAL
+  "bio-crystal/bio/geneid" => <<-CRYSTAL,
+    Bio::GeneID.parse("").genes.size
+    CRYSTAL
+  "bio-crystal/bio/genemark" => <<-CRYSTAL,
+    Bio::GeneMark.parse("").gene_models.genes.size
+    CRYSTAL
+  "bio-crystal/bio/feature_gc" => <<-CRYSTAL,
+    Bio::FeatureGC.of("acgt", Bio::Span.new(0, 4)).gc_fraction
+    CRYSTAL
+  "bio-crystal/bio/fasta_splitter" => <<-CRYSTAL,
+    Bio::Fasta::Splitter.split(IO::Memory.new(">a\nAC\n"), records: 1) { |_| IO::Memory.new }
+    CRYSTAL
+  "bio-crystal/bio/blast_gff3" => <<-CRYSTAL,
+    Bio::GFF3::UniProtConverter.new.to_gff3([] of Bio::SearchIO::QueryResult)
+    CRYSTAL
   "bio-crystal/bio/packed_sequence" => <<-CRYSTAL,
     packed = Bio::PackedSequence.new("ACGTNNacgt", Bio::PackedSequence::Encoding::TwoBit)
     packed[2, 5].reverse_complement.to_s + packed.byte_at(3).to_s

@@ -1040,6 +1040,51 @@ No fixture files were added. The specs build their FASTA files, indexes, and
 remote responses in code from invented residues; the benchmark's chromosome is
 a deterministic synthetic sequence (see `bench/README.md`).
 
+## Gene models, coordinate mapping, and genomic parsers (issue #45)
+
+`src/bio/gene_model.cr`, `src/bio/gene_model/{text,gtf_like,gff3}.cr`,
+`src/bio/refflat.cr`, `src/bio/cytoband.cr`, `src/bio/hgnc.cr`,
+`src/bio/geneid.cr`, `src/bio/genemark.cr`, `src/bio/feature_gc.cr`,
+`src/bio/fasta_splitter.cr`, `src/bio/blast_gff3.cr`,
+`src/bio/db/gff3/writer.cr`, and their specs (`spec/bio/gene_model_spec.cr`,
+`gene_model_gff3_spec.cr`, `genomic_parsers_spec.cr`, `feature_gc_spec.cr`,
+`fasta_splitter_spec.cr`, `blast_gff3_spec.cr`, `gff3_writer_spec.cr`) are
+independently written. **No upstream source, test, or fixture was imported,
+read, or translated** for this work, so there is no upstream commit, path,
+license, or checksum to pin and no manifest row is added. **No BioJava source
+was copied or translated**, and none was consulted.
+
+Formats are implemented from their public descriptions only. The spec data is
+invented, inline in the spec files (no fixture files were added), and was
+written to those layouts. **None of it is output of the real program or
+database**, so it shows that the readers follow the documented layout and not
+that they accept every real file. Before relying on a reader for real data,
+record a real sample, pin it here with its source, version, license, and
+SHA-256, and add it to the spec.
+
+| Reader | Layout used | Source of the description | Real sample checked |
+| --- | --- | --- | --- |
+| `Bio::UCSC::RefFlat` | 11 tab-separated columns (gene, transcript, chrom, strand, txStart, txEnd, cdsStart, cdsEnd, exonCount, exonStarts, exonEnds), zero-based half-open | UCSC Genome Browser table schema for `refFlat` | no |
+| `Bio::UCSC::CytoBand` | 5 columns (chrom, start, end, name, gieStain), zero-based half-open; stain values `gneg`, `gpos25..100`, `acen`, `gvar`, `stalk` | UCSC `cytoBand` / `cytoBandIdeo` schema | no |
+| `Bio::HGNC` | header-driven TSV; current (`hgnc_id`, `symbol`, `alias_symbol`, ...) and legacy (`HGNC ID`, `Approved symbol`, ...) column names | genenames.org download documentation | no |
+| `Bio::GeneID` | GFF2, 9 columns; exon features `First`, `Internal`, `Terminal`, `Single`; the group is the gene name | geneid manual's GFF output description | no |
+| `Bio::GeneMark` | GTF2.2, 9 columns; `gene_id` and `transcript_id` attributes; `CDS`, `start_codon`, `stop_codon` | GTF2.2 specification and GeneMark's GTF output description | no |
+| `Bio::GFF3::Writer`, `UniProtConverter` | GFF3 1.26 escaping; `protein_match`/`match_part` with `Target`; UniProt `sp|ACC|ENTRY` and `tr|` identifiers and accession pattern | Sequence Ontology GFF3 specification; UniProt accession and FASTA header documentation | no |
+
+Interpretations that are choices rather than facts of the formats, and that a
+real sample could prove wrong:
+
+- GeneID's and GeneMark's *frame* column is read as the GFF *phase* (bases to
+  skip to the first full codon).
+- A GeneMark `stop_codon` outside the `CDS` rows is added to the CDS, and one
+  inside them changes nothing.
+- refFlat has no frame, so the CDS is complete (`phase` 0).
+- HGNC multi-valued columns split at `|`, and at `,` for the older symbol
+  columns.
+
+The coverage table in [`coverage.md`](coverage.md#gene-models-coordinate-mapping-and-genomic-parsers-issue-45)
+lists the upstream tests that have not been inventoried.
+
 ## Procedure for each future import
 
 ## EBI Dbfetch and TogoWS recorded responses

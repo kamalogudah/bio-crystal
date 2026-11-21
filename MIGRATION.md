@@ -137,6 +137,26 @@ are zero-allocation structs; `#to_s` and `#to_na` copy out. Unlike BioRuby's
 `complement`. Sizes are `Int64`. See `CONTRACTS.md` for lifetime and
 ownership rules.
 
+### Gene models, coordinate mapping, and genomic parsers
+
+BioRuby has no gene model: `Bio::Feature` and `Bio::Locations` give the
+splice of one feature, and `Bio::GFF` reads records without relations.
+`Bio::GeneModel` adds chromosome → gene → transcript → exon / intron / CDS /
+UTR with strand-aware splicing, `Transcript#protein`, and position mapping
+between genomic, mRNA (cDNA), CDS, and protein coordinates. Positions are
+zero-based and half-open; `genomic_to_mrna?` and friends return `nil` for an
+intron, a UTR (when mapping to the CDS), or an out-of-range position, and the
+same method without `?` raises `Bio::GeneModel::CoordinateError` with the
+`Region`. `GeneModel.from_gff3` builds a model from a `Bio::GFF3::Block`.
+
+New readers, each strict by default and `lenient: true` to skip and log:
+`Bio::UCSC::RefFlat`, `Bio::UCSC::CytoBand`, `Bio::HGNC`, `Bio::GeneID`
+(GFF2), and `Bio::GeneMark` (GTF). Also `Bio::FeatureGC` (GC of features and
+transcript parts), `Bio::Fasta::Splitter`, `Bio::GFF3::Writer`, and
+`Bio::GFF3::UniProtConverter` (BLAST/SearchIO hits against UniProt to
+`protein_match` GFF3). `annotation` is a Crystal keyword, so the readers'
+`Annotation` builders are named `gene_models`.
+
 ### Sequence output formats and adapters
 
 Formatters are registered explicitly and selected by symbol/string
