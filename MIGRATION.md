@@ -593,6 +593,40 @@ immutable records and an immutable model/chain/residue/atom hierarchy:
   (`.parse_all`, `::Reader`), which BioRuby 2.0.6 cannot (its record lookup
   never matches).
 
+### Structure model, mmCIF, and spatial analysis (`Bio::Structure`)
+
+BioRuby has no equivalent of this; it is new, and it sits beside `Bio::PDB` rather than replacing
+it. `Bio::PDB` keeps the BioRuby record view; `Bio::Structure` is the Biopython-style SMCRA model
+(`Structure` → `Model` → `Chain` → `Residue` → `Atom`) with `full_id` tuples, **mutable** so
+that a superposition can move atoms in place. There is no converter between the two yet: read
+the file with whichever you need (`Bio::Structure.read(path)` chooses `.pdb`, `.cif`, `.bcif`,
+`.xml` by extension or content, and unpacks `.gz`).
+
+- **Disorder.** `Residue#[]` returns a `DisorderedAtom` where altlocs exist, and a chain holds a
+  `DisorderedResidue` where one ID carries several residue names. They answer for the selected
+  member (greatest occupancy, then first; change it with `select_altloc` / `select_resname`);
+  `atoms(true)` lists every altloc.
+- **IDs.** Residue IDs are `{hetero_field, number, insertion_code}` with the hetero field `" "`,
+  `"W"` (water), or `"H_NAME"`. `chain[5]` is `chain[{" ", 5, ' '}]`. mmCIF chains are
+  keyed by `auth_asym_id` (or `label_asym_id` with `chain: :label`); the other is kept on each
+  residue (`auth_asym_id`, `label_asym_id`, `label_seq_id`) and written back.
+- **Coordinates and rotations** use `Vec3` and `Mat3`, with the column-vector convention
+  `p' = R·p + t` (`Transform#apply`); Biopython's `rotran` multiplies row vectors, so its rotation
+  is the transpose of `Transform#rotation`. Angles are radians. `Vec3.dihedral` is the IUPAC
+  sign (clockwise from the near bond, looking along b→c, is positive).
+- **Errors.** Missing keys raise `KeyError`; malformed files raise `Bio::ParseError` with a
+  line number (PDB, CIF) or a message naming the encoding (BinaryCIF). A PDB write of a chain ID
+  longer than one character raises `ArgumentError`; write mmCIF.
+- **Analysis defaults differ from the usual tools:** `SASA` uses 100 points (raise `points:`;
+  960 is typical), `ResidueDepth` measures to the probe-centre surface and is not MSMS depth,
+  `Exposure` with `Direction::CA` uses a simplified direction, and `CEAlign` gives no Z-score.
+- **External programs** (DSSP, NACCESS, P-SEA) have parsers that work without the program; their
+  `run` methods take a `command:` template with `{in}`/`{out}`, because their command lines were
+  not verified against current releases. Downloads (`PDBList`, `AlphaFold`) need
+  `require "bio-crystal/bio/structure/remote"`.
+- **Not ported or not done:** biological assemblies (`BIOMT`), `SCALEn`/`ORIGXn`, MMTF, BinaryCIF
+  and PDBML writers, mmCIF categories beyond atoms, cell, and the header items.
+
 ### Sanger chromatograms
 
 `Bio::Abif` and `Bio::Scf` read from bytes, an `IO`, or a path

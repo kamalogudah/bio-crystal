@@ -1160,6 +1160,89 @@ BioRuby's `test/network/bio/io/test_biofetch.rb` and
 above; case dispositions are in `coverage.md`. Retired DAS, H-Inv, and
 GenomeNet services were not implemented. OBDA registry parsing is deferred.
 
+## Structure model, I/O, geometry, and spatial analysis (issue #47)
+
+`src/bio/structure.cr`, `src/bio/structure/*.cr`, and `spec/bio/structure/*` with
+`spec/support/structure.cr` are independently written. **No upstream source, test, or fixture was
+imported, read, or translated**, so there is no upstream commit, path, license, or upstream
+checksum to pin and no row is added to the "Imported files" manifest. **No BioJava source was
+copied or translated, and none was consulted.** Biopython, the other library whose public design
+this follows in shape (the SMCRA hierarchy and `full_id` tuples are the standard published model,
+Hamelryck and Manderick, 2003), was not read for this work either; no Biopython file, test, or
+fixture is in the repository.
+
+Existing fixtures reused as inputs, already in the manifest above and unchanged:
+`spec/fixtures/pdb/1CRN.pdb`, `1UBQ.pdb`, and `2MAG.pdb`.
+
+Algorithms and data, from published descriptions only:
+
+- SMCRA hierarchy and ID conventions: Hamelryck and Manderick (2003), *Bioinformatics* 19, 2308.
+- Rigid superposition: Kabsch (1976), *Acta Cryst.* A32, 922 (the SVD form); Horn (1987), *J. Opt.
+  Soc. Am. A* 4, 629 (the 4×4 quaternion matrix); Theobald (2005), *Acta Cryst.* A61, 478 (the
+  characteristic-polynomial route to the largest eigenvalue).
+- SVD of a 3×3 matrix by one-sided Jacobi rotations (Hestenes, 1958) and symmetric eigenproblems
+  by cyclic Jacobi rotations.
+- Solvent-accessible surface: Shrake and Rupley (1973), *J. Mol. Biol.* 79, 351; the golden-spiral
+  point lattice. **Radii** (`SASA::RADII`) are the Bondi (1964) van der Waals values for H, C, N, O,
+  S, P, the halogens, and Se; the metal-ion values are rounded literature values typed from
+  memory and are **not verified against a source here**. They only matter for structures
+  containing those ions, and `radii:` overrides them.
+- Half-sphere exposure and contact number: Hamelryck (2005), *Proteins* 59, 38. The CA-only
+  direction here is a simplified definition (see the module docs), not the published pseudo-CB.
+- Maximum accessible surface per residue, for DSSP relative accessibility: the theoretical values
+  of Tien et al. (2013), *PLoS ONE* 8, e80635, **typed from memory and not re-checked**.
+- Chi-angle atom definitions: the IUPAC-IUB 1970 side-chain torsion nomenclature.
+- Combinatorial extension: Shindyalov and Bourne (1998), *Protein Eng.* 11, 739. The thresholds
+  (`d0` 3 Å, `d1` 4 Å, window 8, gap 30) are the published defaults as recalled; the refinement
+  by dynamic programming on superposed distances (a score of `1/(1+(d/2.5)²)`) is this
+  implementation's own and is not part of CE.
+- Formats: wwPDB PDB format 3.3 column layout; the CIF 1.1 syntax; the mmCIF `_atom_site` and
+  `_atom_site_anisotrop` categories of the PDBx/mmCIF dictionary; the BinaryCIF encoding
+  specification (MessagePack container; `ByteArray`, `FixedPoint`, `IntervalQuantization`,
+  `RunLength`, `Delta`, `IntegerPacking`, `StringArray`); the PDBML naming rule (category
+  `xxxCategory`, items as attributes or child elements). The BinaryCIF and PDBML layouts were
+  written from memory of the specifications and checked against an independent writer
+  (`generate.py`), not against a file produced by the wwPDB or Mol\*, so conformance to real
+  `.bcif` and `.xml` downloads is **unverified**.
+- DSSP, NACCESS, and P-SEA output layouts: from the programs' documented column layouts, as
+  remembered. **No real output of any of the three programs was read** and none of the programs
+  is installed here. The wrappers' command lines (`mkdssp in out`, `naccess in`, `psea in`) are
+  likewise unverified against the current releases; the `command:` argument exists so they can be
+  corrected without a code change.
+- RCSB and AlphaFold endpoints: `https://files.rcsb.org/download/<ID>.{pdb,cif,xml}`,
+  `https://models.rcsb.org/<ID>.bcif`, `https://alphafold.ebi.ac.uk/api/prediction/<accession>`
+  and the `pdbUrl`/`cifUrl`/`bcifUrl` fields of its JSON, as remembered; **no live request has
+  been made** (the `network` specs are written and skipped).
+
+Original fixtures, all in `spec/fixtures/structure/`, not imported (invented coordinates; two
+altlocs, a point-mutation residue, an insertion code, a water, a zinc ion, anisotropic
+displacement, two models, and a cell). `generate.py` is the source of the first four: it writes
+the same atoms as PDB, mmCIF, PDBML, and BinaryCIF with the Python standard library only (its own
+MessagePack writer), so the Crystal readers are tested against an independent writer. The
+`tools/` files were written by a throwaway script that is not kept; the files are the source.
+
+| File | Origin | SHA-256 |
+| --- | --- | --- |
+| `disorder.pdb` | `generate.py` | `43a6621689a143e1eb0c28a6008870240c68bc3227a7aec0ab853a5c34e91ff4` |
+| `disorder.cif` | `generate.py` | `369bc90104440cbabdbe1e35923c96413bbf2f4329abbb821694784fba3730cf` |
+| `disorder.xml` | `generate.py` | `eb721ac24509894d94a1ce82e126e8e8cc8cdc7736ed429883f251b5304d9fd6` |
+| `disorder.bcif` | `generate.py` | `50bdcc042bb9a937fb967085051fb6230e96fd560c8a6d44ab9b6e56bf00ad18` |
+| `generate.py` | original | `02223e96ed36bc8cde9d664563f6acbbc46f96f75fd8d469c55fb0f361c1af1a` |
+| `tools/example.dssp` | original, DSSP layout | `087ea2d4db62c08d35b0440d537a0181e49c56bafdde5bb4c8ae46a85499a5f2` |
+| `tools/example.rsa` | original, NACCESS layout | `b81e37ce46a210c7a91493a5444babed92448258eccd67ac64471194745d4ba9` |
+| `tools/example.sea` | original, P-SEA layout | `92ca349e0e96d331f3daa038cc5b2998f2d40de47cffb397180d5bcd9ec68b09` |
+| `tools/alphafold.json` | original, AlphaFold DB response shape | `89f341e72f4aeb43ba08a104bb62fe4cb4e67cc93481f5a6790757d41b7d856e` |
+
+The spec helper's ideal-backbone builder (`build_backbone` in `spec/support/structure.cr`) uses
+standard bond lengths (N–CA 1.458 Å, CA–C 1.525 Å, C–N 1.329 Å) and angles (111.2°, 116.2°,
+121.7°) as typed constants; it does not read any data file.
+
+Reference values in the specs are analytic (the area of one sphere and of two overlapping
+spheres, a one-dimensional misfit RMSD of √0.02, the ideal-backbone angles, the sequence of
+ubiquitin), not outputs of another program, because none is installed. The "published reference"
+acceptance criterion is therefore met by definitions and closed forms, not by comparison with
+Biopython, ProDy, or DSSP output; see `coverage.md`.
+
 ## Procedure for each future import
 
 1. Select the smallest set of files a supported feature or test actually uses.

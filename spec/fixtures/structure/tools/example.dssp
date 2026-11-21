@@ -1,0 +1,10 @@
+==== Secondary Structure Definition by the program DSSP, invented fixture ====
+HEADER    TEST
+  #  RESIDUE AA STRUCTURE BP1 BP2  ACC     N-H-->O    O-->H-N    N-H-->O    O-->H-N    TCO  KAPPA ALPHA  PHI   PSI    X-CA   Y-CA   Z-CA 
+    1    1 A M              0   0  100                                                                  360.0 127.6    1.0    2.0    3.0
+    2    2 A Q  E          35   0   66                                                                 -111.2 129.8    1.0    2.0    3.0
+    3    3AA I  E          33   0   12                                                                 -128.2 160.0    1.0    2.0    3.0
+    4    4 A c  T           0   0    0                                                                  -60.5 -41.3    1.0    2.0    3.0
+    5    5 A G  H           0   0   40                                                                  -57.0 -47.0    1.0    2.0    3.0
+    6        !
+    6    7 A K  S           0   0  150                                                                  -90.0 360.0    1.0    2.0    3.0

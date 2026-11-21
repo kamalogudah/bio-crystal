@@ -19,6 +19,67 @@ builds back to back, and only differences much larger than that are claimed. Thr
 benchmarks of the parsers are in [`bench/README.md`](bench/README.md); this file is for
 targeted fixes.
 
+## 2026-11-21: CE structure alignment: cached fragment scores and flat matrices
+
+**Problem.** The first `Bio::Structure::CEAlign` recomputed the 28-term dissimilarity of a
+candidate fragment pair every time the path search asked about it (once per candidate gap, per
+step, per starting fragment pair), through closures over nested `Array(Array(Float64))`
+distance matrices. A 76 × 76 residue alignment (ubiquitin against a rotated copy of itself) took
+0.34 to 0.49 s, and most of that was the same numbers recomputed.
+
+**Found by.** Timing the first version in `--release` while writing the specs: the specs took
+12 s in a debug build, almost all of it in `CEAlign`.
+
+**Change.** `CEAlign::Search` computes the dissimilarity of every fragment pair once into one
+flat `Array(Float64)`, stores the two distance matrices flat (`row * n + column`, read with
+`unsafe_fetch` on indices already range-checked by the caller), and replaces the closures with
+methods. The search order, the candidates considered, and the thresholds are unchanged, so the
+alignments are identical.
+
+**Measurements.** `--release`, Crystal 1.21.1, old and new binaries run back to back, three runs
+each (1UBQ CA atoms, 76 residues; 1CRN, 46 residues):
+
+| Alignment | Before | After | Pairs and RMSD, before and after |
+| --- | ---: | ---: | --- |
+| 1UBQ against a rotated copy | 339, 494, 423 ms | 91, 87, 91 ms | 76 pairs, 0.0 Å, both |
+| 1UBQ against 1CRN | 133, 203, 109 ms | 26, 27, 29 ms | 40 pairs, 8.561 Å, both |
+
+About 4.5× on the self-alignment and 4–5× on the unrelated pair. The old and new ranges do not
+overlap, so the gain is well beyond this machine's ±30% run-to-run noise.
+
+**Verification.** `spec/bio/structure/ce_align_spec.cr` passes unchanged (full-length self
+alignment, alignment across a six-residue deletion, noisy copy, unrelated structures, empty
+alignment, argument checks). The pair counts and RMSDs above are the same before and after.
+
+## 2026-11-21: k-d tree neighbour search in Shrake–Rupley SASA
+
+**Problem.** `SASA.compute` needs, for each atom, the atoms whose spheres can touch it. Scanning
+every atom makes that O(n²) in distance tests before any surface points are tested.
+
+**Found by.** Design of `Bio::Structure::SASA` (issue #47); measured against a scan-everything
+variant of the same algorithm written for the comparison.
+
+**Change.** The neighbours come from `KDTree#each_within` (radius: this atom's sphere plus the
+largest sphere), then are filtered by the exact touching test. The areas are identical to the
+scan's.
+
+**Measurements.** `--release`, 100 points, probe 1.4 Å, three runs each:
+
+| Atoms | k-d tree | Scan everything | Total area, both |
+| ---: | ---: | ---: | ---: |
+| 327 (1CRN) | 5.9–6.5 ms | 5.8 ms | 2967.44 Å² |
+| 359 (2MAG model 1) | 7.1–8.3 ms | 7.0 ms | 2518.554 Å² |
+| 2,872 (eight copies of 2MAG model 1, 60 Å apart) | 57.3 ms | 112.2 ms | 20148.432 Å² |
+
+At protein-domain sizes (a few hundred atoms) the tree gains nothing and costs about a build
+(under 1 ms); it pays above a couple of thousand atoms, where it halves the time here and the gap
+widens with size (the scan is quadratic). It stays because assemblies and the `NeighborSearch`
+that shares it are that size. One run per large case: the 2× is indicative, not precise.
+
+**Verification.** `spec/bio/structure/spatial_spec.cr`: the k-d tree's radius queries equal brute
+force for 40 query points at six radii including points exactly on the radius; the SASA specs
+check the analytic area of one and two spheres and a buried atom.
+
 ## 2026-11-21: pairwise alignment in linear memory (Hirschberg with affine gaps)
 
 **Problem.** Global affine-gap alignment with a traceback table (`Aligner#full`) keeps one byte

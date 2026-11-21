@@ -18,6 +18,20 @@ private SELECTIVE_PROGRAMS = {
     Bio::AminoAcid.weight('W') + Bio::AminoAcid.weight("MKV")
     Bio::AminoAcid.to_re("BX") =~ "NK"
     CRYSTAL
+  "bio-crystal/bio/structure" => <<-CRYSTAL,
+    s = Bio::Structure::PDBFile.read("ATOM      1  N   GLY A   1       0.000   0.000   0.000  1.00 10.00           N  \n")
+    s[0]["A"][1]["N"].coord
+    Bio::Structure::MMCIFFile.to_s(s)
+    Bio::Structure::Superposition.kabsch([Bio::Structure::Vec3.new(0, 0, 0)] * 3, [Bio::Structure::Vec3.new(0, 0, 0)] * 3).rmsd
+    Bio::Structure::KDTree.new(s.atoms.map(&.coord)).radius(Bio::Structure::Vec3::ZERO, 2.0)
+    Bio::Structure::SASA.compute(s.atoms)
+    Bio::Structure::PolypeptideBuilder.new.build(s)
+    Bio::Structure::DSSP.parse("")
+    CRYSTAL
+  "bio-crystal/bio/structure/remote" => <<-CRYSTAL,
+    Bio::Structure::PDBList.new("pdb").url("1CRN")
+    Bio::Structure::AlphaFold.check_accession("P69905")
+    CRYSTAL
   "bio-crystal/bio/data/codon_table" => <<-CRYSTAL,
     standard = Bio::CodonTable[1]
     standard.translate("ATG")

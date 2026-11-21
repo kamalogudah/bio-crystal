@@ -1,0 +1,821 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PDBx:datablock datablockName="9TST" xmlns:PDBx="http://pdbml.pdb.org/schema/pdbx-v50.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+ <PDBx:entryCategory><PDBx:entry id="9TST"/></PDBx:entryCategory>
+ <PDBx:structCategory><PDBx:struct entry_id="9TST"><PDBx:title>INVENTED DISORDER TEST STRUCTURE</PDBx:title></PDBx:struct></PDBx:structCategory>
+ <PDBx:cellCategory><PDBx:cell entry_id="9TST"><PDBx:Z_PDB>2</PDBx:Z_PDB><PDBx:angle_alpha>90.0</PDBx:angle_alpha><PDBx:angle_beta>100.0</PDBx:angle_beta><PDBx:angle_gamma>90.0</PDBx:angle_gamma><PDBx:length_a>25.0</PDBx:length_a><PDBx:length_b>30.0</PDBx:length_b><PDBx:length_c>35.0</PDBx:length_c></PDBx:cell></PDBx:cellCategory>
+ <PDBx:symmetryCategory><PDBx:symmetry entry_id="9TST"><PDBx:space_group_name_H-M>P 1 21 1</PDBx:space_group_name_H-M></PDBx:symmetry></PDBx:symmetryCategory>
+ <PDBx:atom_siteCategory>
+  <PDBx:atom_site id="1">
+   <PDBx:B_iso_or_equiv>10.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>0.000</PDBx:Cartn_x><PDBx:Cartn_y>0.000</PDBx:Cartn_y><PDBx:Cartn_z>0.000</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>N</PDBx:auth_atom_id><PDBx:auth_comp_id>GLY</PDBx:auth_comp_id><PDBx:auth_seq_id>1</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>N</PDBx:label_atom_id><PDBx:label_comp_id>GLY</PDBx:label_comp_id>
+   <PDBx:label_seq_id>1</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>N</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="2">
+   <PDBx:B_iso_or_equiv>10.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>1.458</PDBx:Cartn_x><PDBx:Cartn_y>0.000</PDBx:Cartn_y><PDBx:Cartn_z>0.000</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CA</PDBx:auth_atom_id><PDBx:auth_comp_id>GLY</PDBx:auth_comp_id><PDBx:auth_seq_id>1</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CA</PDBx:label_atom_id><PDBx:label_comp_id>GLY</PDBx:label_comp_id>
+   <PDBx:label_seq_id>1</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="3">
+   <PDBx:B_iso_or_equiv>11.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>2.009</PDBx:Cartn_x><PDBx:Cartn_y>1.420</PDBx:Cartn_y><PDBx:Cartn_z>0.000</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>C</PDBx:auth_atom_id><PDBx:auth_comp_id>GLY</PDBx:auth_comp_id><PDBx:auth_seq_id>1</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>C</PDBx:label_atom_id><PDBx:label_comp_id>GLY</PDBx:label_comp_id>
+   <PDBx:label_seq_id>1</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="4">
+   <PDBx:B_iso_or_equiv>11.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>1.251</PDBx:Cartn_x><PDBx:Cartn_y>2.390</PDBx:Cartn_y><PDBx:Cartn_z>0.000</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>O</PDBx:auth_atom_id><PDBx:auth_comp_id>GLY</PDBx:auth_comp_id><PDBx:auth_seq_id>1</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>O</PDBx:label_atom_id><PDBx:label_comp_id>GLY</PDBx:label_comp_id>
+   <PDBx:label_seq_id>1</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="5">
+   <PDBx:B_iso_or_equiv>12.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>3.332</PDBx:Cartn_x><PDBx:Cartn_y>1.536</PDBx:Cartn_y><PDBx:Cartn_z>0.000</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>N</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>N</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>N</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="6">
+   <PDBx:B_iso_or_equiv>12.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>3.970</PDBx:Cartn_x><PDBx:Cartn_y>2.846</PDBx:Cartn_y><PDBx:Cartn_z>0.000</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CA</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CA</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="7">
+   <PDBx:B_iso_or_equiv>13.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>5.490</PDBx:Cartn_x><PDBx:Cartn_y>2.710</PDBx:Cartn_y><PDBx:Cartn_z>0.000</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>C</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>C</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="8">
+   <PDBx:B_iso_or_equiv>13.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>6.000</PDBx:Cartn_x><PDBx:Cartn_y>1.590</PDBx:Cartn_y><PDBx:Cartn_z>0.000</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>O</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>O</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="9">
+   <PDBx:B_iso_or_equiv>14.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>3.510</PDBx:Cartn_x><PDBx:Cartn_y>3.610</PDBx:Cartn_y><PDBx:Cartn_z>1.240</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CB</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CB</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>0.60</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="10">
+   <PDBx:B_iso_or_equiv>14.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>3.520</PDBx:Cartn_x><PDBx:Cartn_y>3.600</PDBx:Cartn_y><PDBx:Cartn_z>-1.250</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CB</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CB</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>0.40</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="11">
+   <PDBx:B_iso_or_equiv>15.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>3.980</PDBx:Cartn_x><PDBx:Cartn_y>4.930</PDBx:Cartn_y><PDBx:Cartn_z>1.150</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>OG</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>OG</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>0.60</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="12">
+   <PDBx:B_iso_or_equiv>15.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>3.900</PDBx:Cartn_x><PDBx:Cartn_y>4.950</PDBx:Cartn_y><PDBx:Cartn_z>-1.180</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>OG</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>OG</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>0.40</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="13">
+   <PDBx:B_iso_or_equiv>16.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>6.200</PDBx:Cartn_x><PDBx:Cartn_y>3.800</PDBx:Cartn_y><PDBx:Cartn_z>0.100</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>N</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>N</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.70</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>N</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="14">
+   <PDBx:B_iso_or_equiv>17.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>6.250</PDBx:Cartn_x><PDBx:Cartn_y>3.750</PDBx:Cartn_y><PDBx:Cartn_z>0.100</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>N</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>N</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>N</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="15">
+   <PDBx:B_iso_or_equiv>16.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>7.650</PDBx:Cartn_x><PDBx:Cartn_y>3.790</PDBx:Cartn_y><PDBx:Cartn_z>0.150</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CA</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CA</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.70</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="16">
+   <PDBx:B_iso_or_equiv>17.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>7.700</PDBx:Cartn_x><PDBx:Cartn_y>3.740</PDBx:Cartn_y><PDBx:Cartn_z>0.150</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CA</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CA</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="17">
+   <PDBx:B_iso_or_equiv>16.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>8.200</PDBx:Cartn_x><PDBx:Cartn_y>5.200</PDBx:Cartn_y><PDBx:Cartn_z>0.200</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>C</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>C</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.70</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="18">
+   <PDBx:B_iso_or_equiv>17.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>8.250</PDBx:Cartn_x><PDBx:Cartn_y>5.150</PDBx:Cartn_y><PDBx:Cartn_z>0.200</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>C</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>C</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="19">
+   <PDBx:B_iso_or_equiv>16.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>7.500</PDBx:Cartn_x><PDBx:Cartn_y>6.180</PDBx:Cartn_y><PDBx:Cartn_z>0.250</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>O</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>O</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.70</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="20">
+   <PDBx:B_iso_or_equiv>17.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>7.550</PDBx:Cartn_x><PDBx:Cartn_y>6.130</PDBx:Cartn_y><PDBx:Cartn_z>0.250</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>O</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>O</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="21">
+   <PDBx:B_iso_or_equiv>16.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>8.100</PDBx:Cartn_x><PDBx:Cartn_y>3.000</PDBx:Cartn_y><PDBx:Cartn_z>1.300</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>OG</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>OG</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.70</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="22">
+   <PDBx:B_iso_or_equiv>17.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>8.050</PDBx:Cartn_x><PDBx:Cartn_y>3.100</PDBx:Cartn_y><PDBx:Cartn_z>-1.200</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CB</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CB</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="23">
+   <PDBx:B_iso_or_equiv>18.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>6.900</PDBx:Cartn_x><PDBx:Cartn_y>3.400</PDBx:Cartn_y><PDBx:Cartn_z>-2.100</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CG</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CG</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="24">
+   <PDBx:B_iso_or_equiv>18.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>5.900</PDBx:Cartn_x><PDBx:Cartn_y>3.600</PDBx:Cartn_y><PDBx:Cartn_z>-1.000</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CD</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CD</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="25">
+   <PDBx:B_iso_or_equiv>19.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>9.500</PDBx:Cartn_x><PDBx:Cartn_y>5.300</PDBx:Cartn_y><PDBx:Cartn_z>0.250</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>N</PDBx:auth_atom_id><PDBx:auth_comp_id>ALA</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>N</PDBx:label_atom_id><PDBx:label_comp_id>ALA</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code>A</PDBx:pdbx_PDB_ins_code>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>N</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="26">
+   <PDBx:B_iso_or_equiv>19.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>10.050</PDBx:Cartn_x><PDBx:Cartn_y>6.650</PDBx:Cartn_y><PDBx:Cartn_z>0.300</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CA</PDBx:auth_atom_id><PDBx:auth_comp_id>ALA</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CA</PDBx:label_atom_id><PDBx:label_comp_id>ALA</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code>A</PDBx:pdbx_PDB_ins_code>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="27">
+   <PDBx:B_iso_or_equiv>20.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>11.570</PDBx:Cartn_x><PDBx:Cartn_y>6.600</PDBx:Cartn_y><PDBx:Cartn_z>0.350</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CB</PDBx:auth_atom_id><PDBx:auth_comp_id>ALA</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CB</PDBx:label_atom_id><PDBx:label_comp_id>ALA</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code>A</PDBx:pdbx_PDB_ins_code>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="28">
+   <PDBx:B_iso_or_equiv>30.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>15.000</PDBx:Cartn_x><PDBx:Cartn_y>15.000</PDBx:Cartn_y><PDBx:Cartn_z>15.000</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>O</PDBx:auth_atom_id><PDBx:auth_comp_id>HOH</PDBx:auth_comp_id><PDBx:auth_seq_id>101</PDBx:auth_seq_id>
+   <PDBx:group_PDB>HETATM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>B</PDBx:label_asym_id><PDBx:label_atom_id>O</PDBx:label_atom_id><PDBx:label_comp_id>HOH</PDBx:label_comp_id>
+   <PDBx:label_seq_id xsi:nil="true"/>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="29">
+   <PDBx:B_iso_or_equiv>25.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>5.000</PDBx:Cartn_x><PDBx:Cartn_y>5.000</PDBx:Cartn_y><PDBx:Cartn_z>5.000</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>ZN</PDBx:auth_atom_id><PDBx:auth_comp_id>ZN</PDBx:auth_comp_id><PDBx:auth_seq_id>102</PDBx:auth_seq_id>
+   <PDBx:group_PDB>HETATM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>C</PDBx:label_asym_id><PDBx:label_atom_id>ZN</PDBx:label_atom_id><PDBx:label_comp_id>ZN</PDBx:label_comp_id>
+   <PDBx:label_seq_id xsi:nil="true"/>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>1</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge>2+</PDBx:pdbx_formal_charge>
+   <PDBx:type_symbol>ZN</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="30">
+   <PDBx:B_iso_or_equiv>10.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>0.500</PDBx:Cartn_x><PDBx:Cartn_y>-0.250</PDBx:Cartn_y><PDBx:Cartn_z>0.125</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>N</PDBx:auth_atom_id><PDBx:auth_comp_id>GLY</PDBx:auth_comp_id><PDBx:auth_seq_id>1</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>N</PDBx:label_atom_id><PDBx:label_comp_id>GLY</PDBx:label_comp_id>
+   <PDBx:label_seq_id>1</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>N</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="31">
+   <PDBx:B_iso_or_equiv>10.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>1.958</PDBx:Cartn_x><PDBx:Cartn_y>-0.250</PDBx:Cartn_y><PDBx:Cartn_z>0.125</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CA</PDBx:auth_atom_id><PDBx:auth_comp_id>GLY</PDBx:auth_comp_id><PDBx:auth_seq_id>1</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CA</PDBx:label_atom_id><PDBx:label_comp_id>GLY</PDBx:label_comp_id>
+   <PDBx:label_seq_id>1</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="32">
+   <PDBx:B_iso_or_equiv>11.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>2.509</PDBx:Cartn_x><PDBx:Cartn_y>1.170</PDBx:Cartn_y><PDBx:Cartn_z>0.125</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>C</PDBx:auth_atom_id><PDBx:auth_comp_id>GLY</PDBx:auth_comp_id><PDBx:auth_seq_id>1</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>C</PDBx:label_atom_id><PDBx:label_comp_id>GLY</PDBx:label_comp_id>
+   <PDBx:label_seq_id>1</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="33">
+   <PDBx:B_iso_or_equiv>11.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>1.751</PDBx:Cartn_x><PDBx:Cartn_y>2.140</PDBx:Cartn_y><PDBx:Cartn_z>0.125</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>O</PDBx:auth_atom_id><PDBx:auth_comp_id>GLY</PDBx:auth_comp_id><PDBx:auth_seq_id>1</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>O</PDBx:label_atom_id><PDBx:label_comp_id>GLY</PDBx:label_comp_id>
+   <PDBx:label_seq_id>1</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="34">
+   <PDBx:B_iso_or_equiv>12.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>3.832</PDBx:Cartn_x><PDBx:Cartn_y>1.286</PDBx:Cartn_y><PDBx:Cartn_z>0.125</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>N</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>N</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>N</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="35">
+   <PDBx:B_iso_or_equiv>12.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>4.470</PDBx:Cartn_x><PDBx:Cartn_y>2.596</PDBx:Cartn_y><PDBx:Cartn_z>0.125</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CA</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CA</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="36">
+   <PDBx:B_iso_or_equiv>13.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>5.990</PDBx:Cartn_x><PDBx:Cartn_y>2.460</PDBx:Cartn_y><PDBx:Cartn_z>0.125</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>C</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>C</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="37">
+   <PDBx:B_iso_or_equiv>13.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>6.500</PDBx:Cartn_x><PDBx:Cartn_y>1.340</PDBx:Cartn_y><PDBx:Cartn_z>0.125</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>O</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>O</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="38">
+   <PDBx:B_iso_or_equiv>14.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>4.010</PDBx:Cartn_x><PDBx:Cartn_y>3.360</PDBx:Cartn_y><PDBx:Cartn_z>1.365</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CB</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CB</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>0.60</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="39">
+   <PDBx:B_iso_or_equiv>14.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>4.020</PDBx:Cartn_x><PDBx:Cartn_y>3.350</PDBx:Cartn_y><PDBx:Cartn_z>-1.125</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CB</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CB</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>0.40</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="40">
+   <PDBx:B_iso_or_equiv>15.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>4.480</PDBx:Cartn_x><PDBx:Cartn_y>4.680</PDBx:Cartn_y><PDBx:Cartn_z>1.275</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>OG</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>OG</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>0.60</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="41">
+   <PDBx:B_iso_or_equiv>15.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>4.400</PDBx:Cartn_x><PDBx:Cartn_y>4.700</PDBx:Cartn_y><PDBx:Cartn_z>-1.055</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>OG</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>2</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>OG</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>2</PDBx:label_seq_id>
+   <PDBx:occupancy>0.40</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="42">
+   <PDBx:B_iso_or_equiv>16.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>6.700</PDBx:Cartn_x><PDBx:Cartn_y>3.550</PDBx:Cartn_y><PDBx:Cartn_z>0.225</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>N</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>N</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.70</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>N</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="43">
+   <PDBx:B_iso_or_equiv>17.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>6.750</PDBx:Cartn_x><PDBx:Cartn_y>3.500</PDBx:Cartn_y><PDBx:Cartn_z>0.225</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>N</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>N</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>N</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="44">
+   <PDBx:B_iso_or_equiv>16.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>8.150</PDBx:Cartn_x><PDBx:Cartn_y>3.540</PDBx:Cartn_y><PDBx:Cartn_z>0.275</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CA</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CA</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.70</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="45">
+   <PDBx:B_iso_or_equiv>17.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>8.200</PDBx:Cartn_x><PDBx:Cartn_y>3.490</PDBx:Cartn_y><PDBx:Cartn_z>0.275</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CA</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CA</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="46">
+   <PDBx:B_iso_or_equiv>16.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>8.700</PDBx:Cartn_x><PDBx:Cartn_y>4.950</PDBx:Cartn_y><PDBx:Cartn_z>0.325</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>C</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>C</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.70</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="47">
+   <PDBx:B_iso_or_equiv>17.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>8.750</PDBx:Cartn_x><PDBx:Cartn_y>4.900</PDBx:Cartn_y><PDBx:Cartn_z>0.325</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>C</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>C</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="48">
+   <PDBx:B_iso_or_equiv>16.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>8.000</PDBx:Cartn_x><PDBx:Cartn_y>5.930</PDBx:Cartn_y><PDBx:Cartn_z>0.375</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>O</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>O</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.70</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="49">
+   <PDBx:B_iso_or_equiv>17.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>8.050</PDBx:Cartn_x><PDBx:Cartn_y>5.880</PDBx:Cartn_y><PDBx:Cartn_z>0.375</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>O</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>O</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="50">
+   <PDBx:B_iso_or_equiv>16.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>8.600</PDBx:Cartn_x><PDBx:Cartn_y>2.750</PDBx:Cartn_y><PDBx:Cartn_z>1.425</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>OG</PDBx:auth_atom_id><PDBx:auth_comp_id>SER</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>A</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>OG</PDBx:label_atom_id><PDBx:label_comp_id>SER</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.70</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="51">
+   <PDBx:B_iso_or_equiv>17.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>8.550</PDBx:Cartn_x><PDBx:Cartn_y>2.850</PDBx:Cartn_y><PDBx:Cartn_z>-1.075</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CB</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CB</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="52">
+   <PDBx:B_iso_or_equiv>18.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>7.400</PDBx:Cartn_x><PDBx:Cartn_y>3.150</PDBx:Cartn_y><PDBx:Cartn_z>-1.975</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CG</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CG</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="53">
+   <PDBx:B_iso_or_equiv>18.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>6.400</PDBx:Cartn_x><PDBx:Cartn_y>3.350</PDBx:Cartn_y><PDBx:Cartn_z>-0.875</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CD</PDBx:auth_atom_id><PDBx:auth_comp_id>PRO</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id>B</PDBx:label_alt_id>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CD</PDBx:label_atom_id><PDBx:label_comp_id>PRO</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>0.30</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="54">
+   <PDBx:B_iso_or_equiv>19.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>10.000</PDBx:Cartn_x><PDBx:Cartn_y>5.050</PDBx:Cartn_y><PDBx:Cartn_z>0.375</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>N</PDBx:auth_atom_id><PDBx:auth_comp_id>ALA</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>N</PDBx:label_atom_id><PDBx:label_comp_id>ALA</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code>A</PDBx:pdbx_PDB_ins_code>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>N</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="55">
+   <PDBx:B_iso_or_equiv>19.50</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>10.550</PDBx:Cartn_x><PDBx:Cartn_y>6.400</PDBx:Cartn_y><PDBx:Cartn_z>0.425</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CA</PDBx:auth_atom_id><PDBx:auth_comp_id>ALA</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CA</PDBx:label_atom_id><PDBx:label_comp_id>ALA</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code>A</PDBx:pdbx_PDB_ins_code>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="56">
+   <PDBx:B_iso_or_equiv>20.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>12.070</PDBx:Cartn_x><PDBx:Cartn_y>6.350</PDBx:Cartn_y><PDBx:Cartn_z>0.475</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>CB</PDBx:auth_atom_id><PDBx:auth_comp_id>ALA</PDBx:auth_comp_id><PDBx:auth_seq_id>3</PDBx:auth_seq_id>
+   <PDBx:group_PDB>ATOM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>A</PDBx:label_asym_id><PDBx:label_atom_id>CB</PDBx:label_atom_id><PDBx:label_comp_id>ALA</PDBx:label_comp_id>
+   <PDBx:label_seq_id>3</PDBx:label_seq_id>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code>A</PDBx:pdbx_PDB_ins_code>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>C</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="57">
+   <PDBx:B_iso_or_equiv>30.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>15.500</PDBx:Cartn_x><PDBx:Cartn_y>14.750</PDBx:Cartn_y><PDBx:Cartn_z>15.125</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>O</PDBx:auth_atom_id><PDBx:auth_comp_id>HOH</PDBx:auth_comp_id><PDBx:auth_seq_id>101</PDBx:auth_seq_id>
+   <PDBx:group_PDB>HETATM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>B</PDBx:label_asym_id><PDBx:label_atom_id>O</PDBx:label_atom_id><PDBx:label_comp_id>HOH</PDBx:label_comp_id>
+   <PDBx:label_seq_id xsi:nil="true"/>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge xsi:nil="true"/>
+   <PDBx:type_symbol>O</PDBx:type_symbol>
+  </PDBx:atom_site>
+  <PDBx:atom_site id="58">
+   <PDBx:B_iso_or_equiv>25.00</PDBx:B_iso_or_equiv>
+   <PDBx:Cartn_x>5.500</PDBx:Cartn_x><PDBx:Cartn_y>4.750</PDBx:Cartn_y><PDBx:Cartn_z>5.125</PDBx:Cartn_z>
+   <PDBx:auth_asym_id>A</PDBx:auth_asym_id><PDBx:auth_atom_id>ZN</PDBx:auth_atom_id><PDBx:auth_comp_id>ZN</PDBx:auth_comp_id><PDBx:auth_seq_id>102</PDBx:auth_seq_id>
+   <PDBx:group_PDB>HETATM</PDBx:group_PDB>
+   <PDBx:label_alt_id xsi:nil="true"/>
+   <PDBx:label_asym_id>C</PDBx:label_asym_id><PDBx:label_atom_id>ZN</PDBx:label_atom_id><PDBx:label_comp_id>ZN</PDBx:label_comp_id>
+   <PDBx:label_seq_id xsi:nil="true"/>
+   <PDBx:occupancy>1.00</PDBx:occupancy>
+   <PDBx:pdbx_PDB_ins_code xsi:nil="true"/>
+   <PDBx:pdbx_PDB_model_num>2</PDBx:pdbx_PDB_model_num>
+   <PDBx:pdbx_formal_charge>2+</PDBx:pdbx_formal_charge>
+   <PDBx:type_symbol>ZN</PDBx:type_symbol>
+  </PDBx:atom_site>
+ </PDBx:atom_siteCategory>
+</PDBx:datablock>

@@ -1,0 +1,70 @@
+HEADER    TEST DATA                               01-JAN-26   9TST
+TITLE     INVENTED DISORDER TEST STRUCTURE
+EXPDTA    X-RAY DIFFRACTION
+CRYST1   25.000   30.000   35.000  90.00 100.00  90.00 P 1 21 1      2
+MODEL        1
+ATOM      1  N   GLY A   1       0.000   0.000   0.000  1.00 10.00           N  
+ATOM      2  CA  GLY A   1       1.458   0.000   0.000  1.00 10.50           C  
+ATOM      3  C   GLY A   1       2.009   1.420   0.000  1.00 11.00           C  
+ATOM      4  O   GLY A   1       1.251   2.390   0.000  1.00 11.50           O  
+ATOM      5  N   SER A   2       3.332   1.536   0.000  1.00 12.00           N  
+ATOM      6  CA  SER A   2       3.970   2.846   0.000  1.00 12.50           C  
+ANISOU    6  CA  SER A   2      100    200    300     10    -20     30           C
+ATOM      7  C   SER A   2       5.490   2.710   0.000  1.00 13.00           C  
+ATOM      8  O   SER A   2       6.000   1.590   0.000  1.00 13.50           O  
+ATOM      9  CB ASER A   2       3.510   3.610   1.240  0.60 14.00           C  
+ATOM     10  CB BSER A   2       3.520   3.600  -1.250  0.40 14.50           C  
+ATOM     11  OG ASER A   2       3.980   4.930   1.150  0.60 15.00           O  
+ATOM     12  OG BSER A   2       3.900   4.950  -1.180  0.40 15.50           O  
+ATOM     13  N  ASER A   3       6.200   3.800   0.100  0.70 16.00           N  
+ATOM     14  N  BPRO A   3       6.250   3.750   0.100  0.30 17.00           N  
+ATOM     15  CA ASER A   3       7.650   3.790   0.150  0.70 16.00           C  
+ATOM     16  CA BPRO A   3       7.700   3.740   0.150  0.30 17.00           C  
+ATOM     17  C  ASER A   3       8.200   5.200   0.200  0.70 16.00           C  
+ATOM     18  C  BPRO A   3       8.250   5.150   0.200  0.30 17.00           C  
+ATOM     19  O  ASER A   3       7.500   6.180   0.250  0.70 16.00           O  
+ATOM     20  O  BPRO A   3       7.550   6.130   0.250  0.30 17.00           O  
+ATOM     21  OG ASER A   3       8.100   3.000   1.300  0.70 16.50           O  
+ATOM     22  CB BPRO A   3       8.050   3.100  -1.200  0.30 17.50           C  
+ATOM     23  CG BPRO A   3       6.900   3.400  -2.100  0.30 18.00           C  
+ATOM     24  CD BPRO A   3       5.900   3.600  -1.000  0.30 18.50           C  
+ATOM     25  N   ALA A   3A      9.500   5.300   0.250  1.00 19.00           N  
+ATOM     26  CA  ALA A   3A     10.050   6.650   0.300  1.00 19.50           C  
+ATOM     27  CB  ALA A   3A     11.570   6.600   0.350  1.00 20.00           C  
+TER      28      ALA A   3A
+HETATM   29  O   HOH A 101      15.000  15.000  15.000  1.00 30.00           O  
+HETATM   30 ZN    ZN A 102       5.000   5.000   5.000  1.00 25.00          ZN2+
+ENDMDL
+MODEL        2
+ATOM      1  N   GLY A   1       0.500  -0.250   0.125  1.00 10.00           N  
+ATOM      2  CA  GLY A   1       1.958  -0.250   0.125  1.00 10.50           C  
+ATOM      3  C   GLY A   1       2.509   1.170   0.125  1.00 11.00           C  
+ATOM      4  O   GLY A   1       1.751   2.140   0.125  1.00 11.50           O  
+ATOM      5  N   SER A   2       3.832   1.286   0.125  1.00 12.00           N  
+ATOM      6  CA  SER A   2       4.470   2.596   0.125  1.00 12.50           C  
+ATOM      7  C   SER A   2       5.990   2.460   0.125  1.00 13.00           C  
+ATOM      8  O   SER A   2       6.500   1.340   0.125  1.00 13.50           O  
+ATOM      9  CB ASER A   2       4.010   3.360   1.365  0.60 14.00           C  
+ATOM     10  CB BSER A   2       4.020   3.350  -1.125  0.40 14.50           C  
+ATOM     11  OG ASER A   2       4.480   4.680   1.275  0.60 15.00           O  
+ATOM     12  OG BSER A   2       4.400   4.700  -1.055  0.40 15.50           O  
+ATOM     13  N  ASER A   3       6.700   3.550   0.225  0.70 16.00           N  
+ATOM     14  N  BPRO A   3       6.750   3.500   0.225  0.30 17.00           N  
+ATOM     15  CA ASER A   3       8.150   3.540   0.275  0.70 16.00           C  
+ATOM     16  CA BPRO A   3       8.200   3.490   0.275  0.30 17.00           C  
+ATOM     17  C  ASER A   3       8.700   4.950   0.325  0.70 16.00           C  
+ATOM     18  C  BPRO A   3       8.750   4.900   0.325  0.30 17.00           C  
+ATOM     19  O  ASER A   3       8.000   5.930   0.375  0.70 16.00           O  
+ATOM     20  O  BPRO A   3       8.050   5.880   0.375  0.30 17.00           O  
+ATOM     21  OG ASER A   3       8.600   2.750   1.425  0.70 16.50           O  
+ATOM     22  CB BPRO A   3       8.550   2.850  -1.075  0.30 17.50           C  
+ATOM     23  CG BPRO A   3       7.400   3.150  -1.975  0.30 18.00           C  
+ATOM     24  CD BPRO A   3       6.400   3.350  -0.875  0.30 18.50           C  
+ATOM     25  N   ALA A   3A     10.000   5.050   0.375  1.00 19.00           N  
+ATOM     26  CA  ALA A   3A     10.550   6.400   0.425  1.00 19.50           C  
+ATOM     27  CB  ALA A   3A     12.070   6.350   0.475  1.00 20.00           C  
+TER      28      ALA A   3A
+HETATM   29  O   HOH A 101      15.500  14.750  15.125  1.00 30.00           O  
+HETATM   30 ZN    ZN A 102       5.500   4.750   5.125  1.00 25.00          ZN2+
+ENDMDL
+END

@@ -1,0 +1,9 @@
+REM  Invented example in the layout of a NACCESS .rsa file
+REM RES _ NUM      All-atoms   Total-Side   Main-Chain    Non-polar    All polar
+REM                ABS   REL    ABS   REL    ABS   REL    ABS   REL    ABS   REL
+RES MET A   1    120.50  64.2   90.10  60.0   30.40  80.1   100.00  70.0   20.50  40.0
+RES GLN A   2     22.00  10.5    5.50   3.0   16.50  50.0    10.00   8.0   12.00  20.0
+RES ILE A   3A     0.00   0.0    0.00   0.0    0.00   0.0     0.00   0.0    0.00   0.0
+RES GLY B  10     55.25  53.1    0.00   0.0   55.25  53.1    20.00  50.0   35.25  55.0
+END  Absolute sums over single chains surface
+CHAIN  1 A      162.50  25.0

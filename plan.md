@@ -50,6 +50,36 @@ Every parser is fixture-backed and runs without the programs installed; runners 
 alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
 Deferred: HMMER 3 text reports and remote BLAST through the reporter.
 
+# Phase 12: PDB structure model, I/O, geometry, and spatial analysis (issue #47, §5 Tier 2)
+
+`Bio::Structure` is the mutable SMCRA model next to the immutable v1 `Bio::PDB`: `Structure` →
+`Model` → `Chain` → `Residue` → `Atom`, with `DisorderedAtom` (altlocs) and `DisorderedResidue`
+(point mutations), IDs and `full_id` tuples as in the published model, and a `Cell` for the
+crystal coordinate system. Readers: PDB, mmCIF (over a CIF tokenizer), BinaryCIF (own MessagePack
+decoder), and PDBML; writers: PDB and mmCIF. Core maths with no linear-algebra shard: `Vec3`,
+`Mat3` with a Jacobi SVD, `Transform`, Kabsch and QCP superposition (`Superimposer`). Spatial:
+`KDTree`, `NeighborSearch`, Shrake–Rupley `SASA`, half-sphere `Exposure`, `ResidueDepth`.
+Chains: `PolypeptideBuilder`, φ/ψ/ω/τ, `Chi`, a generic `InternalCoordinates` Z-matrix, and
+`CEAlign`. Wrappers for DSSP, NACCESS, and P-SEA (parsers work on saved output), and `PDBList` and
+`AlphaFold` in `bio-crystal/bio/structure/remote` (not loaded by `require "bio-crystal"`).
+Nothing was imported from upstream (see `LICENSES/provenance.md`); one optimization is in
+`optimization.md` (CE) and one measured non-gain below a few hundred atoms (SASA neighbours).
+
+Open items, recorded rather than hidden:
+
+- The upstream test inventory has not been taken (no commit pinned); see the deferred row in
+  `LICENSES/coverage.md`.
+- References are closed forms (analytic sphere areas, ideal backbones, a hand-computed RMSD), not
+  outputs of Biopython, DSSP, or NACCESS, none of which is installed here.
+- The BinaryCIF and PDBML layouts, the DSSP/NACCESS/P-SEA layouts and command lines, and the RCSB
+  and AlphaFold endpoints were written from memory and checked only against invented fixtures;
+  the two `network` specs have not been run.
+- Not done: assemblies (`BIOMT`), `SCALEn`/`ORIGXn`, MMTF, BinaryCIF and PDBML writers, the CE
+  Z-score, a native DSSP, a `Bio::PDB` ↔ `Bio::Structure` converter, residue-template internal
+  coordinates, MSMS-style depth. Ameba still reports short block-parameter names and `not_nil!`
+  in the new files (the rest of the tree has findings too); `crystal tool format` is clean for
+  them.
+
 # Phase 11: progressive MSA and generic OBO ontologies (issue #46, §5.1 Tier 1)
 
 Two independent capabilities. `Bio::MSA` is the native aligner: `Aligner` (global

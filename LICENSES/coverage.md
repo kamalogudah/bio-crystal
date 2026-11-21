@@ -127,6 +127,58 @@ the two can disagree for large groups; OBO `inverse_of`, `transitive_over`,
 to infer edges; `intersection_of`/`union_of`/`disjoint_from` are not edges;
 `[Instance]` stanzas are ignored.
 
+## Structure model, I/O, geometry, and spatial analysis (issue #47)
+
+Acceptance criteria and where each is checked. No upstream source, test, or fixture was imported
+(see [`provenance.md`](provenance.md#structure-model-io-geometry-and-spatial-analysis-issue-47)).
+Specs live in `spec/bio/structure/`; fixtures in `spec/fixtures/structure/`, one per capability.
+
+| Criterion | Crystal coverage | Status |
+| --- | --- | --- |
+| Structural IDs round-trip | [`entities_spec.cr`](../spec/bio/structure/entities_spec.cr): `full_id` at every level, parent links, duplicate and missing IDs. [`roundtrip_spec.cr`](../spec/bio/structure/roundtrip_spec.cr): PDB, mmCIF, PDB→mmCIF→PDB; chains, residue IDs (including insertion codes and hetero fields), atom names (primes quoted), serials (renumbered or preserved), 1CRN and 1UBQ. mmCIF `auth_asym_id`, `label_asym_id`, and `label_seq_id` are kept per residue for writing back. | covered; multi-character chain IDs round-trip in mmCIF only (PDB raises) |
+| Disorder and alternate locations round-trip | [`formats_spec.cr`](../spec/bio/structure/formats_spec.cr) and `roundtrip_spec.cr`: `DisorderedAtom` (selection by occupancy, switching, writes to the selected member), `DisorderedResidue` (a serine/proline pair sharing an ID), all altlocs written and read in PDB and mmCIF, the same atoms from PDB, mmCIF, BinaryCIF, and PDBML. | covered on one invented structure; no real disordered entry was read (the supplied 1CRN, 1UBQ, and 2MAG have no altlocs) |
+| Coordinate systems round-trip | `entities_spec.cr` "`Cell`": fractional ↔ Cartesian for a monoclinic and a hexagonal cell, volume against the closed form, `CRYST1`/`_cell` read and written. PDB and mmCIF models, `MODEL` serials. | partial: the cell is kept; `SCALEn`, `ORIGXn`, `MTRIXn`, `BIOMT` (assemblies), and symmetry operators are neither read nor written, so a biological assembly cannot be rebuilt |
+| Geometry and superposition match reference outputs within a stated tolerance | [`geometry_spec.cr`](../spec/bio/structure/geometry_spec.cr): dihedral signs (±90°, 0, ±180°, exactly 60°); SVD reconstructs rank-2, rank-1, zero, and wide-range matrices to 1e-9 and reproduces the eigenvalues 2±√2 and 2; Kabsch and QCP recover an exact motion to 1e-9 (rotation) and 1e-6 Å (RMSD), the analytic one-dimensional RMSD √0.02 to 1e-9, collinear and coplanar sets, mirror images (a proper rotation is always returned), noisy data where the two methods agree to 1e-9 and no perturbed rotation does better. [`polypeptide_spec.cr`](../spec/bio/structure/polypeptide_spec.cr): φ, ψ, ω, τ of an independently built ideal backbone to 1e-6°. [`spatial_spec.cr`](../spec/bio/structure/spatial_spec.cr): SASA of one sphere exactly, of two overlapping spheres within 0.3% (20,000 points). | covered against closed forms. **Not compared with another program's output** (Biopython, ProDy, DSSP, NACCESS are not installed and no reference output was fetched), so the claim "matches published outputs" is not made |
+| Core needs no external binary or linear-algebra shard | `shard.yml` has no dependency; the SVD, Jacobi eigensolver, QCP, k-d tree, SASA, and CE are in `src/bio/structure/`. DSSP, NACCESS, and P-SEA are wrappers that run only when called and have parsers testable on saved output; the specs run the wrappers through `sh -c` stand-ins and need none of the programs. PDBList and AlphaFold use `HTTP::Client` and are not loaded by `require "bio-crystal"` (use `bio-crystal/bio/structure/remote`). | covered; PDBML reading uses the standard library's libxml2 binding, as the existing BLAST XML reader does |
+
+Per capability (the issue asks for subcapabilities with separate fixtures):
+
+| Capability | Spec | Fixture | Status |
+| --- | --- | --- | --- |
+| SMCRA with disorder | `entities_spec.cr`, `formats_spec.cr` | `disorder.pdb` | covered |
+| PDB reader and writer | `formats_spec.cr`, `roundtrip_spec.cr` (malformed lines with line numbers, hybrid-36, blank occupancy, no `MODEL`, empty file, 2MAG with ten models) | `disorder.pdb`, v1 `pdb/*` | covered |
+| mmCIF reader and writer, CIF tokenizer | [`cif_spec.cr`](../spec/bio/structure/cif_spec.cr) (quotes, text fields, loops, case, errors with line numbers, `auth`/`label` chains, missing columns, bad numbers) | `disorder.cif` | covered |
+| BinaryCIF reader | [`binary_cif_spec.cr`](../spec/bio/structure/binary_cif_spec.cr): every `ByteArray` type, `IntegerPacking` (signed and unsigned, both widths), `Delta`, `RunLength`, `FixedPoint`, `IntervalQuantization`, `StringArray` with missing indices, masks, truncated and hostile input | `disorder.bcif` | covered against `generate.py`, **not against a real `.bcif`**; a BinaryCIF writer is not implemented |
+| PDBML reader | `binary_cif_spec.cr` ("`PDBMLFile`"): `xsi:nil`, malformed XML, no external entities | `disorder.xml` | covered against `generate.py`, **not against a real PDBML file**; no writer |
+| Vectors, matrices, SVD | `geometry_spec.cr` | none | covered |
+| Superposition (Kabsch, QCP), `Superimposer` | `geometry_spec.cr` | `disorder.pdb`, none | covered |
+| k-d tree and `NeighborSearch` | `spatial_spec.cr` (brute-force equality, exact-radius points, ties, empty, duplicates, collinear; every level on 1UBQ) | `pdb/1UBQ.pdb` | covered |
+| SASA | `spatial_spec.cr` | `pdb/1CRN.pdb` | covered; the crambin total (2967 Å²) is range-checked only (2500–4200), not a reference value |
+| Half-sphere exposure, contact number | `spatial_spec.cr` (exact counts on a constructed set, the radius boundary, the pseudo-CB, equality with brute force on 1UBQ) | `pdb/1UBQ.pdb` | covered; the CA direction is a simplified definition, not the published one |
+| Residue depth | `spatial_spec.cr` | none | covered against closed forms; **not the MSMS molecular-surface depth** (documented) |
+| Polypeptide builders, φ/ψ/ω/τ | `polypeptide_spec.cr` | `pdb/1UBQ.pdb`, built backbones | covered; ubiquitin's sequence and helix/strand angle ranges as checks |
+| χ angles, internal coordinates | `polypeptide_spec.cr` (Z-matrix rebuilds 1CRN, all atoms, to 1e-6 Å; collinear and repeated points) | `pdb/1CRN.pdb` | covered; the Z-matrix is generic (nearest-bonded references), not a residue template |
+| CE alignment | [`ce_align_spec.cr`](../spec/bio/structure/ce_align_spec.cr): a rotated copy residue for residue, a copy with a six-residue deletion, noise, unrelated structures | `pdb/1UBQ.pdb`, `1CRN.pdb` | covered for self-consistency; **not compared with published CE alignments**; no Z-score, no circular permutation |
+| DSSP, NACCESS, P-SEA wrappers | [`tools_spec.cr`](../spec/bio/structure/tools_spec.cr) | `tools/example.*` (invented, to the documented layouts) | parsers covered; **the real programs were never run**, so commands and layouts are unverified |
+| AlphaFold and PDBList | [`remote_spec.cr`](../spec/bio/structure/remote_spec.cr): URLs, ID validation (path and query injection), gzip, caching, no partial file on failure, JSON errors, every format through a recorded-bytes `Fetcher` | recorded in the spec | covered offline; the two live specs are tagged `network` and were **not run** |
+
+Applicable upstream test disposition (**deferred**): the issue asks for the applicable upstream
+tests to be listed with a status. That needs the upstream repositories pinned at a commit and their
+test directories read, which has not been done, and nothing in this table is claimed from them.
+Candidates, by name only: Biopython's `Tests/test_PDB*.py`, `test_Superimposer`, `test_KDTree`,
+`test_ShrakeRupley`, `test_DSSP`, `test_CEAligner`, and `test_mmCIF*`; BioRuby's
+`test/unit/bio/db/pdb/`. Each needs a status (`passed`, `adapted`, `unsupported`, `deferred`) and a
+reason once pinned. BioJava tests are not consulted, as BioJava source must not be copied or
+translated.
+
+Not implemented, recorded rather than hidden: `BIOMT`/assembly generation and symmetry mates;
+`SCALEn`/`ORIGXn`; MMTF; BinaryCIF and PDBML writers; mmCIF dictionary validation and categories
+other than `_atom_site`, `_atom_site_anisotrop`, `_cell`, `_symmetry`, and the header items listed in
+`MMCIFFile`; the CE Z-score; a native DSSP; a converter between `Bio::PDB` (v1) and
+`Bio::Structure::Structure`; `Bio::Sequence` features for secondary structure; internal coordinates
+from residue templates (the Z-matrix is generic); the published HSE-CA pseudo-CB; MSMS-style
+molecular-surface depth.
+
 ## Module coverage summary (Phase 1–6)
 
 This table is the audit entry point. `Crystal examples` is the number of
