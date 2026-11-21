@@ -50,6 +50,33 @@ Every parser is fixture-backed and runs without the programs installed; runners 
 alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
 Deferred: HMMER 3 text reports and remote BLAST through the reporter.
 
+# Phase 11: progressive MSA and generic OBO ontologies (issue #46, §5.1 Tier 1)
+
+Two independent capabilities. `Bio::MSA` is the native aligner: `Aligner` (global
+affine-gap alignment of two profiles, in full memory, in linear memory by
+Hirschberg with the Myers–Miller corrections, and anchored on exact k-mer
+matches), `SubstitutionMatrix` (identity, AAindex2, AAindex1 property, NCBI
+text; scaled, shifted, negated), UPGMA `GuideTree` (or a `Bio::Tree` you give),
+progressive profile alignment, and refinement by tree-edge re-alignment accepted
+on the sum-of-pairs score. `Bio::Ontology::Graph` builds terms, typedefs,
+synonyms, and `is_a`/`relationship` triples from `Bio::GO::OBO` and answers
+ancestor/descendant/cycle/obsolete questions for GO, SO, ChEBI, and HPO. The
+rules for score, identity, ties, and traversal are in the module docs. Nothing
+was imported from upstream (see `LICENSES/provenance.md`).
+
+Open items, recorded rather than hidden:
+
+- The upstream test inventory has not been taken (no commit pinned); see the
+  deferred row in `LICENSES/coverage.md`.
+- The pairwise engine the issue lists as a prerequisite did not exist (the
+  `pairwise_alignment.cr` files only require each other), so it is part of this
+  change.
+- No real BLOSUM/AAindex matrix and no real OBO file has been read; every input
+  in the specs is invented, except one published pairwise example recalled from
+  memory.
+- Not done: local alignment, sequence weights, position-specific gaps, Neighbor
+  Joining, inferring edges from `inverse_of`/`transitive_over`.
+
 # Phase 10: gene models, coordinate mapping, and genomic parsers (issue #45, §5.1 Tier 1)
 
 `Bio::GeneModel` holds `Chromosome` → `Gene` → `Transcript` (exons, introns,

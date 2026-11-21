@@ -351,3 +351,14 @@ What the numbers point at, most important first. None of it is fixed in this cha
 Against BioRuby, bio-crystal ranges from 1.6× (GenBank `read` and `convert`) to 18.5× (small
 FASTQ `read`). It is over the plan's aspirational 5× for FASTQ and for FASTA and GenBank
 `transform`, and under it for GenBank parsing and large-FASTA `read` in this run.
+
+## Pairwise alignment (`Bio::MSA`)
+
+```sh
+bench/msa.sh bench/results/<date>-<os>-<arch>-msa.txt
+```
+
+Aligns a random DNA sequence with a mutated copy by `full` (traceback table), `linear`
+(Hirschberg, linear memory), and `anchored` (exact 12-mers), each in its own process, at 2, 5,
+and 10 kb, and prints time and peak resident memory. Numbers and what they show are in
+[`optimization.md`](../optimization.md).

@@ -19,6 +19,48 @@ builds back to back, and only differences much larger than that are claimed. Thr
 benchmarks of the parsers are in [`bench/README.md`](bench/README.md); this file is for
 targeted fixes.
 
+## 2026-11-21: pairwise alignment in linear memory (Hirschberg with affine gaps)
+
+**Problem.** Global affine-gap alignment with a traceback table (`Aligner#full`) keeps one byte
+per cell, so memory grows with the product of the lengths: 107 MiB peak RSS for two 10 kb
+sequences, about 1 GiB at 30 kb, and 25 GB for two 160 kb ones. Progressive alignment of
+long sequences, or of profiles joined near the root of a guide tree, cannot afford that.
+
+**Found by.** The design of `Bio::MSA` (issue #46): the table size is `(n + 1)(m + 1)` bytes plus
+the score rows, which `bench/msa.sh` confirms.
+
+**Change.** `Aligner#linear` is Hirschberg's divide and conquer with the affine-gap corrections
+of Myers and Miller (1988). It finds, by a forward and a reverse sweep of two rows each, the
+cell and state at which an optimal path crosses the middle row, and recurses on the two
+rectangles, with the cost of opening a gap waived where a gap crosses the cut. Memory is the
+four score vectors of the second sequence's length plus the list of steps. `Mode::Auto` uses it
+above `linear_cells` (25 million cells, a 25 MB table) and `Mode::Anchored` aligns the stretches
+between anchors in it above that size. The score is the same optimum; the alignment returned
+can differ among equally good ones.
+
+**Measurements.** `bench/msa.sh`, `--release`, one process per row; a random DNA sequence and a
+copy with 2% substitutions and short indels, `Scoring.nucleotide`. Raw output is in
+`bench/results/2026-11-21-linux-x86_64-msa.txt`.
+
+| Length | Full time | Full peak RSS | Linear time | Linear peak RSS | Anchored (12-mers) time |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 2,000 | 0.173 s | 14 MiB | 0.243 s | 10 MiB | 0.002 s |
+| 5,000 | 1.049 s | 34 MiB | 1.376 s | 11 MiB | 0.004 s |
+| 10,000 | 4.728 s | 107 MiB | 5.547 s | 11 MiB | 0.044 s |
+
+Full memory grows with the product of the lengths and linear memory does not (11 MiB is the
+runtime, the two sequences, and the step list). Linear costs about 1.2× the time here, less than
+the 2× the extra sweep suggests. Anchoring is fast because these sequences are 98% identical
+and the anchors leave only short stretches between them; the anchored score equals the optimum
+in all three runs. For unrelated or repeat-rich sequences it would find few anchors and give
+no speed-up, and an anchored alignment is not guaranteed optimal.
+
+**Verification.** `spec/bio/msa/aligner_spec.cr`: the full and linear scores equal an
+exhaustive enumeration on 750 random pairs and a memoized recursion on 160 longer ones, for gap
+models including open = extend and extend = 0; the score of the returned steps equals the
+reported one; a 3,000 × 3,000 example grows the heap by under 2 MB where the table would take
+9 MB.
+
 ## 2026-11-21: packed sequences, one quarter of a String's memory, and 3–4× faster random access with a run index
 
 **Problem.** A chromosome as a `String` costs a byte per residue: a 250 Mbp chromosome is

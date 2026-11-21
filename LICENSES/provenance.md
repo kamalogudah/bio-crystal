@@ -1085,6 +1085,50 @@ real sample could prove wrong:
 The coverage table in [`coverage.md`](coverage.md#gene-models-coordinate-mapping-and-genomic-parsers-issue-45)
 lists the upstream tests that have not been inventoried.
 
+## Progressive MSA and generic OBO ontologies (issue #46)
+
+`src/bio/msa.cr`, `src/bio/msa/{substitution_matrix,aligner,guide_tree}.cr`,
+`src/bio/ontology.cr`, and their specs (`spec/bio/msa_spec.cr`,
+`spec/bio/msa/aligner_spec.cr`, `spec/bio/msa/substitution_matrix_spec.cr`,
+`spec/bio/ontology_spec.cr`) are independently written. **No upstream source,
+test, or fixture was imported, read, or translated** for this work, so there is
+no upstream commit, path, license, or checksum to pin and no manifest row is
+added. **No BioJava source was copied or translated**, and none was consulted.
+The two capabilities share no code and can be reviewed separately: MSA reads
+`Bio::AAindex1`/`Bio::AAindex2` and writes `Bio::Alignment`/`Bio::Tree`;
+`Bio::Ontology` reads `Bio::GO::OBO` stanzas.
+
+Algorithms, from their published descriptions only: Needleman–Wunsch (1970) and
+Gotoh (1982) affine-gap global alignment; Hirschberg (1975) with the affine-gap
+corrections of Myers and Miller (1988) for linear memory; UPGMA (Sokal and
+Michener, 1958); the sum-of-pairs score and tree-dependent restricted
+partitioning for refinement, as widely described (MUSCLE, Edgar 2004). OBO is
+implemented from the OBO 1.4 syntax and semantics documents by the existing
+`Bio::GO::OBO` reader plus the new graph layer.
+
+Data:
+
+- **No substitution matrix is bundled.** BLOSUM62 and the like are read by the
+  user from AAindex2 or the NCBI text layout; a matrix transcribed by hand
+  could not be checked offline. The specs use the invented AAindex fixtures
+  already in `spec/fixtures/aaindex/` (see the manifest) and small inline
+  matrices.
+- **The one published example** is the Needleman–Wunsch alignment of
+  `GCATGCU` and `GATTACA` (match +1, mismatch −1, gap −1: best score 0; the
+  alignments `GCA-TGCU`, `GCAT-GCU`, and `GCATG-CU` against `G-ATTACA` are
+  optimal), from the Wikipedia article "Needleman–Wunsch algorithm". It was
+  recalled from memory and not re-fetched; the spec re-derives the score
+  independently by exhaustive enumeration, so it cannot pass on a misremembered
+  number unless the number is also right.
+- Every other input (sequences, ontologies) is **invented**, inline in the
+  specs, written to the layouts of the OBO 1.4 specification and to the way GO,
+  SO, ChEBI, and HPO use it. No real `go.obo`, `so.obo`, `chebi.obo`, or
+  `hp.obo` was read. Property tests use fixed seeds (`Random.new(seed)`).
+
+The issue lists pairwise alignment as a prerequisite "as available". The
+repository has none (`src/bio/pairwise_alignment.cr` is a two-line require that
+loads itself), so `Bio::MSA::Aligner` implements the pairwise engine.
+
 ## Procedure for each future import
 
 ## EBI Dbfetch and TogoWS recorded responses

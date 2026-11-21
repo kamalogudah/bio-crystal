@@ -289,6 +289,15 @@ private SELECTIVE_PROGRAMS = {
     Bio::GO::External2go.parse("A:1 > GO:x ; GO:0000001\n").go_ids
     Bio::GO::GeneAssociation::Reader.new(IO::Memory.new("")).to_a
     CRYSTAL
+  "bio-crystal/bio/ontology" => <<-CRYSTAL,
+    graph = Bio::Ontology::Graph.parse("[Term]\nid: A:1\nis_a: A:2\n\n[Term]\nid: A:2\n")
+    graph.ancestors("A:1").size + graph.cycles.size
+    CRYSTAL
+  "bio-crystal/bio/msa" => <<-CRYSTAL,
+    Bio::MSA.align({"a" => "ACGT", "b" => "ACGA"}).alignment.length
+    Bio::MSA::SubstitutionMatrix.identity("ACGT").scaled(2.0)['A', 'A']
+    Bio::MSA.align_pair("ACGT", "AGT", Bio::MSA::Scoring.nucleotide, mode: :linear).score
+    CRYSTAL
   "bio-crystal/bio/db/go/obo" => <<-CRYSTAL,
     Bio::GO::OBO::Reader.new(IO::Memory.new("format-version: 1.4\n")).header.format_version
     CRYSTAL

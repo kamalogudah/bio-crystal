@@ -399,6 +399,17 @@ Not read: `nhmmer` output, `jackhmmer` rounds (only the text layout of a
 single search is read), HMMER 3's other layouts, BLAST JSON, ASN.1, and SAM
 (`-outfmt 15`, `17`, `18`), and BLAST XML2 `bl2seq` results.
 
+### Progressive MSA (`Bio::MSA`)
+
+`Bio::MSA` is new: BioRuby only runs external aligners. `Bio::MSA.align` builds a guide tree
+(UPGMA from pairwise alignment or k-mer distances, or a `Bio::Tree` you give), aligns profiles
+along it, and refines; `Bio::MSA.align_pair` aligns two sequences in `Full`, `Linear` (Hirschberg
+with Myers–Miller affine gaps, linear memory), or `Anchored` mode. The score is the sum of pairs
+with affine gaps and identity has three named bases; both are defined in the module docs. No
+substitution matrix is bundled: load one with `SubstitutionMatrix.from_aaindex2` or `.parse`, and
+scale it with `scaled`, `scaled_to`, `shifted`, or `negated`. Protein input needs `scoring:`.
+Results come back as the immutable `Bio::Alignment` and a `Bio::Tree`.
+
 ### Multiple alignment programs
 
 `Bio::ClustalW`, `Bio::MAFFT`, `Bio::Muscle`, `Bio::Probcons`, and
@@ -468,6 +479,9 @@ class reads one entry, streams through `Bio::FlatFile`, and is detected from its
 
 - `Bio::GO::OBO` is new: a streaming reader for OBO 1.2/1.4 ontologies (BioRuby reads only
   the retired DAG-Edit flat files).
+- `Bio::Ontology::Graph` is new: terms, typedefs, synonyms, and `is_a`/`relationship` triples
+  built from `Bio::GO::OBO` for any OBO 1.2/1.4 ontology (GO, SO, ChEBI, HPO), with ancestor
+  and descendant traversal that survives cycles and skips obsolete terms. BioRuby has none.
 - `Bio::GO::Ontology` (DAG-Edit) keeps its relations as `Relation` records instead of
   subclassing `Bio::Pathway`; headers are stored as text instead of evaluated as Ruby code;
   further parents on a term line become relations.

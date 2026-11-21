@@ -1,0 +1,11 @@
+command: bench/msa.sh (2026-11-21T06:38:39Z)
+cpu: Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz
+mode=full length=2000x1995 score=9617.0 columns=2010 time=0.173s peak_rss=14MiB
+mode=linear length=2000x1995 score=9617.0 columns=2010 time=0.243s peak_rss=10MiB
+mode=anchored length=2000x1995 score=9617.0 columns=2010 time=0.002s peak_rss=11MiB
+mode=full length=5000x5002 score=24267.0 columns=5025 time=1.049s peak_rss=34MiB
+mode=linear length=5000x5002 score=24267.0 columns=5025 time=1.376s peak_rss=11MiB
+mode=anchored length=5000x5002 score=24267.0 columns=5025 time=0.004s peak_rss=11MiB
+mode=full length=10000x10005 score=48325.0 columns=10049 time=4.728s peak_rss=107MiB
+mode=linear length=10000x10005 score=48325.0 columns=10049 time=5.547s peak_rss=11MiB
+mode=anchored length=10000x10005 score=48325.0 columns=10049 time=0.044s peak_rss=12MiB

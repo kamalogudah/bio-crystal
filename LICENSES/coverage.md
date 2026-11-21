@@ -91,6 +91,42 @@ transcripts (an exon crossing the origin must be given as two exons),
 GFF3, a `Bio::GeneModel` index for large annotations (lookups scan linearly),
 and the poly(A) tail (mRNA and cDNA positions are the same numbers).
 
+## Progressive MSA and generic OBO ontologies (issue #46)
+
+Acceptance criteria and where each is checked. No upstream source, test, or
+fixture was imported (see [`provenance.md`](provenance.md#progressive-msa-and-generic-obo-ontologies-issue-46)).
+
+| Criterion | Crystal coverage | Status |
+| --- | --- | --- |
+| MSA output is deterministic on small published examples | [`aligner_spec.cr`](../spec/bio/msa/aligner_spec.cr): the Needleman–Wunsch example `GCATGCU`/`GATTACA` scores 0 in full, linear, and anchored modes, and the alignments returned are among the published optimal ones. [`msa_spec.cr`](../spec/bio/msa_spec.cr): a three-sequence DNA example with a hand-computed sum-of-pairs score (158), the same rows on repeated runs and in every mode, random families aligned twice. | covered; only one example is published (recalled, not re-fetched), the rest are hand-computed |
+| Reports score and identity rules | The rules are in the docs of `Bio::MSA` (score: sum of pairs with affine gaps over projected row pairs, end gaps charged; identity over aligned columns, alignment columns, or the shorter row). `msa_spec.cr` "`.sp_score`" and "`.identity`": hand-added examples, gap runs split by both-gap columns, opposite-side gaps, end gaps, case, `.` gaps, undefined (`nil`) divisors. | covered |
+| Linear-memory and anchored pairwise modes | `aligner_spec.cr`: full and linear scores equal an exhaustive enumeration of every alignment of 750 random pairs up to length 6 (five gap models, including open = extend and extend = 0) and a memoized recursion on 160 pairs up to length 40; empty inputs; reported score equals the score recomputed from the returned columns; anchored never exceeds the unanchored optimum and agrees between memory modes; invalid anchors; anchor finding (unique k-mers, merging, chain order, case). A bounded-memory example (3,000 × 3,000, heap growth under 2 MB where the traceback would take 9 MB). | covered |
+| AAindex-derived and scaled matrices | `substitution_matrix_spec.cr`: `from_aaindex2` (lower triangle completed, mismatched labels rejected), `from_aaindex1` (property distance, missing values dropped), the NCBI text layout with malformed-input errors, scale, `scaled_to`, shift, negate, unknown score, asymmetric or non-finite input. | covered on invented AAindex fixtures; no real AAindex entry or BLOSUM matrix has been loaded |
+| Guide tree, progressive alignment, refinement | `msa_spec.cr`: UPGMA by hand (ties, averaging), k-mer distance, a supplied `Bio::Tree` (polytomy, missing/extra/duplicate leaves), refinement never lowers the score and strictly raises it for seeds 1, 2, and 4, protein with an AAindex2 matrix, one/two/empty sequences, input validation. | covered |
+| OBO parser handles typedefs, obsolete terms, cycles, and relationship traversal | [`ontology_spec.cr`](../spec/bio/ontology_spec.cr): typedef properties and sub-relations, `alt_id`, obsolete terms (not reached, `replaced_by`, `consider`, a `replaced_by` loop), cycles (traversal ends, `cycles` lists them, self-loop, 20,000-term chain and ring without stack growth), dangling references, strict and lenient duplicate or missing IDs, `via`, `max_depth`, ancestors, descendants, roots, leaves, distance, common ancestors, synonyms by scope; GO-, SO-, ChEBI-, and HPO-style term layouts. | covered on invented ontologies |
+| Independent specs avoid translating BioJava source | No BioJava source or test was read. | n/a |
+
+Applicable upstream test disposition (**deferred**): the issue asks for the
+applicable upstream tests to be listed with a status. That needs the upstream
+repositories pinned at a commit and their test directories read, which has not
+been done, and nothing in this table is claimed from them. Candidates, by name
+only: Biopython's `Tests/test_pairwise_aligner.py` and `Tests/test_Align_*` (not
+inventoried), BioRuby's `test/unit/bio/appl/` alignment runners, and the OBO
+Foundry's own parser test suites. Each needs a status (`passed`, `adapted`,
+`unsupported`, `deferred`) and a reason once pinned. BioJava tests are not
+consulted, as BioJava source must not be copied or translated. No network spec
+was added.
+
+Not implemented, recorded rather than hidden: local or semi-global pairwise
+alignment; position-specific gap penalties; sequence weights; a bundled BLOSUM
+or PAM matrix; protein defaults (a protein run needs `scoring:`); Neighbor
+Joining; iterating the guide tree after refinement; the profile objective is
+the average pair score while refinement accepts on the sum-of-pairs score, so
+the two can disagree for large groups; OBO `inverse_of`, `transitive_over`,
+`holds_over_chain`, `domain`/`range`, and `property_value` are read but not used
+to infer edges; `intersection_of`/`union_of`/`disjoint_from` are not edges;
+`[Instance]` stanzas are ignored.
+
 ## Module coverage summary (Phase 1–6)
 
 This table is the audit entry point. `Crystal examples` is the number of
