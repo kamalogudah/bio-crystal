@@ -1,0 +1,15 @@
+# KEGG flat-file databases. KGML is a separate require:
+# `require "bio-crystal/bio/db/kegg/kgml"` (it links libxml2).
+require "./kegg/common"
+require "./kegg/genes"
+require "./kegg/genome"
+require "./kegg/enzyme"
+require "./kegg/compound"
+require "./kegg/glycan"
+require "./kegg/reaction"
+require "./kegg/orthology"
+require "./kegg/pathway"
+require "./kegg/module"
+require "./kegg/drug"
+require "./kegg/brite"
+require "./kegg/expression"

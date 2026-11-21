@@ -1,0 +1,35 @@
+ENTRY       T99001            Complete  Genome
+NAME        dmo, D.demonstrans, DEMO1, 999001
+DEFINITION  Demonstratia demonstrans D1
+ANNOTATION  manual
+TAXONOMY    TAX:999001
+  LINEAGE   Bacteria; Demonstrobacteria; Demonstrales; Demonstraceae;
+            Demonstratia
+DATA_SOURCE RefSeq
+ORIGINAL_DB Demo Genome Center
+            Example Sequencing Institute
+DISEASE     Demo leaf spot in plants
+COMMENT     Type strain of the genus, isolated from soil
+            in 2001
+CHROMOSOME  Circular
+  SEQUENCE  RS:NC_999001
+  LENGTH    3100200
+CHROMOSOME  II (linear chromosome)
+  SEQUENCE  RS:NC_999002
+  LENGTH    1200300
+PLASMID  pDem1; Circular
+  SEQUENCE  RS:NC_999003
+  LENGTH    250400
+STATISTICS  Number of nucleotides:       4550900
+            Number of protein genes:        4321
+            Number of RNA genes:              65
+REFERENCE   PMID:99900001
+  AUTHORS   Doe J, Roe R, Poe P.
+  TITLE     The genome of Demonstratia demonstrans, a model for
+            demonstrations.
+  JOURNAL   J Demo Biol 12:345-56 (2005)
+REFERENCE   PMID:99900002 (supplement)
+  AUTHORS   Smith A and Jones B
+  TITLE     Notes on a demonstration genome.
+  JOURNAL   Demo Lett (2006)
+///

@@ -1,0 +1,5 @@
+ID   DEMO_BROKEN; PATTERN.
+AC   PS99009;
+DE   A pattern with an unclosed bracket.
+PA   C-x(2)-[DE-x-H.
+//

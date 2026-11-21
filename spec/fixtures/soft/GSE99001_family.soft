@@ -1,0 +1,70 @@
+^DATABASE = GeoMiame
+!Database_name = Gene Expression Omnibus (GEO)
+!Database_institute = NCBI NLM NIH
+!Database_web_link = http://www.ncbi.nlm.nih.gov/geo
+!Database_email = geo@ncbi.nlm.nih.gov
+^SERIES = GSE99001
+!Series_title = Demonstration series, invented for bio-crystal
+!Series_geo_accession = GSE99001
+!Series_status = Public on Jan 01 2000
+!Series_summary = An invented two-sample series.
+!Series_summary = Its values are made up.
+!Series_type = Expression profiling by array
+!Series_contributor = Ada,,Example
+!Series_contributor = Ben,Q,Sample
+!Series_contributor = Cy,,Demo
+!Series_sample_id = GSM99001
+!Series_sample_id = GSM99002
+!Series_platform_id = GPL99001
+^PLATFORM = GPL99001
+!Platform_title = Demonstration array
+!Platform_geo_accession = GPL99001
+!Platform_organism = Demonstratia alpha
+!Platform_contributor = Ada,,Example
+!Platform_contributor = Ben,Q,Sample
+!Platform_contact_city = Example City
+!Platform_contact_zip/postal_code = 00000
+!Platform_data_row_count = 4
+#ID = 
+#GB_ACC = GenBank accession number
+#SPOT_ID = 
+#Function/Family = gene function
+#SEQUENCE = probe sequence
+!platform_table_begin
+ID	GB_ACC	SPOT_ID	Function/Family	SEQUENCE
+DEMO001	XX000001		kinase, demo	ACGTACGTAGCTAGCTAGGA
+DEMO002	XX000002			
+DEMO003		control		
+#DEMO4	XX000004		phosphatase	TTGACCAGGT
+!platform_table_end
+^SAMPLE = GSM99001
+!Sample_title = demo-a1
+!Sample_geo_accession = GSM99001
+!Sample_type = RNA
+!Sample_characteristics_ch1 = tissue: leaf
+!Sample_characteristics_ch1 = age: 2 weeks
+!Sample_series_id = GSE99001
+!Sample_platform_id = GPL99001
+!Sample_data_row_count = 4
+#ID_REF = 
+#VALUE = normalized signal intensity
+!sample_table_begin
+ID_REF	VALUE
+DEMO001	5.36
+DEMO002	null
+DEMO003	7.02
+#DEMO4	1.5
+!sample_table_end
+
+^SAMPLE = GSM99002
+!Sample_title = demo-b1
+!Sample_type = RNA
+!Sample_series_id = GSE99001
+!Sample_platform_id = GPL99001
+#ID_REF = 
+#VALUE = normalized signal intensity
+!sample_table_begin
+ID_REF	VALUE
+DEMO001	8.19
+DEMO002	2.4
+!sample_table_end

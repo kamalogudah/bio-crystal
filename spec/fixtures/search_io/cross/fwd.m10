@@ -1,0 +1,49 @@
+# fasta36 -q -m 10 q.fa t.fa
+FASTA searches a protein or DNA sequence data bank
+ version 36.3.8i May, 2023
+
+Query: q.fa
+  1>>>qx invented cross-format query - 100 nt
+Library: t.fa
+      500 residues in     1 sequences
+
+The best scores are:                                      opt bits E(1)
+tx invented cross-format target                    ( 500)  300 111.0 3e-27
+
+>>>qx, 100 nt vs t.fa library
+; pg_name: fasta36
+; pg_ver: 36.3.8i
+; pg_name_alg: FASTA
+; pg_matrix: +5/-4
+>>tx invented cross-format target
+; fa_frame: f
+; fa_initn: 300
+; fa_init1: 300
+; fa_opt: 300
+; fa_z-score: 400.0
+; fa_bits: 111.0
+; fa_expect: 3e-27
+; sw_score: 300
+; sw_ident: 1.000
+; sw_sim: 1.000
+; sw_overlap: 60
+>qx ..
+; sq_len: 100
+; sq_offset: 1
+; sq_type: D
+; al_start: 11
+; al_stop: 70
+; al_display_start: 11
+ACGTTGCAACACGTTGCAACACGTTGCAACACGTTGCAACACGTTGCAACACGTTGCAAC
+>tx ..
+; sq_len: 500
+; sq_offset: 1
+; sq_type: D
+; al_start: 101
+; al_stop: 160
+; al_display_start: 101
+ACGTTGCAACACGTTGCAACACGTTGCAACACGTTGCAACACGTTGCAACACGTTGCAAC
+; al_cons:
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
+>>><<<
+ Function used was FASTA [36.3.8i May, 2023]

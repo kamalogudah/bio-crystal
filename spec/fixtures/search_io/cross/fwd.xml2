@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<BlastXML2 xmlns="http://www.ncbi.nlm.nih.gov" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<BlastOutput2>
+  <report>
+    <Report>
+      <program>blastn</program>
+      <version>BLASTN 2.16.0+</version>
+      <search-target>
+        <Target>
+          <db>t</db>
+        </Target>
+      </search-target>
+      <params>
+        <Parameters>
+          <expect>10</expect>
+          <sc-match>1</sc-match>
+          <sc-mismatch>-2</sc-mismatch>
+          <gap-open>0</gap-open>
+          <gap-extend>0</gap-extend>
+          <filter>L;m;</filter>
+        </Parameters>
+      </params>
+      <results>
+        <Results>
+          <search>
+            <Search>
+              <query-id>Query_1</query-id>
+              <query-title>qx invented cross-format query</query-title>
+              <query-len>100</query-len>
+              <hits>
+                <Hit>
+                  <num>1</num>
+                  <description>
+                    <HitDescr>
+                      <id>tx</id>
+                      <accession>tx</accession>
+                      <title>invented cross-format target</title>
+                    </HitDescr>
+                  </description>
+                  <len>500</len>
+                  <hsps>
+                    <Hsp>
+                      <num>1</num>
+                      <bit-score>111.0</bit-score>
+                      <score>60</score>
+                      <evalue>3e-27</evalue>
+                      <identity>60</identity>
+                      <positive>60</positive>
+                      <query-from>11</query-from>
+                      <query-to>70</query-to>
+                      <query-strand>Plus</query-strand>
+                      <hit-from>101</hit-from>
+                      <hit-to>160</hit-to>
+                      <hit-strand>Plus</hit-strand>
+                      <align-len>60</align-len>
+                      <gaps>0</gaps>
+                      <qseq>ACGTTGCAACACGTTGCAACACGTTGCAACACGTTGCAACACGTTGCAACACGTTGCAAC</qseq>
+                      <hseq>ACGTTGCAACACGTTGCAACACGTTGCAACACGTTGCAACACGTTGCAACACGTTGCAAC</hseq>
+                      <midline>||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||</midline>
+                    </Hsp>
+                  </hsps>
+                </Hit>
+              </hits>
+              <stat>
+                <Statistics>
+                  <db-num>1</db-num>
+                  <db-len>500</db-len>
+                  <hsp-len>9</hsp-len>
+                  <eff-space>44100</eff-space>
+                  <kappa>0.41</kappa>
+                  <lambda>1.33</lambda>
+                  <entropy>0.62</entropy>
+                </Statistics>
+              </stat>
+            </Search>
+          </search>
+        </Results>
+      </results>
+    </Report>
+  </report>
+</BlastOutput2>
+</BlastXML2>

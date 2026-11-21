@@ -1,0 +1,36 @@
+^DATABASE = Geo
+!Database_name = Gene Expression Omnibus (GEO)
+!Database_institute = NCBI NLM NIH
+^DATASET = GDS99001
+!dataset_title = Demonstration time course, invented for bio-crystal
+!dataset_platform = GPL99001
+!dataset_sample_organism = Demonstratia alpha
+!dataset_value_type = log ratio
+!dataset_order = none
+^SUBSET = GDS99001_1
+!subset_dataset_id = GDS99001
+!subset_description = treated
+!subset_sample_id = GSM99003,GSM99004
+!subset_type = protocol
+^SUBSET = GDS99001_2
+!subset_dataset_id = GDS99001
+!subset_description = untreated
+!subset_sample_id = GSM99005
+!subset_type = protocol
+^SUBSET = GDS99001_3
+!subset_dataset_id = GDS99001
+!subset_description = 60 minute
+!subset_sample_id = GSM99004,GSM99005
+!subset_type = time
+^DATASET = GDS99001
+#ID_REF = Platform reference identifier
+#IDENTIFIER = identifier
+#GSM99003 = Value for GSM99003
+#GSM99004 = Value for GSM99004
+#GSM99005 = Value for GSM99005
+!dataset_table_begin
+ID_REF	IDENTIFIER	GSM99003	GSM99004	GSM99005
+1	demA	0.097	0.217	0.242
+2	demB	-0.5	null	0.01
+3	EMPTY			
+!dataset_table_end

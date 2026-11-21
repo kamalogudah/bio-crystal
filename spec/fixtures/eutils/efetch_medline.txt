@@ -1,0 +1,130 @@
+
+PMID- 20739307
+OWN - NLM
+STAT- MEDLINE
+DCOM- 20110216
+LR  - 20211020
+IS  - 1367-4811 (Electronic)
+IS  - 1367-4803 (Print)
+IS  - 1367-4803 (Linking)
+VI  - 26
+IP  - 20
+DP  - 2010 Oct 15
+TI  - BioRuby: bioinformatics software for the Ruby programming language.
+PG  - 2617-9
+LID - 10.1093/bioinformatics/btq475 [doi]
+AB  - (Abstract omitted from this fixture; see PubMed.)
+FAU - Goto, Naohisa
+AU  - Goto N
+AD  - Department of Genome Informatics, Genome Information Research Center, Research 
+      Institute for Microbial Diseases, Osaka University, Japan.
+FAU - Prins, Pjotr
+AU  - Prins P
+FAU - Nakao, Mitsuteru
+AU  - Nakao M
+FAU - Bonnal, Raoul
+AU  - Bonnal R
+FAU - Aerts, Jan
+AU  - Aerts J
+FAU - Katayama, Toshiaki
+AU  - Katayama T
+LA  - eng
+PT  - Journal Article
+PT  - Research Support, Non-U.S. Gov't
+DEP - 20100825
+PL  - England
+TA  - Bioinformatics
+JT  - Bioinformatics (Oxford, England)
+JID - 9808944
+SB  - IM
+MH  - Computational Biology
+MH  - Databases, Factual
+MH  - MEDLINE
+MH  - Phylogeny
+MH  - *Programming Languages
+MH  - Sequence Analysis, Protein
+MH  - *Software
+PMC - PMC2951089
+EDAT- 2010/08/27 06:00
+MHDA- 2011/02/17 06:00
+PMCR- 2010/08/25
+CRDT- 2010/08/27 06:00
+PHST- 2010/08/27 06:00 [entrez]
+PHST- 2010/08/27 06:00 [pubmed]
+PHST- 2011/02/17 06:00 [medline]
+PHST- 2010/08/25 00:00 [pmc-release]
+AID - btq475 [pii]
+AID - 10.1093/bioinformatics/btq475 [doi]
+PST - ppublish
+SO  - Bioinformatics. 2010 Oct 15;26(20):2617-9. doi: 10.1093/bioinformatics/btq475. 
+      Epub 2010 Aug 25.
+
+PMID- 16734914
+OWN - NLM
+STAT- MEDLINE
+DCOM- 20060928
+LR  - 20250529
+IS  - 1471-2105 (Electronic)
+IS  - 1471-2105 (Linking)
+VI  - 7
+DP  - 2006 May 30
+TI  - Agile methods in biomedical software development: a multi-site experience report.
+PG  - 273
+AB  - (Abstract omitted from this fixture; see PubMed.)
+FAU - Kane, David W
+AU  - Kane DW
+AD  - SRA International, 4300 Fair Lakes Court, Fairfax, VA 22033, USA. 
+      david_kane@sra.com
+FAU - Hohman, Moses M
+AU  - Hohman MM
+FAU - Cerami, Ethan G
+AU  - Cerami EG
+FAU - McCormick, Michael W
+AU  - McCormick MW
+FAU - Kuhlmman, Karl F
+AU  - Kuhlmman KF
+FAU - Byrd, Jeff A
+AU  - Byrd JA
+LA  - eng
+GR  - U01 MH061915/MH/NIMH NIH HHS/United States
+GR  - U01 MH61915/MH/NIMH NIH HHS/United States
+PT  - Journal Article
+PT  - Research Support, N.I.H., Extramural
+PT  - Research Support, Non-U.S. Gov't
+DEP - 20060530
+PL  - England
+TA  - BMC Bioinformatics
+JT  - BMC bioinformatics
+JID - 100965194
+SB  - IM
+MH  - Algorithms
+MH  - Automation
+MH  - Computational Biology/*methods
+MH  - Computers
+MH  - Database Management Systems
+MH  - Databases, Genetic
+MH  - Diffusion of Innovation
+MH  - Hospital Information Systems
+MH  - Hospitals
+MH  - Humans
+MH  - Medical Informatics
+MH  - Multicenter Studies as Topic
+MH  - Programming Languages
+MH  - Software
+MH  - *Software Design
+MH  - Systems Integration
+PMC - PMC1539031
+EDAT- 2006/06/01 09:00
+MHDA- 2006/09/29 09:00
+PMCR- 2006/05/30
+CRDT- 2006/06/01 09:00
+PHST- 2005/11/17 00:00 [received]
+PHST- 2006/05/30 00:00 [accepted]
+PHST- 2006/06/01 09:00 [pubmed]
+PHST- 2006/09/29 09:00 [medline]
+PHST- 2006/06/01 09:00 [entrez]
+PHST- 2006/05/30 00:00 [pmc-release]
+AID - 1471-2105-7-273 [pii]
+AID - 10.1186/1471-2105-7-273 [doi]
+PST - epublish
+SO  - BMC Bioinformatics. 2006 May 30;7:273. doi: 10.1186/1471-2105-7-273.

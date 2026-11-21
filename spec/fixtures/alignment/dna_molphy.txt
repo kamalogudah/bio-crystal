@@ -1,0 +1,10 @@
+3 64
+seqA
+---aaggataattttttgtcgacaaacgtccgtcttgcgtatggcacctttccggtattg
+ctac
+seqB
+ttaaaagctaattttttgtc--caaacgtccgtcttgcgcatggcacctttccggtattg
+ctac
+seq
+ttgaaggattattgtatgtc--cctacgtccggctacagtatggcacctttccggcattg
+c---

@@ -1,0 +1,138 @@
+VV  DEMO TRANSFAC-LAYOUT TABLE, original data invented for bio-crystal
+XX
+//
+AC  M99001
+XX
+ID  V$DEMO_01
+XX
+DT  01.01.2000 (created); xyz.
+DT  02.02.2001 (updated); abc.
+XX
+NA  DemoF
+XX
+DE  demonstration binding factor
+XX
+BF  T99001; DemoF; Species: demo, Demonstratia alpha.
+BF  T99002; DemoG; Species: demo, Demonstratia beta.
+XX
+P0      A      C      G      T
+01      1      2      2      2      N
+02      0      2      2      3      N
+03      1      1      5      0      G
+04      7      0      0      0      A
+05      0.5    0.5    3      3      K
+XX
+BA  5 functional elements in 2 genes
+XX
+CC  compiled sequences, all
+CC  of them invented
+XX
+RN  [1]
+RX  PUBMED: 99999999.
+RA  Example A., Sample B.
+RT  An invented article title
+RT  that spans two lines
+RL  J. Demo. 9:90-99 (1999).
+XX
+RN  [2]
+RA  Other C.
+RT  A second invented title
+RL  Demo Lett. 1:1-2 (2001).
+XX
+//
+AC  R99001
+XX
+ID  DEMO$GENE_01
+XX
+TY  DNA
+XX
+DE  demonstration gene; upstream region.
+XX
+RE  enhancer
+XX
+SQ  aggTGACTCAcc.
+XX
+EL  DEMO-site
+XX
+SF  -120
+ST  -110
+S1  transcription start site
+XX
+BF  T99001; DemoF; Species: demo, Demonstratia alpha.
+XX
+SO  0001; demo cell line.
+XX
+MM  gel retardation
+MM  footprinting
+XX
+DR  EMBL: XX000001; DEMO1; 101-111.
+XX
+//
+AC  T99001
+XX
+ID  T99001
+XX
+FA  DemoF
+XX
+SY  DemoF; demo factor 1; DF1.
+XX
+OS  demo, Demonstratia alpha
+OC  Eukaryota; Demonstratia.
+XX
+HO  DemoG (demo).
+XX
+CL  C9901; bZIP; 1.1.1.1.1.
+XX
+SZ  60 AA; 6.6 kDa (calc.).
+XX
+SQ  MKVLAAGIVLALLSSHAQAE
+SQ  TDKPLRGFEVNNLWTSRAPE
+SQ  QGIKLDEMSVRRYTP.
+XX
+SC  translated from EMBL #XX000001
+XX
+FT    1   20    PF99999; demo domain.
+FT   21   60    basic region.
+XX
+IN  T99002 DemoG; demo.
+XX
+MX  M99001 V$DEMO_01.
+XX
+BS  R99001; DEMO$GENE_01; Quality: 1; DEMO, demo.
+XX
+//
+AC  G990001
+XX
+ID  DEMO$GENE
+XX
+SD  DemoGene
+XX
+DE  demonstration gene
+XX
+BS  R99001; DEMO$GENE_01; -120..-110.
+XX
+CO  C99001.
+XX
+TR  99001.
+XX
+//
+AC  C9901
+XX
+ID  CL_DEMO
+XX
+CL  bZIP
+XX
+SD  basic region + leucine zipper
+XX
+BF  T99001 DemoF; demo.
+XX
+DR  PROSITE: PS99001.
+XX
+//
+AC  9001
+XX
+ID  CE_DEMO
+XX
+CD  demo cell line
+XX
+//

@@ -427,6 +427,10 @@ module Bio
       # The tokenizer's place in `@text`. `Char::Reader` is a struct, so it is
       # kept here rather than passed to helpers, which would advance a copy.
       @reader : Char::Reader
+      # Characters before `@reader.pos`, counted as the tokenizer advances:
+      # converting a byte index to a character index rescans the text, which
+      # made long locations quadratic.
+      @chars = 0
 
       def initialize(@text : String, @topology : Topology, @sequence_length : Int64?)
         @reader = Char::Reader.new(@text)
@@ -695,47 +699,53 @@ module Bio
         tokens = [] of Token
         while @reader.has_next?
           if @reader.current_char.whitespace?
-            @reader.next_char
+            next_char
           else
             tokens << next_token
           end
         end
-        tokens << Token.new(TokenType::EOF, "", @text.size)
+        tokens << Token.new(TokenType::EOF, "", @chars)
       end
 
       private def next_token : Token
         start = @reader.pos
+        start_char = @chars
         char = @reader.current_char
-        @reader.next_char
+        next_char
         if type = PUNCTUATION[char]?
-          token(type, start)
+          token(type, start, start_char)
         elsif char == '.'
-          return token(TokenType::Dot, start) unless @reader.current_char == '.'
-          @reader.next_char
-          token(TokenType::Range, start)
+          return token(TokenType::Dot, start, start_char) unless @reader.current_char == '.'
+          next_char
+          token(TokenType::Range, start, start_char)
         elsif char.ascii_number?
           skip_while(&.ascii_number?)
-          token(TokenType::Number, start)
+          token(TokenType::Number, start, start_char)
         elsif char.ascii_letter?
           skip_while { |next_char| word_char?(next_char) }
-          token(TokenType::Word, start)
+          token(TokenType::Word, start, start_char)
         elsif char == '"'
           skip_while { |next_char| next_char != '"' }
-          error("Unterminated quoted sequence", char_index(start)) unless @reader.has_next?
-          @reader.next_char
-          Token.new(TokenType::String, @text.byte_slice(start + 1, @reader.pos - start - 2), char_index(start))
+          error("Unterminated quoted sequence", start_char) unless @reader.has_next?
+          next_char
+          Token.new(TokenType::String, @text.byte_slice(start + 1, @reader.pos - start - 2), start_char)
         else
-          error("Unexpected character #{char.inspect}", char_index(start))
+          error("Unexpected character #{char.inspect}", start_char)
         end
       end
 
-      private def token(type : TokenType, start : Int32) : Token
-        Token.new(type, @text.byte_slice(start, @reader.pos - start), char_index(start))
+      private def token(type : TokenType, start : Int32, start_char : Int32) : Token
+        Token.new(type, @text.byte_slice(start, @reader.pos - start), start_char)
+      end
+
+      private def next_char : Nil
+        @reader.next_char
+        @chars += 1
       end
 
       private def skip_while(& : Char -> Bool) : Nil
         while @reader.has_next? && yield @reader.current_char
-          @reader.next_char
+          next_char
         end
       end
 
@@ -743,10 +753,6 @@ module Bio
       # that a malformed name such as `AB..1` is read, and rejected, whole.
       private def word_char?(char : Char) : Bool
         char.ascii_alphanumeric? || char == '_' || char == '-' || char == '.'
-      end
-
-      private def char_index(byte_index : Int32) : Int32
-        @text.ascii_only? ? byte_index : @text.byte_index_to_char_index(byte_index) || byte_index
       end
     end
   end

@@ -4,7 +4,8 @@ private def detection_error(detector : Bio::FormatDetector, input : String) : Bi
   expect_raises(Bio::FormatDetectionError) { detector.detect(input) }
 end
 
-# PIR/NBRF records start with ">P1;" and look like FASTA to a prefix check.
+# A PIR-like mock format whose records start with ">X1;" (not a real NBRF type,
+# which FASTA detection rejects) and look like FASTA to a prefix check.
 private def with_pir(detector : Bio::FormatDetector) : Bio::FormatDetector
   detector.register("PIR") { |head| head.size > 3 && head[0] == '>'.ord && head[3] == ';'.ord }
 end
@@ -123,7 +124,7 @@ describe Bio::FormatDetector do
 
   describe "ambiguous input" do
     it "raises with every matching format instead of choosing one" do
-      error = detection_error(with_pir(Bio::FormatDetector.default), ">P1;CRAB_ANAPL\nALPHA CRYSTALLIN\nMDITIH*\n")
+      error = detection_error(with_pir(Bio::FormatDetector.default), ">X1;CRAB_ANAPL\nALPHA CRYSTALLIN\nMDITIH*\n")
 
       error.ambiguous?.should be_true
       error.candidates.should eq(["FASTA", "PIR"])

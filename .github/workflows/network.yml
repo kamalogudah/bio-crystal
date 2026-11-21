@@ -22,3 +22,6 @@ jobs:
         run: crystal spec --tag network
         env:
           BIO_NETWORK: "1"
+          # Optional: identify the client to NCBI and raise its rate limit.
+          NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
+          NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}

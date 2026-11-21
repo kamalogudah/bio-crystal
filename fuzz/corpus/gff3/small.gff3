@@ -1,0 +1,16 @@
+##gff-version 3.1.26
+##sequence-region ctg1 1 60
+##species https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=32630
+ctg1	fuzz	gene	10	50	.	+	.	ID=gene1;Name=Syn%3B1;Note=one,two%2Cthree
+ctg1	fuzz	mRNA	10	50	.	+	.	ID=mrna1;Parent=gene1
+ctg1	fuzz	CDS	10	20	0.5	+	0	ID=cds1;Parent=mrna1
+ctg1	fuzz	CDS	30	50	0.5	+	2	ID=cds1;Parent=mrna1
+ctg1	fuzz	match	25	40	1e-5	-	.	ID=m1;Target=EST1 1 16 +;Gap=M16;Derives_from=gene1
+ctg1	.	region	1	60	.	.	.	Is_circular=true
+###
+ctg2	fuzz	gene	1	12	.	-	.	ID=gene2
+##FASTA
+>ctg1
+ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT
+>ctg2
+ACGTACGTACGT

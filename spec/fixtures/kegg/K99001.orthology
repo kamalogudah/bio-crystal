@@ -1,0 +1,24 @@
+ENTRY       K99001                      KO
+NAME        DEMA, demA
+DEFINITION  demo synthase / demo isomerase [EC:9.1.1.1 9.2.2.2]
+PATHWAY     ko99001  Demo metabolism
+            ko99002  Biosynthesis of demo cofactors
+MODULE      M99001  Demo pathway, demo acid => demonstrate
+CLASS       Metabolism; Demo Metabolism; Demo metabolism [PATH:ko99001]
+            Metabolism; Cofactors; Biosynthesis of demo cofactors
+            [PATH:ko99002]
+DBLINKS     RN: R99001 R99002
+            COG: COG9999
+            GO: 0099001 0099002
+GENES       DMO: dmo0042(demA)
+            XYZ: xyz_100(demA1) xyz_101(demA2)
+            ABC: abc:A1
+REFERENCE   PMID:99900005
+  AUTHORS   Doe J, Roe R, Poe P, Moe M.
+  TITLE     Two activities of demo synthase.
+  JOURNAL   Demo J 3(2):10-20 (2003)
+REFERENCE
+  AUTHORS   Smith A
+  TITLE     Unpublished demonstration.
+  JOURNAL   Demo Notes 5:1-2 (1999) [UI:99990003]
+///

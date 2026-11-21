@@ -1,0 +1,181 @@
+BLASTP 2.16.0+
+
+
+Reference: Stephen F. Altschul, Thomas L. Madden, Alejandro A.
+Schaffer, Jinghui Zhang, Zheng Zhang, Webb Miller, and David J.
+Lipman (1997), "Gapped BLAST and PSI-BLAST: a new generation of
+protein database search programs", Nucleic Acids Res. 25:3389-3402.
+
+
+Reference for composition-based statistics: Alejandro A. Schaffer,
+L. Aravind, Thomas L. Madden, Sergei Shavirin, John L. Spouge, Yuri
+I. Wolf, Eugene V. Koonin, and Stephen F. Altschul (2001),
+"Improving the accuracy of PSI-BLAST protein database searches with
+composition-based statistics and other refinements", Nucleic Acids
+Res. 29:2994-3005.
+
+
+
+Database: proteins.fa
+           4 sequences; 1,030 total letters
+
+
+
+Query= qkin1 invented kinase variant with an insertion and a deletion
+
+Length=295
+                                                                      Score     E
+Sequences producing significant alignments:                          (Bits)  Value
+
+INV001 Invented kinase 1 with a deliberately long description tha...  562     0.0   
+INV002 Invented kinase paralog <isoform 2> & variants OS=Inventia...  311     1e-110
+
+
+>INV001 Invented kinase 1 with a deliberately long description that BLAST 
+must wrap over several lines in its text report OS=Inventia 
+nominata
+Length=300
+
+ Score = 562 bits (1449),  Expect = 0.0, Method: Compositional matrix adjust.
+ Identities = 277/302 (92%), Positives = 279/302 (92%), Gaps = 11/302 (4%)
+
+Query  1    MLCRIFKDHLHQEWRAPNIILRCHDVLPSRRCANDSDMWTYDMTNCDELHKGDKAHEATQ  60
+            MLCRIFKDHLHQEWRAPNIILRCHDVLPSRRCANDSDMWTYDM NCDELHKGDKAHEATQ
+Sbjct  1    MLCRIFKDHLHQEWRAPNIILRCHDVLPSRRCANDSDMWTYDMFNCDELHKGDKAHEATQ  60
+
+Query  61   ADTYQECQWGMQDLLNMWNCIHRLKFAIVEKARKTIYMEVLLYCLCTDCNEARDQCHNFK  120
+            ADT QECQ+GMQDLLN WNCIHRLKFAIVEKARKTIYMEVLLYCLCTDCNEARDQ HNFK
+Sbjct  61   ADTDQECQFGMQDLLNEWNCIHRLKFAIVEKARKTIYMEVLLYCLCTDCNEARDQSHNFK  120
+
+Query  121  GSGHFQQFHLTCFAFRNILFCKLGCAVRAIYWGKRRDHIGIRYAWKASRCYQWSYHSRHM  180
+               HFQQFHLTCF FRNILFCKLGC VRAIYWGKRRDHIGIRY  KASRCYQWSYHSRHM
+Sbjct  121  ---HFQQFHLTCFHFRNILFCKLGCDVRAIYWGKRRDHIGIRYMPKASRCYQWSYHSRHM  177
+
+Query  181  KFYIFGPMLFDLRDHKHVEWGRR--------EGPQRWRNDKLPMYVVKNMASYEQPEMQQ  232
+            KFYIFGPMLFDLRDHKHVEWGRR        EGPQRWRNDKLPMYVVK M SY QPEMQQ
+Sbjct  178  KFYIFGPMLFDLRDHKHVEWGRRKKHQGKPAEGPQRWRNDKLPMYVVKVMMSYWQPEMQQ  237
+
+Query  233  MQTCVCHKNLKHTYAHGPGASFHGEPYRMECEWYPQSADMAGFDKQRCPYFCPRGLNDLH  292
+            MQTCVCHKNLKHTYAHGPGASFHGEPYRMECE+YPQSADMAGFDKQRCPYFCPRGLNDL 
+Sbjct  238  MQTCVCHKNLKHTYAHGPGASFHGEPYRMECEYYPQSADMAGFDKQRCPYFCPRGLNDLC  297
+
+Query  293  TC  294
+            TC
+Sbjct  298  TC  299
+
+
+>INV002 Invented kinase paralog <isoform 2> & variants OS=Inventia nominata
+Length=290
+
+ Score = 311 bits (797),  Expect = 1e-110, Method: Compositional matrix adjust.
+ Identities = 170/263 (65%), Positives = 181/263 (69%), Gaps = 11/263 (4%)
+
+Query  1    MLCRIFKDHLHQEWRAPNIILRCHDVLPSRRCANDSDMWTYDMTNCDELHKGDKAHEATQ  60
+            MLCRIFKDHLHQEWRAPNIILRCHDVLPSRRCANDSDMWTY M N  ELHK DKA EATQ
+Sbjct  1    MLCRIFKDHLHQEWRAPNIILRCHDVLPSRRCANDSDMWTYFMFNIIELHKPDKAVEATQ  60
+
+Query  61   ADTYQECQWGMQDLLNMWNCIHRLKFAIVEKARKTIYMEVLLYCLCTDCNEARDQCHNFK  120
+            A T QEC +GMQDL   +NC H  KFAIV KA K  YM  LL  LCTDC   RD  +N K
+Sbjct  61   AQTDQECAFGMQDLDVEFNCGHHQKFAIVHKAIKFSYMWQLLDFLCTDCINTRDASYNDK  120
+
+Query  121  GSGHFQQFHLTCFAFRNILFCKLGCAVRAIYWGKRRDHIGIRYAWKASRCYQWSYHSRHM  180
+               HF QF+L C+ F   LFCK G  VRAI W KR+ H G RY  K SRCY W YHS  M
+Sbjct  121  ---HFIQFNLKCYWFVTELFCKKGYDVRAILWYKRKGHRGSRYMVKFSRCYDWYYHSTPM  177
+
+Query  181  KFYIFGPMLFDLRDHKHVEWGRRE--------GPQRWRNDKLPMYVVKNMASYEQPEMQQ  232
+            K YIF PMLF++RDH  VE G R+        G QRWRN+KL MYV   M S  Q EMQQ
+Sbjct  178  KDYIFDPMLFNIRDHDFVELGTRKHHQIKEACGVQRWRNNKLNMYVDAGMESPNQFEMQQ  237
+
+Query  233  MQTCVCHKNLKHTYAHGPGASFH  255
+            MQ CVCHK L+H  AH PGA FH
+Sbjct  238  MQVCVCHKYLQHAQAHAPGAKFH  260
+
+
+
+Lambda      K        H        a         alpha
+   0.328    0.139    0.501    0.792     4.96 
+
+Gapped
+Lambda      K        H        a         alpha    sigma
+   0.267   0.0410    0.140     1.90     42.6     43.6 
+
+Effective search space used: 231400
+
+
+Query= qorphan1 invented protein without homologs
+
+Length=90
+
+
+***** No hits found *****
+
+
+
+Lambda      K        H        a         alpha
+   0.330    0.140    0.514    0.792     4.96 
+
+Gapped
+Lambda      K        H        a         alpha    sigma
+   0.267   0.0410    0.140     1.90     42.6     43.6 
+
+Effective search space used: 60450
+
+
+Query= qrep1 invented repeat motif
+
+Length=90
+                                                                      Score     E
+Sequences producing significant alignments:                          (Bits)  Value
+
+INV003 Invented repeat protein OS=Inventia nominata                   135     3e-45
+
+
+>INV003 Invented repeat protein OS=Inventia nominata
+Length=260
+
+ Score = 135 bits (340),  Expect = 3e-45, Method: Compositional matrix adjust.
+ Identities = 64/71 (90%), Positives = 65/71 (92%), Gaps = 0/71 (0%)
+
+Query  11   TTWPVQCWYRWKYIPDSCIWIHCWAMRYDGMNWWSVIVYETWGFSHGEFNKLELVARPQE  70
+            TTWPVQCWYRWK IPDSC WIHC  MRYDGMN WSVIVYETWGFSHGEFNKLELVARPQE
+Sbjct  31   TTWPVQCWYRWKEIPDSCKWIHCAGMRYDGMNNWSVIVYETWGFSHGEFNKLELVARPQE  90
+
+Query  71   REFHMSDCEDQ  81
+            REFHMS CED+
+Sbjct  91   REFHMSMCEDE  101
+
+
+ Score = 109 bits (272),  Expect = 4e-35, Method: Compositional matrix adjust.
+ Identities = 55/69 (80%), Positives = 55/69 (80%), Gaps = 0/69 (0%)
+
+Query  11   TTWPVQCWYRWKYIPDSCIWIHCWAMRYDGMNWWSVIVYETWGFSHGEFNKLELVARPQE  70
+            TTWPVQCW RWK  PDSC WI C  MRYDGMN WSVI YETWG SHGEFNKLELVARPQ 
+Sbjct  151  TTWPVQCWPRWKEDPDSCKWIICAGMRYDGMNNWSVIDYETWGPSHGEFNKLELVARPQY  210
+
+Query  71   REFHMSDCE  79
+            REF M  CE
+Sbjct  211  REFVMDMCE  219
+
+
+
+Lambda      K        H        a         alpha
+   0.327    0.141    0.572    0.792     4.96 
+
+Gapped
+Lambda      K        H        a         alpha    sigma
+   0.267   0.0410    0.140     1.90     42.6     43.6 
+
+Effective search space used: 60450
+
+
+  Database: proteins.fa
+    Posted date:  Oct 8, 2026  12:29 PM
+  Number of letters in database: 1,030
+  Number of sequences in database:  4
+
+
+
+Matrix: BLOSUM62
+Gap Penalties: Existence: 11, Extension: 1
+Neighboring words threshold: 11
+Window for multiple hits: 40

@@ -1,0 +1,26 @@
+ENTRY       C99001                      Compound
+NAME        Demo acid;
+            2-Demonstrate;
+            DMA
+FORMULA     C4H7NO3
+MASS        117.0426
+REMARK      Same as: D99001
+COMMENT     An invented compound for parser tests.
+GLYCAN      G99001
+REACTION    R99001 R99002 R99003
+            R99004
+RPAIR       RP99001 RP99002
+PATHWAY     map99001  Demo metabolism
+            map99002  Biosynthesis of demo cofactors
+ENZYME      9.1.1.1         9.2.2.2
+DBLINKS     CAS: 99-00-2
+            PubChem: 99990001
+            ChEBI: 99901 99902
+ATOM        3
+            1   C1a C    10.0000  -10.0000
+            2   O1a O    11.2000  -10.7000
+            3   N1a N     8.8000  -10.7000
+BOND        2
+            1     1   2 2
+            2     1   3 1
+///

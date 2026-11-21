@@ -100,6 +100,7 @@ module Bio
   #
   # | Malformed input | Strict | Lenient |
   # | --- | --- | --- |
+  # | Bytes that are not valid UTF-8 | raises | replaces each with U+FFFD |
   # | An `ID` field that does not fit `IdLine` | raises | keeps the fields it could read |
   # | No `ID` line, or lines before it | raises | reads the entry anyway |
   # | Two `ID` lines in one entry | raises | raises |
@@ -108,7 +109,7 @@ module Bio
   # | An unknown reference line code (`RZ`) | raises | ignores the line |
   # | A `DR` line that is not `database; identifier` | raises | skips it |
   # | The feature-table cases of `Bio::GenBank` | raises | as in `Bio::GenBank` |
-  # | An `SQ` line that is not `Sequence n BP; ...` | raises | ignores the counts |
+  # | An `SQ` line that is not `Sequence n BP; ...`, or a count past `Int64::MAX` | raises | ignores the counts |
   # | A second `SQ` line | raises | raises |
   # | A sequence line without the residue count at its end | raises | reads the line without it |
   # | A residue count that does not match the residues so far | raises | ignores the count |
@@ -188,6 +189,8 @@ module Bio
                    byte_offset : Int64 = 0_i64)
       @line_number = line_number
       @byte_offset = byte_offset
+      entry = TaggedFields.checked_encoding(entry, format: FORMAT_NAME, line_number: line_number,
+        byte_offset: byte_offset, lenient: lenient, log: Log)
       super(entry, TAG_SIZE, format: FORMAT_NAME, line_number: line_number, byte_offset: byte_offset)
       parse_common(lenient)
       parse_dates
@@ -400,7 +403,12 @@ module Bio
           line_number, byte_offset), "ignored the counts"
         return
       end
-      {"ntlen", "a", "c", "g", "t", "other"}.each_with_index { |key, index| @sq[key] = match[index + 1].to_i64 }
+      counts = (1..6).map { |index| match[index].to_i64? }
+      unless counts.all?
+        recover parse_error("SQ count too large in #{text.inspect}", line_number, byte_offset), "ignored the counts"
+        return
+      end
+      {"ntlen", "a", "c", "g", "t", "other"}.zip(counts.compact) { |key, count| @sq[key] = count }
       check_length(@sq["ntlen"], "SQ", line_number, byte_offset)
     end
 

@@ -1,0 +1,36 @@
+Query         toyq invented query protein
+Match_columns 40
+No_of_seqs    3 out of 3
+Neff          1.5
+Searched_HMMs 2
+Date          Fri Nov 20 10:00:00 2026
+Command       /usr/local/bin/hhsearch -i toyq.a3m -d toydb
+
+ No Hit                             Prob E-value P-value  Score    SS Cols Query HMM  Template HMM
+  1 TOY001.1 ; Toy domain ; An inv  99.8 1.2E-20 3.4E-25   60.1   2.5   30    3-32      1-30 (30)
+  2 TOY002.3 ; Other ; Second       55.0     1.5   0.012   18.0   0.0   10   20-29      5-15 (60)
+
+No 1
+>TOY001.1 ; Toy domain ; An invented toy domain
+Probab=99.80  E-value=1.2e-20  Score=60.10  Aligned_cols=30  Identities=80%  Similarity=1.560  Sum_probs=28.5  Template_Neff=1.500
+
+Q ss_pred             CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+Q toyq              3 ACDEFGHIKLMNPQRSTVWYACDEFGHIKL   32 (40)
+Q Consensus         3 ACDEFGHIKLMNPQRSTVWYACDEFGHIKL   32 (40)
+                      ||||||||||||+||||||||||.|||||.
+T Consensus         1 ACDEFGHIKLMNAQRSTVWYACDSFGHIKM   30 (30)
+T TOY001.1          1 ACDEFGHIKLMNAQRSTVWYACDSFGHIKM   30 (30)
+T ss_pred             CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+Confidence      99999999999999999999999999999999
+
+No 2
+>TOY002.3 ; Other ; Second toy domain
+Probab=55.00  E-value=1.5  Score=18.00  Aligned_cols=10  Identities=30%  Similarity=0.500  Sum_probs=9.0  Template_Neff=2.000
+
+Q toyq             20 ACDEF-GHIKL   29 (40)
+Q Consensus        20 ACDEF-GHIKL   29 (40)
+                      ||..|  ||.|
+T Consensus         5 ACEQFAAHVKL   15 (60)
+T TOY002.3          5 ACEQFAAHVKL   15 (60)
+Confidence         9988886688
+

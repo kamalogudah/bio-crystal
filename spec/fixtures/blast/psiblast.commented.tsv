@@ -1,0 +1,42 @@
+# PSIBLAST 2.16.0+
+# Iteration: 1
+# Query: qkin1 invented kinase variant with an insertion and a deletion
+# Database: proteins
+# Fields: query acc.ver, subject acc.ver, % identity, alignment length, mismatches, gap opens, q. start, q. end, s. start, s. end, evalue, bit score
+# 2 hits found
+qkin1	INV001	91.722	302	14	2	1	294	1	299	0.0	562
+qkin1	INV002	64.639	263	82	2	1	255	1	260	1.28e-110	311
+# PSIBLAST 2.16.0+
+# Iteration: 2
+# Query: qkin1 invented kinase variant with an insertion and a deletion
+# Database: proteins
+# Fields: query acc.ver, subject acc.ver, % identity, alignment length, mismatches, gap opens, q. start, q. end, s. start, s. end, evalue, bit score
+# 2 hits found
+qkin1	INV001	91.722	302	14	2	1	294	1	299	0.0	523
+qkin1	INV002	64.639	263	82	2	1	255	1	260	9.86e-157	428
+
+Search has CONVERGED!
+# PSIBLAST 2.16.0+
+# Iteration: 1
+# Query: qorphan1 invented protein without homologs
+# Database: proteins
+# 0 hits found
+# PSIBLAST 2.16.0+
+# Iteration: 1
+# Query: qrep1 invented repeat motif
+# Database: proteins
+# Fields: query acc.ver, subject acc.ver, % identity, alignment length, mismatches, gap opens, q. start, q. end, s. start, s. end, evalue, bit score
+# 2 hits found
+qrep1	INV003	90.141	71	7	0	11	81	31	101	2.54e-45	135
+qrep1	INV003	79.710	69	14	0	11	79	151	219	3.75e-35	109
+# PSIBLAST 2.16.0+
+# Iteration: 2
+# Query: qrep1 invented repeat motif
+# Database: proteins
+# Fields: query acc.ver, subject acc.ver, % identity, alignment length, mismatches, gap opens, q. start, q. end, s. start, s. end, evalue, bit score
+# 2 hits found
+qrep1	INV003	90.141	71	7	0	11	81	31	101	8.68e-46	136
+qrep1	INV003	79.710	69	14	0	11	79	151	219	3.39e-36	111
+
+Search has CONVERGED!
+# BLAST processed 5 queries

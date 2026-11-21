@@ -1,0 +1,48 @@
+
+BASEML (in paml version 4.10.10, 29 Jan 2026)  codons.phy  HKY85 dGamma (ncatG=5)
+Frequencies..
+                                    T      C      A      G
+alpha                          0.27949 0.20769 0.26667 0.24615 GC = 0.454
+beta                           0.29231 0.21538 0.26410 0.22821 GC = 0.444
+gamma                          0.25897 0.21282 0.27949 0.24872 GC = 0.462
+delta                          0.26154 0.24103 0.25128 0.24615 GC = 0.487
+epsilon                        0.25897 0.23846 0.26667 0.23590 GC = 0.474
+zeta                           0.25385 0.24872 0.23590 0.26154 GC = 0.510
+
+Homogeneity statistic: X2 = 0.01789 G = 0.01788 
+
+Average                        0.26752 0.22735 0.26068 0.24444
+
+# constant sites:    205 (52.56%)
+ln Lmax (unconstrained) = -1447.585430
+
+Distances:HKY85 (kappa)  (alpha set at 0.50)
+This matrix is not used in later m.l. analysis.
+
+alpha            
+beta               0.263609 ( 2.9278)
+gamma              0.486913 ( 3.1385)  0.581453 ( 3.4415)
+delta              0.374499 ( 2.8105)  0.536445 ( 4.8994)  0.573435 ( 3.0294)
+epsilon            0.443799 ( 2.9959)  0.519638 ( 3.8590)  0.592956 ( 2.3687)  0.394012 ( 5.3183)
+zeta               0.481887 ( 2.4919)  0.672159 ( 4.6650)  0.607118 ( 2.4685)  0.409276 ( 4.0355)  0.386309 ( 3.3046)
+
+TREE #  1:  ((((1, 2), 3), 4), 5, 6);  MP score: 314.00
+lnL(ntime:  9  np: 11):  -1781.106694    +0.000000
+   7..8     8..9     9..10   10..1    10..2     9..3     8..4     7..5     7..6  
+ 0.015937 0.048706 0.069417 0.085342 0.156559 0.281355 0.142420 0.155923 0.195722 3.074990 0.602808
+
+tree length =   1.15138
+
+((((alpha, beta), gamma), delta), epsilon, zeta);
+
+((((alpha: 0.085342, beta: 0.156559): 0.069417, gamma: 0.281355): 0.048706, delta: 0.142420): 0.015937, epsilon: 0.155923, zeta: 0.195722);
+
+Detailed output identifying parameters
+
+Parameters (kappa) in the rate matrix (HKY85) (Yang 1994 J Mol Evol 39:105-111):
+  3.07499
+
+alpha (gamma, K=5) =  0.60281
+rate:   0.03669  0.20760  0.53845  1.15418  3.06308
+freq:   0.20000  0.20000  0.20000  0.20000  0.20000
+

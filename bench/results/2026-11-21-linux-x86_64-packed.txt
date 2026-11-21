@@ -1,0 +1,65 @@
+command: bench/packed.sh (2026-11-21T01:26:29Z), 250 Mbp
+cpu: Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz
+
+implementation: bio-crystal 0.1.0 (b043239-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           string, 250000000 residues
+RSS at start:   9.5 MiB
+sequence:       238.4 MiB of residues (String)
+checksum:       5be55cf92e339897
+random access:  16.2 ns per residue (1,000,000 random positions)
+1 kb slice:     6118.0 ns per slice, to_s included (100,000 random windows)
+sink:           179882100
+peak RSS:       283.1 MiB
+
+implementation: bio-crystal 0.1.0 (b043239-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           packed2, 250000000 residues
+RSS at start:   9.7 MiB
+build:          4.42 s (56.6 Mresidues/s), chunks of 1 MiB, no String
+sequence:       60.2 MiB (62500000 data bytes, 2770 exception runs, 4471 lower-case runs)
+checksum:       5be55cf92e339897
+full scan:      0.83 s (decode, 301.3 Mresidues/s, with the checksum)
+random access:  79.0 ns per residue (1,000,000 random positions)
+1 kb slice:     1957.0 ns per slice, to_s included (100,000 random windows)
+sink:           179882100
+peak RSS:       86.3 MiB
+
+implementation: bio-crystal 0.1.0 (b043239-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           packed4, 250000000 residues
+RSS at start:   9.5 MiB
+build:          4.89 s (51.2 Mresidues/s), chunks of 1 MiB, no String
+sequence:       119.5 MiB (125000000 data bytes, 0 exception runs, 4471 lower-case runs)
+checksum:       5be55cf92e339897
+full scan:      1.07 s (decode, 234.2 Mresidues/s, with the checksum)
+random access:  59.8 ns per residue (1,000,000 random positions)
+1 kb slice:     3497.0 ns per slice, to_s included (100,000 random windows)
+sink:           179882100
+peak RSS:       146.1 MiB
+
+implementation: bio-crystal 0.1.0 (b043239-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           file, 250000000 residues
+RSS at start:   9.6 MiB
+sequence:       0 bytes of residues held; file 242.4 MiB, read on demand
+checksum:       5be55cf92e339897
+random access:  201580.7 ns per residue (1,000,000 random positions)
+1 kb slice:     13205.0 ns per slice, to_s included (100,000 random windows)
+sink:           179882100
+peak RSS:       30.8 MiB
+
+implementation: bio-crystal 0.1.0 (b043239-dirty)
+crystal:        1.21.1 LLVM 20.1.8, release=true
+platform:       linux x86_64
+mode:           views, 250000000 residues
+RSS at start:   9.8 MiB
+views:          10000000 chains of 3 windows/flips each: 0 bytes allocated, 21.8 ns per chain
+String copies:  100000 byte_slice(…, 50_000): 5001600000 bytes allocated, 6458.0 ns each
+view#to_s:      100000 windows of 50_000 materialised: 5001600000 bytes allocated, 44988.0 ns each
+sink:           20000000000
+peak RSS:       282.2 MiB

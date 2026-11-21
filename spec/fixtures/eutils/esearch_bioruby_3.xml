@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eSearchResult PUBLIC "-//NLM//DTD esearch 20060628//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20060628/esearch.dtd">
+<eSearchResult><Count>8</Count><RetMax>3</RetMax><RetStart>3</RetStart><IdList>
+<Id>22994508</Id>
+<Id>22399473</Id>
+<Id>20739307</Id>
+</IdList><TranslationSet/><QueryTranslation>"bioruby"[All Fields]</QueryTranslation></eSearchResult>

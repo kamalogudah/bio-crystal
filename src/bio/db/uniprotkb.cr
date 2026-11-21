@@ -104,6 +104,7 @@ module Bio
   #
   # | Malformed input | Strict | Lenient |
   # | --- | --- | --- |
+  # | Bytes that are not valid UTF-8 | raises | replaces each with U+FFFD |
   # | An `ID` line that is not `ID   name class; [type;] n AA.` | raises | keeps the fields it could read |
   # | A `DT` line without a date or of an unknown kind | raises | ignores the line |
   # | A `DE` line that is not a category, `Flags:`, or `name=value` | raises | ignores the line |
@@ -224,6 +225,8 @@ module Bio
                    byte_offset : Int64 = 0_i64)
       @line_number = line_number
       @byte_offset = byte_offset
+      entry = TaggedFields.checked_encoding(entry, format: FORMAT_NAME, line_number: line_number,
+        byte_offset: byte_offset, lenient: lenient, log: Log)
       super(entry, TAG_SIZE, format: FORMAT_NAME, line_number: line_number, byte_offset: byte_offset)
       parse_common(lenient)
       parse_dates

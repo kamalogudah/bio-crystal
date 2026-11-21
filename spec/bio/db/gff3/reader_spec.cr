@@ -456,17 +456,15 @@ describe Bio::GFF3::Reader do
     records = 300_000_i64
     source = SyntheticGFF3IO.new(records: records)
 
-    GC.collect
-    baseline = GC.stats.heap_size
-    peak_growth = 0_u64
+    baseline = used_heap
+    peak_growth = 0_i64
     count = 0
     reader = Bio::GFF3::Reader.new(source)
     reader.each do |record|
       record.id.should eq("exon#{count}") if count % 50_000 == 0
       count += 1
       if count % 20_000 == 0
-        GC.collect
-        peak_growth = Math.max(peak_growth, GC.stats.heap_size.to_i64 - baseline.to_i64).to_u64
+        peak_growth = Math.max(peak_growth, used_heap - baseline)
       end
     end
 

@@ -66,7 +66,9 @@ module Bio
   # the first header, if present in the inspected bytes, is another header or
   # starts with a residue, but not with `-` and a digit. Numeric quality files
   # (FASTA-style QUAL, which `Bio::FastaNumericFormat` reads and detects as
-  # `"QUAL"`) therefore do not match.
+  # `"QUAL"`) therefore do not match. Neither does a first header that is an
+  # NBRF/PIR header (`>P1;`, `>DL;`, ... `>XX;`), which `Bio::NBRF` detects
+  # as `"NBRF"`.
   #
   # ## Related types
   #
@@ -160,11 +162,23 @@ module Bio
     def self.detect?(head : Bytes) : Bool
       following = first_data_byte(head)
       return false if following.nil?
+      return false if nbrf_header?(head)
       return true if following == -1
 
       byte = head[following]
       return false if byte == '-'.ord && head[following + 1]?.try(&.unsafe_chr.ascii_number?)
       byte == HEADER_START || BYTE_CLASS.unsafe_fetch(byte) == BYTE_RESIDUE
+    end
+
+    # The NBRF/PIR sequence types (see `Bio::NBRF`).
+    private NBRF_TYPES = {"P1", "F1", "DL", "DC", "RL", "RC", "N1", "N3", "XX"}
+
+    # Returns `true` if the first non-blank bytes of *head* are `>XX;` with
+    # an NBRF sequence type.
+    private def self.nbrf_header?(head : Bytes) : Bool
+      start = head.index { |byte| !byte.unsafe_chr.ascii_whitespace? } || return false
+      head.size >= start + 4 && head[start + 3] == ';'.ord &&
+        NBRF_TYPES.includes?(String.new(head[start + 1, 2]))
     end
 
     # :nodoc:

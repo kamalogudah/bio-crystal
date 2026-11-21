@@ -1,0 +1,11 @@
+!date:                 Thu Oct 22 08:00:00 UTC 2026
+!version: $Revision: 1.1 $
+!saved-by: demo curator
+!type: % is_a is_a
+!type: < part_of part_of
+$Demo_ontology ; GO:0099000
+ <demo_component ; GO:0099010, GO:0099011 ; synonym:demo component ; synonym:component unknown
+  %demo cell ; GO:0099012 ; Wikipedia:Demo_cell
+   <demo cell part ; GO:0099013 % demo_component ; GO:0099010
+    %demo organelle ; GO:0099014 < demo cell ; GO:0099012
+  <demo membrane ; GO:0099015

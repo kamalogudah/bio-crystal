@@ -1,0 +1,17 @@
+sequence	motif	strand	start	end
+seq01	m1	+	17	28
+seq01	m2	+	99	108
+seq02	m1	-	65	76
+seq03	m1	-	50	61
+seq04	m1	+	5	16
+seq04	m2	+	30	39
+seq05	m1	+	37	48
+seq06	m1	+	82	93
+seq07	m1	+	112	123
+seq07	m2	+	17	26
+seq08	m1	-	28	39
+seq09	m1	+	41	52
+seq10	m1	+	67	78
+seq10	m2	+	53	62
+seq11	m1	+	38	49
+seq12	m1	+	73	84

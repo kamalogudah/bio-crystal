@@ -1,0 +1,6 @@
+!date: 2026/10/22 08:00:00
+!Mapping of invented demo identifiers to invented GO terms.
+!Demo: https://example.org/demo
+DemoDB:DM0001 > GO:demo synthase activity ; GO:0099001
+DemoDB:DM0002\,a > GO:demo process ; GO:0099002
+OtherDB:42 > GO:demo synthase activity ; GO:0099001

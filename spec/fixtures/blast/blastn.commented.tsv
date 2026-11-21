@@ -1,0 +1,18 @@
+# BLASTN 2.16.0+
+# Query: qchr1 invented read from chrInv1
+# Database: nucleotides
+# Fields: query acc.ver, subject acc.ver, % identity, alignment length, mismatches, gap opens, q. start, q. end, s. start, s. end, evalue, bit score
+# 1 hits found
+qchr1	chrInv1	94.610	705	21	4	1	693	201	900	0.0	1075
+# BLASTN 2.16.0+
+# Query: qmix1 invented read matching both strands of plsInv2
+# Database: nucleotides
+# Fields: query acc.ver, subject acc.ver, % identity, alignment length, mismatches, gap opens, q. start, q. end, s. start, s. end, evalue, bit score
+# 2 hits found
+qmix1	plsInv2	99.007	302	3	0	19	320	99	400	8.92e-158	542
+qmix1	plsInv2	95.785	261	11	0	360	620	781	521	1.21e-121	422
+# BLASTN 2.16.0+
+# Query: qorphan2 invented read without homologs
+# Database: nucleotides
+# 0 hits found
+# BLAST processed 3 queries

@@ -1,0 +1,15 @@
+ENTRY       M99001            Pathway   Module
+NAME        Demo pathway, demo acid => demonstrate
+DEFINITION  K99001 (K99002,K99003) K99004+K99005-K99006
+CLASS       Metabolism; Central metabolism; Demo metabolism
+PATHWAY     ko99001(K99001+K99002+K99003)  Demo metabolism
+ORTHOLOGY   K99001  demo synthase [EC:9.1.1.1] [RN:R99001]
+            K99002,K99003  demonstrase [EC:9.1.1.2]
+                    [RN:R99002]
+            K99004+K99005-K99006  demo complex [EC:9.1.1.3] [RN:R99003]
+REACTION    R99001  C99001 -> C99002
+            R99002,R99003  C99002 -> C99003
+COMPOUND    C99001  Demo acid
+            C99002  2-Demonstrate
+            C99003  Demonstrate phosphate
+///

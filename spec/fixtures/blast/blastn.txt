@@ -1,0 +1,196 @@
+BLASTN 2.16.0+
+
+
+Reference: Zheng Zhang, Scott Schwartz, Lukas Wagner, and Webb
+Miller (2000), "A greedy algorithm for aligning DNA sequences", J
+Comput Biol 2000; 7(1-2):203-14.
+
+
+
+Database: nucleotides.fa
+           2 sequences; 2,360 total letters
+
+
+
+Query= qchr1 invented read from chrInv1
+
+Length=693
+                                                                      Score     E
+Sequences producing significant alignments:                          (Bits)  Value
+
+chrInv1 invented chromosome fragment                                  1075    0.0  
+
+
+>chrInv1 invented chromosome fragment
+Length=1500
+
+ Score = 1075 bits (582),  Expect = 0.0
+ Identities = 667/705 (95%), Gaps = 17/705 (2%)
+ Strand=Plus/Plus
+
+Query  1    GTGTTTCACGGGCATGAGAGCCTGCGCGGCAAGACATTAGCCAATCCGGGCCAACCACGT  60
+            ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+Sbjct  201  GTGTTTCACGGGCATGAGAGCCTGCGCGGCAAGACATTAGCCAATCCGGGCCAACCACGT  260
+
+Query  61   CTTTTGACCCCGTTCTACTAAGATATCTCCTCTATCTGCCGTTCGATGTAAACCGGAGCT  120
+            |||||||||||||||||||||||||||||| |||||||| ||||||||||||||||||||
+Sbjct  261  CTTTTGACCCCGTTCTACTAAGATATCTCCGCTATCTGCAGTTCGATGTAAACCGGAGCT  320
+
+Query  121  GCATATCGATTAATATCGGCCACCGACGACTTGTGTACGAGCAGCTACTAAGGGGTTGAC  180
+            |||||||||||||||||||||||| | |||||||||||||| ||||||||||||||||||
+Sbjct  321  GCATATCGATTAATATCGGCCACCCAGGACTTGTGTACGAGGAGCTACTAAGGGGTTGAC  380
+
+Query  181  AAAGTCATGCGTCAAGGTCGCCACGTAATCAGCTCTAGCTAAATGTGTGCATTCTGAGGT  240
+            ||||||||||| ||||||| ||||||||||||||||||||||||||||||||| | ||||
+Sbjct  381  AAAGTCATGCGACAAGGTCTCCACGTAATCAGCTCTAGCTAAATGTGTGCATTATAAGGT  440
+
+Query  241  CAGAGTCGTATCGGCTCAAATGAGCCTGACGCGTAAATTGTAGTGCCCGTTGTACTAGGA  300
+            ||||||| ||||||||||| ||||||||||||||||||||||||| ||||||||||||| 
+Sbjct  441  CAGAGTCTTATCGGCTCAAGTGAGCCTGACGCGTAAATTGTAGTGTCCGTTGTACTAGG-  499
+
+Query  301  ACGTAACTTGTTTCCGAGAGCGACGGGCACCTGGGTCGCTTGAGCTCCACAATCAGGGGA  360
+                ||||||||||||||||||||||||||||||||||| ||||||||||||||||||||
+Sbjct  500  ----AACTTGTTTCCGAGAGCGACGGGCACCTGGGTCGCCTGAGCTCCACAATCAGGGGA  555
+
+Query  361  TGGACGTTAGCCTTGCTTCCGAGGCAGTCTCTCGGGTTCACATGGTTGCTGCACAAAGGA  420
+            ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+Sbjct  556  TGGACGTTAGCCTTGCTTCCGAGGCAGTCTCTCGGGTTCACATGGTTGCTGCACAAAGGA  615
+
+Query  421  CGTGAACCATCACACATGGCTTATAGTGCAGTTCCCTCGCCCATTGTTTATAAAACACCT  480
+            ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+Sbjct  616  CGTGAACCATCACACATGGCTTATAGTGCAGTTCCCTCGCCCATTGTTTATAAAACACCT  675
+
+Query  481  CTCTCAGTACTGCTTCGCCGAA--CTC----C------CCGGAGAAGGGAACGCCTTGAA  528
+            ||||||||||||||||||||||  |||    |      ||||||||||||||||||||||
+Sbjct  676  CTCTCAGTACTGCTTCGCCGAAATCTCTGATCGCAAAGCCGGAGAAGGGAACGCCTTGAA  735
+
+Query  529  TGAATCTTTACTTTTGAATCAAATAGCAGCGTCAAAATCGTTTGTTTTAGGATATAGACA  588
+            |||||||||||||||||||||||||||||||||||||| |||||  | ||||||||||||
+Sbjct  736  TGAATCTTTACTTTTGAATCAAATAGCAGCGTCAAAATAGTTTGACTGAGGATATAGACA  795
+
+Query  589  TACATCGCTTCCACCTTTCCTGTTAGAGTAAGACTTCAATCCGCAGGGGAGGGGTCCGTA  648
+            ||||||||||| ||||||||||||||||||||||| ||||||||||||||||||||||||
+Sbjct  796  TACATCGCTTCAACCTTTCCTGTTAGAGTAAGACTCCAATCCGCAGGGGAGGGGTCCGTA  855
+
+Query  649  CGTCGGATACTGGAAACAGTGATGATATGCACCACGAGGTGGGAC  693
+            |||||| | ||||||||||||||||||||||||||||||||||||
+Sbjct  856  CGTCGGGTTCTGGAAACAGTGATGATATGCACCACGAGGTGGGAC  900
+
+
+
+Lambda      K        H
+    1.33    0.621     1.12 
+
+Gapped
+Lambda      K        H
+    1.28    0.460    0.850 
+
+Effective search space used: 1587120
+
+
+Query= qmix1 invented read matching both strands of plsInv2
+
+Length=640
+                                                                      Score     E
+Sequences producing significant alignments:                          (Bits)  Value
+
+plsInv2 invented plasmid with a forward and a reverse-complement ...  542     9e-158
+
+
+>plsInv2 invented plasmid with a forward and a reverse-complement 
+segment
+Length=860
+
+ Score = 542 bits (293),  Expect = 9e-158
+ Identities = 299/302 (99%), Gaps = 0/302 (0%)
+ Strand=Plus/Plus
+
+Query  19   TTTACCAACTTGCATGCCATCATACTAGGCCTGGTCTAGGCGATGCAGCGCCGGACCCCT  78
+            ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+Sbjct  99   TTTACCAACTTGCATGCCATCATACTAGGCCTGGTCTAGGCGATGCAGCGCCGGACCCCT  158
+
+Query  79   TTCAAACGTCCTCGAACACGGATACCCTCTGGAGCAAGAGTGGATGCGTGATCGCTGTGG  138
+            |||||||||||| || ||||||||||||||||||||||||||||||||||||||||||||
+Sbjct  159  TTCAAACGTCCTAGACCACGGATACCCTCTGGAGCAAGAGTGGATGCGTGATCGCTGTGG  218
+
+Query  139  CTGTTACCGCCGGGCCCATTCGATGCCTTGTATTTGGCTCTCCAATATATTGGGTTTCCA  198
+            ||||||||||||||||||||||||||||| ||||||||||||||||||||||||||||||
+Sbjct  219  CTGTTACCGCCGGGCCCATTCGATGCCTTATATTTGGCTCTCCAATATATTGGGTTTCCA  278
+
+Query  199  TCGCGGTATTCGATCTCGTAGAGCCCTAATCGCAACGCGCGGCTTCACATGCACATAATT  258
+            ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+Sbjct  279  TCGCGGTATTCGATCTCGTAGAGCCCTAATCGCAACGCGCGGCTTCACATGCACATAATT  338
+
+Query  259  TACGCGGGTCTTTCATTTGTAGAGGTTACACCATCTCGAACTATCTAAAATTCCTTGAGA  318
+            ||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+Sbjct  339  TACGCGGGTCTTTCATTTGTAGAGGTTACACCATCTCGAACTATCTAAAATTCCTTGAGA  398
+
+Query  319  CC  320
+            ||
+Sbjct  399  CC  400
+
+
+ Score = 422 bits (228),  Expect = 1e-121
+ Identities = 250/261 (96%), Gaps = 0/261 (0%)
+ Strand=Plus/Minus
+
+Query  360  ACGCTATCGATTCCCCGTGACTGATAGAAGCGACTTACCAGGCCTCCTAGATCAAGTTGT  419
+            ||||||||||||||||||||||||||||||||||| |||||||||||| |||||||||||
+Sbjct  781  ACGCTATCGATTCCCCGTGACTGATAGAAGCGACTCACCAGGCCTCCTGGATCAAGTTGT  722
+
+Query  420  CAGCCTGCAAGTTATACAATCCAGCGGGAAAGAACTATTCATTCCGGCAGGCGGGTTGGG  479
+            || ||||||||||||| ||||| ||||||||||||||||||| ||||||||||| |||||
+Sbjct  721  CATCCTGCAAGTTATAAAATCCGGCGGGAAAGAACTATTCATGCCGGCAGGCGGATTGGG  662
+
+Query  480  GACGTGTTAGAAGTTGTGGCCAAAGTTGTGCGCCGGATGGTCCTGTCAGGGGAACAAGCG  539
+            ||||||||||||||||||||||||||||||||||||||| |||| |||||||||||||||
+Sbjct  661  GACGTGTTAGAAGTTGTGGCCAAAGTTGTGCGCCGGATGATCCTCTCAGGGGAACAAGCG  602
+
+Query  540  CTAAGCGCTTCTGGAGCACGCACCATCTTCCCATCACACAATTCCCCGCCGCCGCTTGCT  599
+            ||||||||||||||||||||| ||||||||||||||||||||||||||||||||||||||
+Sbjct  601  CTAAGCGCTTCTGGAGCACGCCCCATCTTCCCATCACACAATTCCCCGCCGCCGCTTGCT  542
+
+Query  600  AGCGGCTCTTTCGGGAGACTG  620
+            |||||||||||||| ||||||
+Sbjct  541  AGCGGCTCTTTCGGCAGACTG  521
+
+
+
+Lambda      K        H
+    1.33    0.621     1.12 
+
+Gapped
+Lambda      K        H
+    1.28    0.460    0.850 
+
+Effective search space used: 1463418
+
+
+Query= qorphan2 invented read without homologs
+
+Length=240
+
+
+***** No hits found *****
+
+
+
+Lambda      K        H
+    1.33    0.621     1.12 
+
+Gapped
+Lambda      K        H
+    1.28    0.460    0.850 
+
+Effective search space used: 532608
+
+
+  Database: nucleotides.fa
+    Posted date:  Oct 8, 2026  12:29 PM
+  Number of letters in database: 2,360
+  Number of sequences in database:  2
+
+
+
+Matrix: blastn matrix 1 -2
+Gap Penalties: Existence: 0, Extension: 2.5

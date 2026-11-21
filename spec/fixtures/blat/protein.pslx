@@ -1,0 +1,7 @@
+psLayout version 3
+
+match	mis- 	rep. 	N's	Q gap	Q gap	T gap	T gap	strand	Q        	Q   	Q    	Q  	T        	T   	T    	T  	block	blockSizes 	qStarts	 tStarts
+     	match	match	   	count	bases	count	bases	      	name     	size	start	end	name     	size	start	end	count
+---------------------------------------------------------------------------------------------------------------------------------------------------------------
+39	1	0	0	0	0	1	110	++	prot1	40	0	40	chr3	600	30	260	2	20,20,	0,20,	30,200,	mkvlaagivalllaagcssh,hhhhhwdekqrstnpllgvy,	mkvlaagivalllaagcssh,hhhhhwdekqrstnpllgvy,
+18	2	0	0	0	0	0	0	+-	prot1	40	0	20	chr4	300	100	160	1	20,	0,	140,	mkvlaagivalllaagcssh,	mkvlaagivalllaagcssh,

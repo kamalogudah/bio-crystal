@@ -103,6 +103,28 @@ module Bio
       end
     end
 
+    # Returns *entry* if it is valid UTF-8. Otherwise raises
+    # `Bio::ParseError` with *format* and the position of the first invalid
+    # byte, counted from *line_number* and *byte_offset*, or with *lenient*
+    # logs that error to *log* and returns *entry* with each invalid byte
+    # replaced by U+FFFD. Field parsers match `Regex`es, which raise
+    # `ArgumentError` on invalid UTF-8, so entries are checked first.
+    def self.checked_encoding(entry : String, *, format : String, line_number : Int64, byte_offset : Int64,
+                              lenient : Bool, log : ::Log) : String
+      return entry if entry.valid_encoding?
+      reader = Char::Reader.new(entry)
+      while reader.has_next? && !reader.error
+        reader.next_char
+      end
+      position = reader.pos
+      error = ParseError.new("Entry is not valid UTF-8", format: format,
+        line_number: line_number + entry.to_slice[0, position].count('\n'.ord.to_u8),
+        byte_offset: byte_offset + position)
+      raise error unless lenient
+      log.warn(exception: error) { "#{error.message}; replaced invalid bytes with U+FFFD" }
+      entry.scrub
+    end
+
     private def check_tag_size(tag_size : Int32) : Nil
       raise ArgumentError.new("tag_size must be positive") unless tag_size > 0
     end

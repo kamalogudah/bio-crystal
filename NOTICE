@@ -27,6 +27,12 @@ Naohisa and Toshiaki Katayama) at the same commit, under the same BSDL
 option, including its table of NCBI database codes and its list of ignored
 words.
 
+The multiple alignment model and writers in src/bio/alignment.cr and
+src/bio/alignment/*.cr are ported from BioRuby's lib/bio/alignment.rb
+(Copyright (C) 2003, 2005, 2006 GOTO Naohisa), and the GCG checksum in
+src/bio/alignment/msf.cr from lib/bio/appl/gcg/seq.rb (Copyright (C) 2003,
+2006 Naohisa Goto), at the same commit, under the same BSDL option.
+
 The genetic codes in src/bio/data/codon_table.cr are transcribed from the
 NCBI genetic code table, gc.prt version 4.6, copied byte-for-byte to:
 
@@ -68,6 +74,99 @@ Creative Commons Attribution 4.0 International License (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/); see
 https://www.uniprot.org/help/license. Source: UniProtKB/Swiss-Prot,
 https://www.uniprot.org/uniprotkb/P03589, .../P28907, and .../P49144.
+
+The BLAST reports in spec/fixtures/blast/bioruby/ (b0002.faa.m0,
+b0002.faa.m7, b0002.faa.m8, and blastp-multi.m7) are copied byte-for-byte
+from BioRuby's test/data/blast/ at the same commit, under the same BSDL
+option. They are output of NCBI BLAST (a U.S. Government work). The b0002
+reports search E. coli thrA, whose definition line is KEGG GENES annotation
+text (eco:b0002); blastp-multi.m7 searches NCBI GenBank and DDBJ protein
+records (INSDC data, without restriction on use or distribution).
+
+The PAML files in spec/fixtures/paml/bioruby/ (control_file.txt,
+output.txt, rates, results0-3.txt, and results7-8.txt) and the MAST hit
+list in spec/fixtures/meme/bioruby/ (mast.out) are copied byte-for-byte
+from BioRuby's test/data/paml/codeml/ and test/data/meme/ at the same
+commit, under the same BSDL option. They are output of PAML (codeml) and
+MAST. The codeml reports print the sequences analysed: PAML's abglobin
+example (alpha and beta globins), four yeast YDL177C orthologues, and six
+Phytophthora infestans coding sequences (Broad Institute T30-4
+annotation). The hit list names PDB chains by NCBI identifier.
+
+The MEDLINE record parser in src/bio/db/medline.cr is ported from BioRuby's
+lib/bio/db/medline.rb (Copyright (C) 2001, 2005 Toshiaki Katayama) at the same
+commit, under the same BSDL option.
+
+The LITDB parser in src/bio/db/litdb.cr is ported from BioRuby's
+lib/bio/db/litdb.rb (Copyright (C) 2001 Toshiaki Katayama); the Sanger
+chromatogram readers in src/bio/db/sanger_chromatogram/ from
+lib/bio/db/sanger_chromatogram/*.rb (Copyright (C) 2009 Anthony Underwood);
+and the PDB records, hierarchy, and geometry in src/bio/db/pdb/ from
+lib/bio/db/pdb.rb and lib/bio/db/pdb/*.rb (Copyright (C) 2003-2006 GOTO
+Naohisa and Alex Gutteridge), all at the same commit, under the same BSDL
+option.
+
+The KEGG parsers in src/bio/db/kegg/ are ported from BioRuby's
+lib/bio/db/kegg/*.rb (Copyright (C) 2001-2010 Toshiaki Katayama, Masumi Itoh,
+Kozo Nishida, and Shuichi Kawashima); the GO readers in src/bio/db/go/ from
+lib/bio/db/go.rb (Copyright (C) 2003 Mitsuteru C. Nakao); the PROSITE parser
+in src/bio/db/prosite.cr from lib/bio/db/prosite.rb (Copyright (C) 2001
+Toshiaki Katayama); and the AAindex parser in src/bio/db/aaindex.cr from
+lib/bio/db/aaindex.rb (Copyright (C) 2001 KAWASHIMA Shuichi, 2006 Mitsuteru
+C. Nakao), all at the same commit, under the same BSDL option. Their test
+fixtures are original; no KEGG, PROSITE, GO, or AAindex data is included.
+
+The REBASE reader in src/bio/db/rebase.cr, the GEO SOFT reader in
+src/bio/db/soft.cr, and the Lasergene reader in src/bio/db/lasergene.cr are
+ported from BioRuby's lib/bio/db/rebase.rb, lib/bio/db/soft.rb, and
+lib/bio/db/lasergene.rb (Copyright (c) 2005-2007 Midwinter Laboratories, LLC,
+and 2007 Center for Biomedical Research Informatics, University of
+Minnesota; author Trevor Wennblom); the NBRF/PIR reader in src/bio/db/nbrf.cr
+from lib/bio/db/nbrf.rb (Copyright (C) 2001-2003, 2006 Naohisa Goto, 2001-2002
+Toshiaki Katayama); and the TRANSFAC reader in src/bio/db/transfac.cr from
+lib/bio/db/transfac.rb (Copyright (C) 2001 Shuichi Kawashima), all at the same
+commit, under the same BSDL option. Their test fixtures are original; no
+REBASE, GEO, PIR, or TRANSFAC data is included.
+
+The graph algorithms in src/bio/pathway.cr are ported from BioRuby's
+lib/bio/pathway.rb (Copyright (C) 2001 Toshiaki Katayama, Shuichi Kawashima),
+and the restriction enzyme model and digest in src/bio/restriction_enzyme.cr
+and src/bio/restriction_enzyme/ from lib/bio/util/restriction_enzyme.rb and
+lib/bio/util/restriction_enzyme/ (Copyright (c) 2005-2007 Midwinter
+Laboratories, LLC; author Trevor Wennblom), all at the same commit, under the
+same BSDL option. Their tests use original graphs, sequences, and the invented
+enzymes in spec/fixtures/rebase/; no REBASE data is included.
+
+The LITDB entry in spec/fixtures/litdb/ (1717226.litdb) and the
+chromatograms in spec/fixtures/sanger_chromatogram/
+(test_chromatogram_abif.ab1, test_chromatogram_scf_v2.scf, and
+test_chromatogram_scf_v3.scf) are copied byte-for-byte from BioRuby's
+test/data/litdb/ and test/data/sanger_chromatogram/ at the same commit,
+under the same BSDL option. The LITDB entry cites L.A. Boyd et al. (1991),
+Gene 103:45-52.
+
+The PDB entries in spec/fixtures/pdb/ (1CRN.pdb, 1UBQ.pdb, and 2MAG.pdb) are
+copied byte-for-byte from the Protein Data Bank archive (RCSB PDB,
+https://www.rcsb.org/), downloaded on 2026-10-22. PDB data files are
+available under the CC0 1.0 Universal public domain dedication
+(https://www.wwpdb.org/about/usage-policies). Cite the wwPDB as H.M. Berman,
+K. Henrick and H. Nakamura (2003), Announcing the worldwide Protein Data
+Bank, Nature Structural Biology 10:980, and the structures' authors, as
+each entry's JRNL record gives them:
+
+  1CRN  M.M. Teeter (1984), Proc. Natl. Acad. Sci. USA 81:6014.
+        doi:10.1073/pnas.81.19.6014
+  1UBQ  S. Vijay-Kumar, C.E. Bugg and W.J. Cook (1987), J. Mol. Biol.
+        194:531. doi:10.1016/0022-2836(87)90679-6
+  2MAG  J. Gesell, M. Zasloff and S.J. Opella (1997), J. Biomol. NMR
+        9:127. doi:10.1023/A:1018698002314
+
+The files in spec/fixtures/eutils/ are responses recorded from the NCBI
+Entrez Programming Utilities (E-utilities) on 2026-10-09, with MEDLINE
+abstracts replaced by a placeholder. Source: National Center for
+Biotechnology Information (NCBI) and the U.S. National Library of Medicine
+(PubMed), https://eutils.ncbi.nlm.nih.gov/. As works of the U.S. Government
+they are not subject to copyright in the United States.
 
 See LICENSES/provenance.md for source links, exact per-file checksums, and
 the release review requirement for the underlying sequence data.

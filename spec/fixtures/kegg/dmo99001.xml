@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!DOCTYPE pathway SYSTEM "https://www.kegg.jp/kegg/xml/KGML_v0.7.2_.dtd">
+<!-- An invented pathway for parser tests. -->
+<pathway name="path:dmo99001" org="dmo" number="99001"
+         title="Demo metabolism"
+         image="https://example.org/pathway/dmo99001.png"
+         link="https://example.org/show_pathway?dmo99001">
+    <entry id="10" name="dmo:dmo0042 dmo:dmo0043" type="gene" reaction="rn:R99001"
+        link="https://example.org/entry/dmo:dmo0042">
+        <graphics name="demA, dmoA" fgcolor="#000000" bgcolor="#BFFFBF"
+             type="rectangle" x="120" y="240" width="46" height="17"/>
+    </entry>
+    <entry id="11" name="cpd:C99001" type="compound"
+        link="https://example.org/entry/C99001">
+        <graphics name="C99001" fgcolor="#000000" bgcolor="#FFFFFF"
+             type="circle" x="60" y="240" width="8" height="8"/>
+    </entry>
+    <entry id="12" name="cpd:C99002" type="compound">
+        <graphics name="C99002" type="circle" x="200" y="240" width="8" height="8"/>
+    </entry>
+    <entry id="13" name="path:dmo99002" type="map" map="dmo99002">
+        <graphics name="TITLE:Demo metabolism" type="roundrectangle" x="300" y="40" width="120" height="25"/>
+    </entry>
+    <entry id="14" name="ko:K99001" type="ortholog">
+        <graphics name="K99001" fgcolor="#000000" bgcolor="#FFFFFF"
+             type="line" coords="60,240,120,240,200,240"/>
+        <graphics name="K99001" type="line" coords="10,20,30,40"/>
+    </entry>
+    <entry id="15" name="undefined" type="group">
+        <graphics fgcolor="#000000" bgcolor="#FFFFFF"
+             type="rectangle" x="150" y="300" width="80" height="40"/>
+        <component id="10"/>
+        <component id="14"/>
+    </entry>
+    <relation entry1="10" entry2="14" type="ECrel">
+        <subtype name="compound" value="12"/>
+    </relation>
+    <relation entry1="10" entry2="13" type="maplink">
+        <subtype name="compound" value="11"/>
+        <subtype name="activation" value="--&gt;"/>
+    </relation>
+    <relation entry1="14" entry2="10" type="PPrel"/>
+    <reaction id="10" name="rn:R99001 rn:R99002" type="reversible">
+        <substrate id="11" name="cpd:C99001">
+            <alt name="cpd:G99001"/>
+        </substrate>
+        <product id="12" name="cpd:C99002"/>
+    </reaction>
+    <reaction name="rn:R99003" type="irreversible">
+        <substrate name="cpd:C99002"/>
+        <product id="11" name="cpd:C99001">
+            <alt name="cpd:D99001"/>
+            <alt name="cpd:C99009"/>
+        </product>
+    </reaction>
+</pathway>

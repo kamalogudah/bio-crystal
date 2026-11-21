@@ -1,0 +1,39 @@
+CC   *************************************************************************
+CC   PROSITE-like demo file: invented entries for parser tests, not PROSITE.
+CC   *************************************************************************
+//
+ID   DEMO_GLYCOSYLATION; PATTERN.
+AC   PS99001;
+DT   OCT-2026 (CREATED); OCT-2026 (DATA UPDATE); OCT-2026 (INFO UPDATE).
+DE   Demo glycosylation site.
+PA   N-{P}-[ST]-
+PA   {P}.
+NR   /RELEASE=2026_05,570000;
+NR   /TOTAL=2100(1900); /POSITIVE=2000(1800); /UNKNOWN=10(9);
+NR   /FALSE_POS=90(91); /FALSE_NEG=12; /PARTIAL=3;
+CC   /TAXO-RANGE=??EPV; /MAX-REPEAT=40;
+CC   /SITE=1,carbohydrate; /SKIP-FLAG=TRUE;
+DR   Q9DEM0, DEMA_DEMO , T; Q9DEM1, DEMB_DEMO , T; Q9DEM2, DEMC_DEMO , F;
+DR   Q9DEM3, DEMD_DEMO , P; Q9DEM4, DEME_DEMO , ?; Q9DEM5, DEMF_DEMO , N;
+3D   9ZZA; 9ZZB;
+DO   PDOC99001;
+//
+ID   DEMO_C_TERMINAL; PATTERN.
+AC   PS99002;
+DT   OCT-2026 (CREATED); OCT-2026 (DATA UPDATE); OCT-2026 (INFO UPDATE).
+DE   Demo C-terminal motif.
+PA   <M-x(2,3)-[DE]-x-[LIVM](2)-[GA>].
+CC   /TAXO-RANGE=A?E??;
+DO   PDOC99002;
+//
+ID   DEMO_DOMAIN_PROFILE; MATRIX.
+AC   PS99003;
+DT   OCT-2026 (CREATED); OCT-2026 (DATA UPDATE); OCT-2026 (INFO UPDATE).
+DE   Demo domain profile.
+MA   /GENERAL_SPEC: ALPHABET='ABCDEFGHIKLMNPQRSTVWYZ'; LENGTH=2;
+MA   /DISJOINT: DEFINITION=PROTECT; N1=1; N2=2;
+MA   /M: SY='D'; M=-1,-2,-3;
+RU   Demo rule: the domain must be followed by a demo site.
+CC   /TAXO-RANGE=??E??; /MAX-REPEAT=1;
+DO   PDOC99003;
+//

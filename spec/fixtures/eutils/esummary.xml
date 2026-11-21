@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE eSummaryResult PUBLIC "-//NLM//DTD esummary v1 20041029//EN" "https://eutils.ncbi.nlm.nih.gov/eutils/dtd/20041029/esummary-v1.dtd">
+<eSummaryResult>
+<DocSum>
+	<Id>20739307</Id>
+	<Item Name="PubDate" Type="Date">2010 Oct 15</Item>
+	<Item Name="EPubDate" Type="Date">2010 Aug 25</Item>
+	<Item Name="Source" Type="String">Bioinformatics</Item>
+	<Item Name="AuthorList" Type="List">
+		<Item Name="Author" Type="String">Goto N</Item>
+		<Item Name="Author" Type="String">Prins P</Item>
+		<Item Name="Author" Type="String">Nakao M</Item>
+		<Item Name="Author" Type="String">Bonnal R</Item>
+		<Item Name="Author" Type="String">Aerts J</Item>
+		<Item Name="Author" Type="String">Katayama T</Item>
+	</Item>
+	<Item Name="LastAuthor" Type="String">Katayama T</Item>
+	<Item Name="Title" Type="String">BioRuby: bioinformatics software for the Ruby programming language.</Item>
+	<Item Name="Volume" Type="String">26</Item>
+	<Item Name="Issue" Type="String">20</Item>
+	<Item Name="Pages" Type="String">2617-9</Item>
+	<Item Name="LangList" Type="List">
+		<Item Name="Lang" Type="String">English</Item>
+	</Item>
+	<Item Name="NlmUniqueID" Type="String">9808944</Item>
+	<Item Name="ISSN" Type="String">1367-4803</Item>
+	<Item Name="ESSN" Type="String">1367-4811</Item>
+	<Item Name="PubTypeList" Type="List">
+		<Item Name="PubType" Type="String">Journal Article</Item>
+		<Item Name="PubType" Type="String">Research Support, Non-U.S. Gov't</Item>
+	</Item>
+	<Item Name="RecordStatus" Type="String">PubMed - indexed for MEDLINE</Item>
+	<Item Name="PubStatus" Type="String">ppublish+epublish</Item>
+	<Item Name="ArticleIds" Type="List">
+		<Item Name="pubmed" Type="String">20739307</Item>
+		<Item Name="pmc" Type="String">PMC2951089</Item>
+		<Item Name="pmcid" Type="String">pmc-id: PMC2951089;</Item>
+		<Item Name="doi" Type="String">10.1093/bioinformatics/btq475</Item>
+		<Item Name="pii" Type="String">btq475</Item>
+	</Item>
+	<Item Name="DOI" Type="String">10.1093/bioinformatics/btq475</Item>
+	<Item Name="History" Type="List">
+		<Item Name="entrez" Type="Date">2010/08/27 06:00</Item>
+		<Item Name="pubmed" Type="Date">2010/08/27 06:00</Item>
+		<Item Name="medline" Type="Date">2011/02/17 06:00</Item>
+		<Item Name="pmc-release" Type="Date">2010/08/25 00:00</Item>
+	</Item>
+	<Item Name="References" Type="List"></Item>
+	<Item Name="HasAbstract" Type="Integer">1</Item>
+	<Item Name="PmcRefCount" Type="Integer">17</Item>
+	<Item Name="FullJournalName" Type="String">Bioinformatics (Oxford, England)</Item>
+	<Item Name="ELocationID" Type="String">doi: 10.1093/bioinformatics/btq475</Item>
+	<Item Name="SO" Type="String">2010 Oct 15;26(20):2617-9</Item>
+</DocSum>
+
+<DocSum>
+	<Id>16734914</Id>
+	<Item Name="PubDate" Type="Date">2006 May 30</Item>
+	<Item Name="EPubDate" Type="Date">2006 May 30</Item>
+	<Item Name="Source" Type="String">BMC Bioinformatics</Item>
+	<Item Name="AuthorList" Type="List">
+		<Item Name="Author" Type="String">Kane DW</Item>
+		<Item Name="Author" Type="String">Hohman MM</Item>
+		<Item Name="Author" Type="String">Cerami EG</Item>
+		<Item Name="Author" Type="String">McCormick MW</Item>
+		<Item Name="Author" Type="String">Kuhlmman KF</Item>
+		<Item Name="Author" Type="String">Byrd JA</Item>
+	</Item>
+	<Item Name="LastAuthor" Type="String">Byrd JA</Item>
+	<Item Name="Title" Type="String">Agile methods in biomedical software development: a multi-site experience report.</Item>
+	<Item Name="Volume" Type="String">7</Item>
+	<Item Name="Issue" Type="String"></Item>
+	<Item Name="Pages" Type="String">273</Item>
+	<Item Name="LangList" Type="List">
+		<Item Name="Lang" Type="String">English</Item>
+	</Item>
+	<Item Name="NlmUniqueID" Type="String">100965194</Item>
+	<Item Name="ISSN" Type="String"></Item>
+	<Item Name="ESSN" Type="String">1471-2105</Item>
+	<Item Name="PubTypeList" Type="List">
+		<Item Name="PubType" Type="String">Journal Article</Item>
+		<Item Name="PubType" Type="String">Research Support, N.I.H., Extramural</Item>
+		<Item Name="PubType" Type="String">Research Support, Non-U.S. Gov't</Item>
+	</Item>
+	<Item Name="RecordStatus" Type="String">PubMed - indexed for MEDLINE</Item>
+	<Item Name="PubStatus" Type="String">epublish</Item>
+	<Item Name="ArticleIds" Type="List">
+		<Item Name="pubmed" Type="String">16734914</Item>
+		<Item Name="pmc" Type="String">PMC1539031</Item>
+		<Item Name="pmcid" Type="String">pmc-id: PMC1539031;</Item>
+		<Item Name="doi" Type="String">10.1186/1471-2105-7-273</Item>
+		<Item Name="pii" Type="String">1471-2105-7-273</Item>
+	</Item>
+	<Item Name="DOI" Type="String">10.1186/1471-2105-7-273</Item>
+	<Item Name="History" Type="List">
+		<Item Name="received" Type="Date">2005/11/17 00:00</Item>
+		<Item Name="accepted" Type="Date">2006/05/30 00:00</Item>
+		<Item Name="pubmed" Type="Date">2006/06/01 09:00</Item>
+		<Item Name="medline" Type="Date">2006/09/29 09:00</Item>
+		<Item Name="entrez" Type="Date">2006/06/01 09:00</Item>
+		<Item Name="pmc-release" Type="Date">2006/05/30 00:00</Item>
+	</Item>
+	<Item Name="References" Type="List"></Item>
+	<Item Name="HasAbstract" Type="Integer">1</Item>
+	<Item Name="PmcRefCount" Type="Integer">31</Item>
+	<Item Name="FullJournalName" Type="String">BMC bioinformatics</Item>
+	<Item Name="ELocationID" Type="String"></Item>
+	<Item Name="SO" Type="String">2006 May 30;7:273</Item>
+</DocSum>
+
+</eSummaryResult>

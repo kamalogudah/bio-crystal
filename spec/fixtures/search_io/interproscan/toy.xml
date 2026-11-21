@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protein-matches xmlns="https://ebi.ac.uk/interpro/resources/schemas/interproscan5" interproscan-version="5.67-99.0">
+  <protein>
+    <sequence md5="0123456789abcdef0123456789abcdef">ACDEFGHIKLMNPQRSTVWY
+ACDEFGHIKLMNPQRSTVWY
+ACDEFGHIKL</sequence>
+    <xref id="toyp1" name="toyp1 invented protein"/>
+    <matches>
+      <hmmer3-match evalue="1.2E-10" score="37.8">
+        <signature ac="TOY001" desc="Toy domain" name="Toy">
+          <entry ac="IPR000001" desc="Toy domain" name="Toy_dom" type="DOMAIN"/>
+          <signature-library-release library="PFAM" version="35.0"/>
+        </signature>
+        <model-ac>TOY001</model-ac>
+        <locations>
+          <hmmer3-location env-end="45" env-start="3" score="37.8" evalue="1.5E-10" hmm-start="1" hmm-end="40" hmm-length="40" hmm-bounds="COMPLETE" start="5" end="44"/>
+        </locations>
+      </hmmer3-match>
+      <fingerprints-match evalue="3.0E-5" graphscan="IIII">
+        <signature ac="PR00001" desc="Toy fingerprint" name="TOYPRINT">
+          <signature-library-release library="PRINTS" version="42.0"/>
+        </signature>
+        <locations>
+          <fingerprints-location motifNumber="1" pvalue="1.0E-4" score="55.1" start="2" end="9"/>
+          <fingerprints-location motifNumber="2" pvalue="2.0E-4" score="45.0" start="30" end="38"/>
+        </locations>
+      </fingerprints-match>
+    </matches>
+  </protein>
+  <protein>
+    <sequence md5="fedcba9876543210fedcba9876543210">MKVLAAGIVALLLAAGCSS</sequence>
+    <xref id="toyp2" name="toyp2 second protein"/>
+    <matches>
+      <hmmer3-match evalue="0.01" score="12.5">
+        <signature ac="TOY002" desc="Split toy domain" name="Toy2">
+          <signature-library-release library="PFAM" version="35.0"/>
+        </signature>
+        <model-ac>TOY002</model-ac>
+        <locations>
+          <hmmer3-location env-end="18" env-start="1" score="12.5" evalue="0.01" hmm-start="3" hmm-end="25" hmm-length="40" hmm-bounds="N_TERMINAL_COMPLETE" start="2" end="17">
+            <location-fragments>
+              <location-fragment start="2" end="8" dc-status="CONTINUOUS"/>
+              <location-fragment start="12" end="17" dc-status="C_TERMINAL_DISC"/>
+            </location-fragments>
+          </hmmer3-location>
+        </locations>
+      </hmmer3-match>
+    </matches>
+  </protein>
+</protein-matches>

@@ -1,0 +1,36 @@
+--SPIDEY version 1.40--
+Genomic: lcl|genome1 invented genomic sequence, 600 bp
+mRNA: lcl|mrna1 invented mRNA, 100 bp
+Strand: plus
+Number of exons: 2
+Exon 1: 101-140 (gen)  1-40 (mRNA)  id 100.0%  mismatches 0  gaps 0  splice site (d  a): 1  0
+Exon 2: 301-360 (gen)  41-100 (mRNA)  id 96.7%  mismatches 2  gaps 0  splice site (d  a): 0  1
+Number of splice sites: 2
+mRNA coverage: 100%
+overall percent identity: 98.0%
+Missing mRNA ends: neither
+
+Exon 1: 101-140 (gen)  1-40 (mRNA)
+
+TATTGCATCAGTCTTGGGTCCCCCTTTAGTTTGATGCACCGTATCGAG
+||||||||||||||||||||||||||||||||||||||||        
+TATTGCATCAGTCTTGGGTCCCCCTTTAGTTTGATGCACC
+ Y  C  I  S  L  G  S  P  F  S  L  M  H
+
+Exon 2: 301-360 (gen)  41-100 (mRNA)
+
+CGTTGAAGTCTGCGATCAGTGACTGCCTTCGCTGAATGACCACGTAAGTTAATGTATCCT
+        |||||||||| |||||||||||||||||||||||||||||||||| ||||||
+        TCTGCGATCATTGACTGCCTTCGCTGAATGACCACGTAAGTTAATTTATCCT
+           C  D  H  *  L  P  S  L  N  D  H  V  S  *  F  I  L
+
+CTTCGGCT
+||||||||
+CTTCGGCT
+  F  G
+
+
+--SPIDEY version 1.40--
+Genomic: lcl|genome2 invented unrelated sequence, 300 bp
+mRNA: lcl|mrna1 invented mRNA, 100 bp
+No alignment found.

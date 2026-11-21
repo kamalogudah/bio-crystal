@@ -1,0 +1,44 @@
+Command line: [exonerate -m protein2genome prot.fa genome.fa --showvulgar yes]
+Hostname: [invented]
+
+C4 Alignment:
+------------
+         Query: protA invented protein
+        Target: chrX invented chromosome
+         Model: protein2genome:local
+     Raw score: 305
+   Query range: 0 -> 40
+  Target range: 1000 -> 1221
+
+    1 : MetLysValLeuAlaAlaGlyIleValAlaLeuLeuLeu :   13
+        |||||||||||||||||||||||||||||||||||||||
+ 1001 : AtgAaaGtgCtgGcaGcaGgaAttGtgGcaCtgCtgCtg : 1039
+
+vulgar: protA 0 40 . chrX 1000 1221 + 305 M 13 39 5 0 2 I 0 100 3 0 2 M 26 78 G 1 0
+-- completed exonerate analysis
+Command line: [exonerate -m protein2genome prot.fa genome.fa --showvulgar yes]
+
+C4 Alignment:
+------------
+         Query: protA invented protein
+        Target: chrY invented chromosome on the other strand
+         Model: protein2genome:local
+     Raw score: 150
+   Query range: 5 -> 30
+  Target range: 900 -> 800
+
+vulgar: protA 5 30 . chrY 900 800 - 150 M 10 30 G 0 10 M 15 60
+-- completed exonerate analysis
+Command line: [exonerate -m est2genome est.fa genome.fa --showvulgar yes]
+
+C4 Alignment:
+------------
+         Query: estB another query
+        Target: chrX invented chromosome
+         Model: est2genome
+     Raw score: 90
+   Query range: 0 -> 20
+  Target range: 5 -> 25
+
+vulgar: estB 0 20 + chrX 5 25 + 90 M 20 20
+-- completed exonerate analysis

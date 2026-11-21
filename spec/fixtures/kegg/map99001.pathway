@@ -1,0 +1,24 @@
+ENTRY       map99001                    Pathway
+NAME        Demo metabolism
+DESCRIPTION Demo acid is turned into demonstrate in two steps, as
+            shown on this invented map.
+CLASS       Metabolism; Demo Metabolism
+PATHWAY_MAP map99001  Demo metabolism
+MODULE      M99001  Demo pathway, demo acid => demonstrate
+            M99002  Demo shunt
+DISEASE     H99001  Demo deficiency
+            H99002  Demo overload
+DBLINKS     GO: 0099001
+ORTHOLOGY   K99001  demo synthase [EC:9.1.1.1]
+ENZYME      9.1.1.1     9.2.2.2
+REACTION    R99001  Demo acid => 2-Demonstrate
+COMPOUND    C99001  Demo acid
+            C99002  2-Demonstrate
+REFERENCE   PMID:99900006
+  AUTHORS   Doe J
+  TITLE     The demo map.
+  JOURNAL   Demo Rev 1:1-10 (2010)
+REL_PATHWAY map99002  Biosynthesis of demo cofactors
+            map99003  Demo resistance
+KO_PATHWAY  ko99001
+///

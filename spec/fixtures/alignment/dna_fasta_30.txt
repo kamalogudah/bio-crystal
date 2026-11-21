@@ -1,0 +1,12 @@
+>seqA
+---aaggataattttttgtcgacaaacgtc
+cgtcttgcgtatggcacctttccggtattg
+ctac
+>seqB
+ttaaaagctaattttttgtc--caaacgtc
+cgtcttgcgcatggcacctttccggtattg
+ctac
+>seq C
+ttgaaggattattgtatgtc--cctacgtc
+cggctacagtatggcacctttccggcattg
+c---
