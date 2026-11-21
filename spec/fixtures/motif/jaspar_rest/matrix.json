@@ -1,0 +1,4 @@
+{"matrix_id": "DEMO0001.1", "name": "Demo", "collection": "CORE", "base_id": "DEMO0001", "version": "1",
+ "pfm": {"A": [7, 0, 0, 5], "C": [1, 10, 0, 0], "G": [1, 0, 9, 0], "T": [1, 0, 1, 5]},
+ "species": [{"tax_id": "9606", "species": "Homo sapiens"}],
+ "class": ["Demo class"], "family": ["Demo family"], "uniprot_ids": ["P00000"]}

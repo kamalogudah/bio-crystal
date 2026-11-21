@@ -1129,6 +1129,56 @@ The issue lists pairwise alignment as a prerequisite "as available". The
 repository has none (`src/bio/pairwise_alignment.cr` is a two-line require that
 loads itself), so `Bio::MSA::Aligner` implements the pairwise engine.
 
+## Motif models, PSSM scanning, and motif formats (issue #49)
+
+`src/bio/motif.cr`, `src/bio/motif/*.cr`, `spec/bio/motif/*`, and `spec/fixtures/motif/*` are
+independently written. **No upstream source, test, or fixture was imported, read, or translated**,
+so there is no upstream commit, path, license, or checksum to pin and no row is added to the
+"Imported files" manifest. **No BioJava source was copied or translated, and none was consulted.**
+Biopython (`Bio.motifs`), BioPerl, and the MEME suite were not read for this work; the public
+names `PFM`, `PWM`, `PSSM`, `consensus`, `degenerate_consensus`, and the threshold names
+(`fpr`, `fnr`, `balanced`) follow their published terminology only. The existing
+`Bio::Meme::MotifFile` (this repository) is reused to read MEME motif files.
+
+The **format layouts were written from memory of the formats' public descriptions and of what other
+libraries read and write; none was checked against the format's own specification or against
+files produced by JASPAR, TRANSFAC, MEME, AlignACE, Cluster-Buster, or NestedMICA, and none of
+those programs is installed here.** TRANSFAC is a licensed database and no TRANSFAC data was read
+(`demo.transfac` is hand-written in its entry layout). The JASPAR REST JSON field names and URLs
+(`matrix_id`, `pfm`, `results`, `next`, `/api/v1/matrix/`) are from memory of the API as documented
+and were not fetched; the recorded responses are hand-written, not captured from the service.
+The live example is tagged `network` and has never been run.
+
+Original fixtures in `spec/fixtures/motif/` (hand-written; the matrices are invented, `DEMO0001.1`
+and so on, and are **not** JASPAR or TRANSFAC entries, so no third-party notice applies):
+
+| File | Origin | SHA-256 |
+| --- | --- | --- |
+| `demo.jaspar` | hand-written, JASPAR lettered layout, two matrices | `9bfe0ed881cdbbd3375f3042f8b3b3d8e9c09025e36deb0f22ef460217539a13` |
+| `demo.pfm` | hand-written, headerless four-row layout | `415324f879cf3372d5a884105f899a7dbf88409dd786443f714a14e4113a924c` |
+| `demo.transfac` | hand-written, TRANSFAC entry layout, two entries | `1b7c70e2058afca5f47bedab23faf1df355f1b9510e2a8c688d579f1543969d5` |
+| `demo.meme` | hand-written, MEME minimal motif format | `54fbbc2a3de846b305931663ce6a3d3e0e1d761e32ee31fb199585864297c7b1` |
+| `demo.alignace` | hand-written in the layout the reader documents | `2a3af2f270c146fdae4a43840a8af289ed6bab09ce1e374543bb315a623fe4de` |
+| `demo.clusterbuster` | hand-written, one row of A C G T counts per position | `a6c08ba44dc40a9de89e37babdb1288aac20a09f6e4f6618991e268b00f5c356` |
+| `demo.xms` | hand-written, XMS `motifset` | `3de939319d239571c5dcc748c78560fb6c239062f9726b5b3ed3296d51596e6b` |
+| `jaspar_rest/matrix.json` | hand-written REST matrix response | `baf133c7cd832b01ffaeb42c5e646b25edb12f5294a648da5935ae728d30b442` |
+| `jaspar_rest/search_1.json`, `search_2.json` | hand-written REST search pages | `55a3351002d3676882a6eb2212da734f5beb0ada69b647aefb21947e3300392d`, `65a64abd6e0937c617b748b5f5af54c00b9249b6464d146d323f2dac00841d12` |
+
+Algorithms and formulas, from published descriptions only:
+
+- Log-odds scoring `log2(p / background)` with pseudocounts spread by the background: the
+  standard position-weight-matrix construction (Stormo et al. 1982, *Nucleic Acids Res.* 10, 2997;
+  Wasserman and Sandelin 2004, *Nat. Rev. Genet.* 5, 276). The pseudocount convention (a total per
+  position shared by the background) is this library's, stated in `PFM#to_pwm`.
+- Score distribution by dynamic programming over positions with scores rounded to a step
+  (as in the exact methods of Staden 1989 and Touzet and Varré 2007); thresholds from the tail
+  probabilities (false positive and false negative rates). The worked examples in the specs are
+  computed by hand with binary fractions.
+- Information content: Schneider et al. (1986), *J. Mol. Biol.* 188, 415, as the relative entropy
+  to the background (no small-sample correction).
+- The degenerate consensus rule (all letters at or above a frequency) is **this library's own** and
+  is not Cavener's (1987) or any program's; it is documented in `PFM#degenerate_consensus`.
+
 ## Procedure for each future import
 
 ## EBI Dbfetch and TogoWS recorded responses

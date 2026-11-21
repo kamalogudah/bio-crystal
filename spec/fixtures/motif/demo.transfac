@@ -1,0 +1,26 @@
+AC  M99001
+XX
+ID  V$DEMO_01
+XX
+DT  01.01.2026
+BF  T99001; DemoFactor; Species: demo.
+BF  T99002; OtherFactor; Species: demo.
+XX
+P0      A      C      G      T
+01      7      1      1      1      A
+02      0     10      0      0      C
+03      0      0      9      1      G
+04      5      0      0      5      N
+XX
+CC  hand-written for the specs
+XX
+//
+AC  M99002
+XX
+ID  V$SHORT_01
+XX
+P0      A      C      G      T
+01      3      0      1      0      A
+02      0      4      0      0      C
+XX
+//

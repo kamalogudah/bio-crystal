@@ -1,0 +1,16 @@
+AlignACE 4.0 (hand-written for the specs)
+Input Sequence: demo.fa
+Parameters: expect 10 motifs
+
+Motif 1
+ACGA	1	+	3
+ACGT	2	+	10
+ACGA	3	-	7
+CCGA	4	+	1
+MAP Score: 8.25
+*********************
+
+Motif 2
+TT	1	+	0
+TA	2	-	4
+MAP Score: 1.5

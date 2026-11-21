@@ -254,6 +254,22 @@ instead of changing it. Differences to expect: a saturated or unmatched pair rai
 support is a percentage (0–100) and clades are rooted unless `rooted: false`, rerooting moves
 support with its branch, and `prune` joins branches by summing lengths (unknown if either is).
 
+### Motifs
+
+Motif models, scanning, and motif formats are in `Bio::Motif` (`require "bio-crystal"`; XMS needs
+`require "bio-crystal/bio/motif/xms"` and the JASPAR REST client
+`require "bio-crystal/bio/motif/jaspar_rest"`). BioRuby has no PSSM scanner, so the equivalents are
+Biopython's `Bio.motifs`: `motif.counts` is `Bio::Motif::PFM`, `counts.normalize(pseudocounts=...)`
+and `.log_odds()` become `PFM#to_pwm` and `#to_pssm`, `pssm.search(seq, threshold=...)` becomes
+`PSSM#scan`, and `pssm.distribution().threshold_fpr()` becomes `PSSM#threshold_fpr`. Differences to
+expect: a `Float64` pseudocount is the **total** for a position, shared out by the background
+(a tool that adds the amount to every letter needs `n_letters` times as much here); hits are `Bio::Motif::Hit` with a zero-based `Bio::Span`
+(never negative positions: the strand is `Hit#strand`, and a reverse hit's span is on the forward
+coordinates of the sequence); windows with ambiguity codes are skipped unless you pass an
+`Ambiguity`; a threshold no site can reach is `Infinity`; `degenerate_consensus` uses a documented
+frequency cutoff rather than Cavener's rule; counts are `Float64`. `Bio::Meme::Motif` (MEME reports)
+is unchanged; `Bio::Motif::MEME.read` returns the same motifs as PFMs.
+
 ### Alignments
 
 `Bio::Alignment` is immutable (returning a new alignment for `remove_all_gaps`,

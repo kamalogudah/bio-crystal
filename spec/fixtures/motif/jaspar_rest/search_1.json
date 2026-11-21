@@ -1,0 +1,3 @@
+{"count": 3, "next": "https://jaspar.test/api/v1/matrix/?search=demo&page=2&format=json", "previous": null,
+ "results": [{"matrix_id": "DEMO0001.1", "name": "Demo", "collection": "CORE", "base_id": "DEMO0001", "version": 1},
+             {"matrix_id": "DEMO0002.1", "name": "Second", "collection": "CORE", "base_id": "DEMO0002", "version": "1"}]}

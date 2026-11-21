@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<motifset>
+  <motif>
+    <name>Demo</name>
+    <weightmatrix alphabet="DNA" columns="2">
+      <column pos="0">
+        <weight symbol="adenine">0.75</weight>
+        <weight symbol="cytosine">0.0</weight>
+        <weight symbol="guanine">0.25</weight>
+        <weight symbol="thymine">0.0</weight>
+      </column>
+      <column pos="1">
+        <weight symbol="adenine">0.0</weight>
+        <weight symbol="cytosine">1.0</weight>
+        <weight symbol="guanine">0.0</weight>
+        <weight symbol="thymine">0.0</weight>
+      </column>
+    </weightmatrix>
+  </motif>
+  <motif>
+    <name>Other</name>
+    <weightmatrix alphabet="DNA" columns="1">
+      <column pos="0">
+        <weight symbol="thymine">1.0</weight>
+      </column>
+    </weightmatrix>
+  </motif>
+</motifset>

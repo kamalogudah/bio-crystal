@@ -50,6 +50,25 @@ private SELECTIVE_PROGRAMS = {
     Bio::Phylo::NeXML.read(Bio::Phylo::NeXML.write(tree))
     Bio::Phylo::CDAO.read(Bio::Phylo::CDAO.write(tree))
     CRYSTAL
+  "bio-crystal/bio/motif" => <<-CRYSTAL,
+    pfm = Bio::Motif::PFM.from_sites(["ACG", "ACG", "AGT", "CCT"])
+    pssm = pfm.to_pssm(1.0, Bio::Motif::Background.gc(0.4))
+    pssm.scan("TTACGTT", pssm.threshold_fpr(0.05)).map(&.span)
+    pssm.threshold_balanced
+    pfm.degenerate_consensus
+    Bio::Motif::JASPAR.read(Bio::Motif::JASPAR.to_s([pfm]))
+    Bio::Motif::TRANSFAC.read(Bio::Motif::TRANSFAC.to_s([pfm]))
+    Bio::Motif::MEME.read(Bio::Motif::MEME.to_s([pfm]))
+    Bio::Motif::ClusterBuster.read(Bio::Motif::ClusterBuster.to_s([pfm]))
+    Bio::Motif::AlignACE.read("Motif 1\nACG\n")
+    CRYSTAL
+  "bio-crystal/bio/motif/xms" => <<-CRYSTAL,
+    Bio::Motif::XMS.read(Bio::Motif::XMS.to_s([Bio::Motif::PFM.from_sites(["ACG"])]))
+    CRYSTAL
+  "bio-crystal/bio/motif/jaspar_rest" => <<-CRYSTAL,
+    Bio::Motif::JasparREST.parse_matrix(%({"pfm":{"A":[1],"C":[0],"G":[0],"T":[0]}}))
+    Bio::Motif::JasparREST.new.base_url
+    CRYSTAL
   "bio-crystal/bio/data/codon_table" => <<-CRYSTAL,
     standard = Bio::CodonTable[1]
     standard.translate("ATG")

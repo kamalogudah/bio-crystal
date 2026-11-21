@@ -86,6 +86,7 @@ require "./bio/remote_sequence"
 module Bio
   VERSION = "0.1.0"
 end
+
 require "./bio/gene_model"
 require "./bio/gene_model/gtf_like"
 require "./bio/gene_model/gff3"
@@ -100,3 +101,4 @@ require "./bio/db/gff3/writer"
 require "./bio/blast_gff3"
 require "./bio/structure"
 require "./bio/phylo"
+require "./bio/motif"

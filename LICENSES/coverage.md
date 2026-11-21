@@ -220,6 +220,45 @@ Nexus `TREES` blocks, `rootedge` in NeXML, annotations beyond name, length, supp
 in the XML formats (`color`, `events`, `sequence`, properties, the `phylogeny` name), CDAO as an
 exchange format, networks, and a polar or unrooted-layout drawing.
 
+## Motif models, PSSM scanning, and motif formats (issue #49)
+
+Acceptance criteria and where each is checked. No upstream source, test, or fixture was imported
+(see [`provenance.md`](provenance.md#motif-models-pssm-scanning-and-motif-formats-issue-49)).
+Specs live in `spec/bio/motif/`; fixtures in `spec/fixtures/motif/`.
+
+| Criterion | Crystal coverage | Status |
+| --- | --- | --- |
+| Score and threshold calculations match worked examples | [`pssm_spec.cr`](../spec/bio/motif/pssm_spec.cr): site scores worked by hand (`2 log2 3 + 1`, with a pseudocount `2 log2 2.6 + log2 1.8`, a non-uniform background), mean and standard deviation in closed form, and a two-position matrix whose scores are the whole numbers 1, 0, -1, -1 so that both score distributions are binary fractions (`1/16, 3/16, 8/16, 12/16, 1` for the background and `4/16, 8/16, 13/16, 15/16, 1` for the motif): `threshold_fpr`, `threshold_fnr`, and `threshold_balanced` are checked at every step and at the limits (`Infinity` when even the best site is too likely). [`pfm_spec.cr`](../spec/bio/motif/pfm_spec.cr): pseudocounts and information content by hand. | covered by hand arithmetic. **No value was compared with Biopython, MOODS, FIMO, or JASPAR output** (none installed, none fetched), so "matches published output" is not claimed |
+| Reverse-strand coordinates are tested | [`scan_spec.cr`](../spec/bio/motif/scan_spec.cr): a forward and a reverse hit with their zero-based spans, one-based coordinates, the text of the sequence at the span, and the reverse-complemented site; reverse hits agree with forward hits on the reverse-complemented sequence for every window (`start`, score, site); the reverse table equals the forward scan with the reverse-complemented matrix; palindromes give two hits at one span; hit order; the first, last, and only window; sequences shorter than the motif. | covered |
+| Ambiguous symbols are tested | `scan_spec.cr`: `N`, `R`, `Y`, `B`, `-`, and non-alphabet letters skipped by default; `Min`, `Max`, and `Mean` scores of a code worked by hand; the complement of a code on the reverse strand; `U` and lower case; protein codes `X` and `B`; `NaN` for a window that cannot be scored. | covered |
+| Per-format read/write capability and fixture licensing are documented | the table below, and [`provenance.md`](provenance.md#motif-models-pssm-scanning-and-motif-formats-issue-49): every fixture is original, so no third-party license applies. | covered; **format layouts are from memory and unchecked against the tools** (see provenance) |
+| Core stays free of runtime dependencies; network specs tagged and offline by default | `shard.yml` is unchanged. `bio-crystal/bio/motif` needs only the standard library and existing core files; XMS (libxml2) and the JASPAR REST client (`HTTP::Client`, `JSON`) are opt-in, with `selective_require_spec.cr` compiling each path alone. The REST specs use a `Fetcher` serving hand-written responses; the one live example uses `network_it` and is pending unless `BIO_NETWORK=1`. | covered; the live example has never been run |
+
+Per-format capability:
+
+| Format | Read | Write | Spec | Notes |
+| --- | --- | --- | --- | --- |
+| JASPAR (lettered `A [ ... ]` and headerless four-row) | yes | lettered layout | `formats_spec.cr` | id and name only; the sites layout is not supported |
+| TRANSFAC `matrix.dat` entries | yes | yes | `formats_spec.cr` | `AC`, `ID`, and other two-letter codes kept as attributes; no TRANSFAC data was read |
+| MEME minimal motif format and MEME reports (`Bio::Meme::MotifFile`) | yes | yes (minimal) | `formats_spec.cr`, `meme_spec.cr` | MAST hit lists are read by `Bio::Meme::Mast` (existing); custom alphabets not read |
+| AlignACE | sites into a PFM | no | `formats_spec.cr` | layout from memory; hand-written fixture only |
+| Cluster-Buster | yes | yes | `formats_spec.cr` | ACGT only |
+| XMS (`bio-crystal/bio/motif/xms`) | yes | yes | `xms_spec.cr` | DNA only; libxml2; element names from memory |
+| JASPAR REST (`bio-crystal/bio/motif/jaspar_rest`) | `matrix`, `search` | n/a | `jaspar_rest_spec.cr` | recorded-style responses are hand-written; live check tagged `network`, not run |
+
+Applicable upstream test disposition (**deferred**): as for the structure and phylogeny work, the
+upstream repositories were not pinned and their test directories were not read, so nothing here is
+claimed from them. Candidates, by name only: Biopython's `Tests/test_motifs.py` and its `Tests/motifs/`
+files, and BioPerl's `t/Matrix/` (`InstanceSite`, `ProtMatrix`, `SimpleMatrix`). Each needs a status
+(`passed`, `adapted`, `unsupported`, `deferred`) and a reason once pinned. BioJava tests are not
+consulted, as BioJava source must not be copied or translated.
+
+Not implemented, recorded rather than hidden: the JASPAR sites layout and other JASPAR fields in
+text files (the REST client reads collection, species, class, family, UniProt IDs), the Patser
+threshold, p-values for hits, motif comparison and clustering, de novo discovery, a MAST/FIMO/TOMTOM
+runner, and non-ACGT reverse strands. A hit's `-Infinity` and `NaN` scores are documented, not
+hidden.
+
 ## Module coverage summary (Phase 1–6)
 
 This table is the audit entry point. `Crystal examples` is the number of

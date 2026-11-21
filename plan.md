@@ -50,6 +50,31 @@ Every parser is fixture-backed and runs without the programs installed; runners 
 alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
 Deferred: HMMER 3 text reports and remote BLAST through the reporter.
 
+# Phase 14: motif models, PSSM scanning, and motif formats (issue #49, §5 Tier 2)
+
+`Bio::Motif` has `PFM` (counts, from sites or an alignment, consensus, degenerate IUPAC consensus,
+information content, reverse complement), `Background` (uniform, GC, from a sequence), `PWM`, and
+`PSSM` (log-odds, pseudocounts as a total per position shared by the background). `PSSM` scores sites,
+scans one or both strands into `Hit`s (zero-based `Bio::Span` with strand, reverse hits scored on the
+reverse complement and reported on the sequence's own coordinates), applies an `Ambiguity` policy
+(skip, min, max, mean) to IUPAC codes, and takes thresholds from the exact score distribution
+(`threshold_fpr`, `threshold_fnr`, `threshold_balanced`, `relative_score`). Formats: JASPAR, TRANSFAC,
+MEME minimal (through the existing `Bio::Meme::MotifFile`), AlignACE (read), Cluster-Buster in core;
+XMS (`bio-crystal/bio/motif/xms`, libxml2) and a JASPAR REST client (`bio-crystal/bio/motif/jaspar_rest`,
+HTTP) opt-in. No upstream material was imported (`LICENSES/provenance.md`); no optimization was made
+or measured, so `optimization.md` is unchanged.
+
+Open items, recorded rather than hidden:
+
+- The upstream test inventory has not been taken (no commit pinned); see the deferred row in
+  `LICENSES/coverage.md`.
+- Worked examples are hand arithmetic (including binary-fraction distributions); nothing was compared
+  with Biopython, MOODS, FIMO, or JASPAR output.
+- Every format layout, and the JASPAR REST field names, were written from memory and checked only
+  against hand-written fixtures; the live REST example has never been run.
+- Not done: JASPAR sites layout, Patser threshold, hit p-values, motif comparison, a MAST/FIMO
+  runner, non-ACGT reverse strands.
+
 # Phase 13: phylogenetic construction, consensus, formats, and drawing (issue #48, §5 Tier 2)
 
 `Bio::Phylo` works over the immutable v1 `Bio::Tree`. Distances: `IdentityDistance`, `JukesCantor`,
