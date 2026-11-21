@@ -240,6 +240,22 @@ private SELECTIVE_PROGRAMS = {
     Bio::Blast::XMLReader.new(IO::Memory.new("<BlastOutput></BlastOutput>")).to_a
     Bio::Blast.reports("<BlastOutput></BlastOutput>").size
     CRYSTAL
+  "bio-crystal/bio/search_io" => <<-CRYSTAL,
+    result = Bio::SearchIO.parse("psLayout version 3\n\nmatch\n------\n", Bio::SearchIO::Format::BlatPsl)
+    Bio::SearchIO.detect("# hmmsearch :: x\n# HMMER 3.4\n")
+    Bio::SearchIO::HMMER3.parse_tblout("")
+    Bio::SearchIO::Exonerate.parse("vulgar: a 0 5 + t 0 5 + 5 M 5 5\n").first.hsps.first.fragments.first.query_span
+    Bio::SearchIO::HHsuite.parse("Query q\n").first.id
+    Bio::SearchIO.parse("qx\ttx\t100.0\t60\t0\t0\t11\t70\t101\t160\t3e-27\t111\n").first.hsps.first.query_span
+    CRYSTAL
+  "bio-crystal/bio/search_io/xml" => <<-CRYSTAL,
+    Bio::SearchIO.parse("<BlastXML2><BlastOutput2/></BlastXML2>", Bio::SearchIO::Format::BlastXML2) rescue nil
+    Bio::SearchIO.parse("<protein-matches/>").size
+    CRYSTAL
+  "bio-crystal/bio/ncbi/qblast" => <<-CRYSTAL,
+    Bio::NCBI::QBlast.new(email: "me@example.org").rate_limiter
+    Bio::NCBI::QBlast::PROGRAMS
+    CRYSTAL
   "bio-crystal/bio/paml" => <<-CRYSTAL,
     Bio::PAML::Control.new(seqfile: "codons.phy", NSsites: [0, 3]).to_s
     Bio::PAML::Codeml::Report.new("").models.first.lnl rescue nil
@@ -506,6 +522,22 @@ describe "selective requires" do
         env: {"CRYSTAL_PATH" => "#{src}#{Process::PATH_DELIMITER}#{default_path}"}, output: output, error: error)
       fail "program failed:\n#{error}" unless status.success?
       output.to_s.should eq(%(false false No reader for BLAST XML; require "bio-crystal/bio/blast/xml"))
+    end
+  end
+
+  it "keeps the SearchIO XML layouts out of bio-crystal" do
+    default_path = `#{crystal} env CRYSTAL_PATH`.strip
+    File.tempfile("selective", ".cr") do |file|
+      file.puts %(require "bio-crystal")
+      file.puts %(print {{ Bio::SearchIO.has_constant?("XMLFormats") }}, ' ')
+      file.puts %(begin; Bio::SearchIO.parse("<BlastXML2><BlastOutput2/></BlastXML2>"); rescue ex : ArgumentError; print ex.message; end)
+      file.flush
+      output = IO::Memory.new
+      error = IO::Memory.new
+      status = Process.run(crystal, ["run", "--no-color", file.path],
+        env: {"CRYSTAL_PATH" => "#{src}#{Process::PATH_DELIMITER}#{default_path}"}, output: output, error: error)
+      fail "program failed:\n#{error}" unless status.success?
+      output.to_s.should eq(%(false No reader for BLAST XML2; require "bio-crystal/bio/search_io/xml"))
     end
   end
 

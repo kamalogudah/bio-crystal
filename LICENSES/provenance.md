@@ -1,5 +1,38 @@
 # Upstream provenance and import procedure
 
+## Unified SearchIO results and HMMER 3 (issue #43)
+
+`src/bio/search_io.cr`, `src/bio/search_io/`, `src/bio/ncbi/qblast.cr`, and
+their specs under `spec/bio/search_io/` and `spec/bio/ncbi/qblast_spec.cr`
+are independently written. **No upstream source, test, or fixture was
+imported, read, or translated** for this work, so there is no upstream
+artifact to pin or checksum and no manifest row is added. No BioJava source
+was copied or translated. The class design (query result, hit, HSP, fragment)
+follows the layering BioPerl and Biopython's SearchIO document publicly; the
+code is not derived from either.
+
+Every fixture is original, invented, and written to the layout the program's
+documentation describes:
+
+| Directory | Contents and how it was made |
+| --- | --- |
+| `spec/fixtures/search_io/cross/` | One 60-base match of an invented query to an invented target, in BLAST tabular, XML, and XML2, PSL, FASTA `-m 10`, and Exonerate, on the same and on opposite strands. Written by `spec/fixtures/search_io/generate_cross.py`. |
+| `spec/fixtures/search_io/hmmer3/` | `hmmsearch` and `hmmscan` text reports, and `--tblout` and `--domtblout` tables, for an invented 80-position model and invented sequences. Written by `generate_hmmer3.py` in HMMER 3.4's layout; the programs were not run. |
+| `spec/fixtures/search_io/exonerate/` | `vulgar:` and `cigar:` records with `C4 Alignment:` headers, written by hand. |
+| `spec/fixtures/search_io/hhsuite/` | One `.hhr` file of invented sequences, written by hand to hhsearch 3.3's layout. |
+| `spec/fixtures/search_io/interproscan/` | Two invented proteins in InterProScan 5 XML, written by hand. |
+| `spec/fixtures/search_io/qblast/` | NCBI BLAST URL API pages (the `QBlastInfoBegin` blocks of Put and status responses). **Written by hand to the documented layout, except `recorded_put.html` and `recorded_status_waiting.html`, which are real NCBI pages recorded 2026-11-20 with `record.sh` (RID `G14SZU7E014`; the search stayed WAITING for 30 minutes, so no real READY page or report was captured).** The report replayed by the specs is the original BLAST+ 2.16.0 `spec/fixtures/blast/blastp.xml`. |
+
+The HMMER 3, Exonerate, HH-suite, and InterProScan layouts were written from
+the programs' public documentation and the author's knowledge of their
+output, so a field that real output prints differently from these fixtures
+would not have been caught. Recording real outputs from the installed programs
+(pinning the program version, and checksumming each file here) is the way to
+close that gap.
+
+The v1 BLAST, HMMER 2, FASTA, and BLAT fixtures used by the adapter specs are
+the ones already described below.
+
 ## SeqUtils calculations (issue #41)
 
 `src/bio/seq_utils.cr`, `spec/bio/seq_utils_spec.cr`, and

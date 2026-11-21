@@ -1,0 +1,16 @@
+#                                                                            --- full sequence --- -------------- this domain -------------   hmm coord   ali coord   env coord
+# target name        accession   tlen query name           accession   qlen   E-value  score  bias   #  of  c-Evalue  i-Evalue  score  bias  from    to  from    to  from    to  acc description of target
+#------------------- ---------- ----- -------------------- ---------- ----- --------- ------ ----- --- --- --------- --------- ------ ----- ----- ----- ----- ----- ----- ----- ---- ---------------------
+seq1                 -             90 toy                  TOY001.1      80   1.2e-10   38.1   0.4   1   1   4.5e-14   1.5e-10   37.8   0.4     1    75     5    79     4    80 0.97 first toy sequence
+seq2                 -             60 toy                  TOY001.1      80   3.4e-04   18.0   0.1   1   2      0.011      0.02    9.0   0.0     1    18     3    19     2    20 0.90 second toy sequence
+seq2                 -             60 toy                  TOY001.1      80   3.4e-04   18.0   0.1   2   2   1.0e-07     4e-04   17.7   0.1    40    53    40    55    39    56 0.95 second toy sequence
+#
+# Program:         hmmsearch
+# Version:         3.4 (Aug 2023)
+# Pipeline mode:   SEARCH
+# Query file:      toy.hmm
+# Target file:     toy.fa
+# Option settings: hmmsearch --domtblout out toy.hmm toy.fa
+# Current dir:     /tmp
+# Date:            Fri Nov 20 10:00:00 2026
+# [ok]

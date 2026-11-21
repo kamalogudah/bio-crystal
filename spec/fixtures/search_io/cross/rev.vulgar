@@ -1,0 +1,13 @@
+Command line: [exonerate -m ungapped:local q.fa t.fa]
+
+C4 Alignment:
+------------
+         Query: qx invented cross-format query
+        Target: tx invented cross-format target
+         Model: ungapped
+     Raw score: 111
+   Query range: 10 -> 70
+  Target range: 400 -> 340
+
+vulgar: qx 10 70 + tx 400 340 - 111 M 60 60
+-- completed exonerate analysis

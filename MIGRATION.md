@@ -295,8 +295,8 @@ and WU-BLAST are explicit extensions of the same model:
 `Bio::Blast::WUBlastReader` (`Format::WUBlast`, detected from the `WashU`
 version; P-values in `Hsp#pvalue` and `#sum_n`). WU-BLAST is discontinued, so
 it is parser-only and `Runner` rejects it. `Report#version_number` and
-`#version_date` split the version line. Remote searches via the reporter are
-deferred.
+`#version_date` split the version line. Remote searches are `Bio::NCBI::QBlast`
+([below](#unified-search-results-biosearchio)).
 
 ### PAML
 
@@ -332,13 +332,37 @@ tests.
 `nil`); `Hit#num` is `domain_count`; `statistical_detail` values are
 `Float64` and the top-hit summaries `TopHits` records. `append_hsp`,
 `target_def` (`"<4> ..."`), and the constant frames are not kept. HMMER 3
-output is rejected. `Bio::HMMER::Runner` replaces `Bio::HMMER.new(...).query`.
+output is read by `Bio::SearchIO::HMMER3` (below); `Bio::HMMER.reports` still
+rejects it. `Bio::HMMER::Runner` replaces `Bio::HMMER.new(...).query`.
 
 `Bio::Fasta::Report.parse` reads FASTA package `-m 10` output, one report per
 query (`1>>>` line), with `al_cons` kept apart as `Hit#consensus` (BioRuby
 appends it to the library sequence), queries without hits read as empty
 reports, and `Side#span` giving zero-based spans. `Bio::Fasta::Runner`
 replaces `Bio::Fasta.local`; the remote GenomeNet server is not supported.
+
+### Unified search results (`Bio::SearchIO`)
+
+BioRuby has a separate report class per program. `Bio::SearchIO` reads BLAST
+text, tabular, XML, and XML2, HMMER 2 and 3 (text, `--tblout`, `--domtblout`),
+FASTA `-m 10`, Exonerate `vulgar:`/`cigar:`, PSL, InterProScan XML, and
+HH-suite HHR into one model, `QueryResult` → `Hit` → `HSP` → `Fragment`
+(BioPerl's and Biopython's SearchIO design; the code is original).
+`Bio::SearchIO.parse(input)` detects the layout; `BlastAdapter`,
+`Hmmer2Adapter`, `FastaAdapter`, and `BlatAdapter` convert the v1 reports,
+which are unchanged. Every span is a zero-based half-open `Bio::Span` with a
+strand, so one alignment has the same coordinates in every layout; layouts
+differ in which side of a reverse-complement match they mark, which
+`Fragment#query_forward` normalizes. `bio-crystal/bio/search_io/xml`
+is needed for the XML layouts, as `bio-crystal/bio/blast/xml` is for v1.
+
+`Bio::NCBI::QBlast` (`bio-crystal/bio/ncbi/qblast`) replaces BioRuby's remote
+BLAST classes with NCBI's URL API on the E-utilities transport: `submit`,
+`status`, `fetch`, `wait`, and `search`, spaced and polled as NCBI asks.
+
+Not read: `nhmmer` output, `jackhmmer` rounds (only the text layout of a
+single search is read), HMMER 3's other layouts, BLAST JSON, ASN.1, and SAM
+(`-outfmt 15`, `17`, `18`), and BLAST XML2 `bl2seq` results.
 
 ### Multiple alignment programs
 
@@ -553,7 +577,8 @@ the Phase 3–6 module tables.
   component dictionaries (`PDBChemicalComponentParser`).
 - KEGG `keggtab.rb`, BRITE hierarchy (htext) files, and AAindex2 `old_matrix`;
   UniProtKB structured `CC` topics and evidence tags; a UniProtKB writer.
-- Remote BLAST through the reporter; HMMER 3 text reports.
+- BioRuby's `Bio::Blast::Remote` (GenomeNet and the legacy NCBI form
+  service): `Bio::NCBI::QBlast` talks to NCBI's current BLAST URL API instead.
 - `BufferedInputStream`.
 
 ### Replaced

@@ -1,0 +1,79 @@
+# hmmsearch :: search profile(s) against a sequence database
+# HMMER 3.4 (Aug 2023); http://hmmer.org/
+# Copyright (C) 2023 Howard Hughes Medical Institute.
+# Freely distributed under the BSD open source license.
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+# query HMM file:                  toy.hmm
+# target sequence database:        toy.fa
+# - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+Query:       toy  [M=80]
+Accession:   TOY001.1
+Description: An invented toy domain
+Scores for complete sequences (score includes all domains):
+   --- full sequence ---   --- best 1 domain ---    -#dom-
+    E-value  score  bias    E-value  score  bias    exp  N  Sequence Description
+    ------- ------ -----    ------- ------ -----   ---- --  -------- -----------
+    1.2e-10   38.1   0.4    1.5e-10   37.8   0.4    1.0   1  seq1     first toy sequence
+    3.4e-04   18.0   0.1      4e-04   17.7   0.1    2.1   2  seq2     second toy sequence
+  ------ inclusion threshold ------
+       0.05   10.2   0.0       0.07    9.9   0.0    1.2   1  seq3     weak toy sequence
+
+
+Domain annotation for each sequence (and alignments):
+>> seq1  first toy sequence
+   #    score  bias  c-Evalue  i-Evalue hmmfrom  hmm to    alifrom  ali to    envfrom  env to     acc
+ ---   ------ ----- --------- --------- ------- -------    ------- -------    ------- -------    ----
+   1 !   37.8   0.4   4.5e-14   1.5e-10       1      75 [.       5      79 ..       4      80 .] 0.97
+
+  Alignments for each domain:
+  == domain 1  score: 37.8 bits;  conditional E-value: 4.5e-14
+               EEEEEEEEEEHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHCCCCCCCCCC CS
+   toy       1 ACDEFGHIKLMNPQRSTVWYACDEFGHIKLMNPQRSTVWYACDEFGHIKLMNPQRSTVWY 60
+               ACDEFGHIKLMNPQRSTVWYACDEFGHIKL+NPQRSTVWYACDEFGHIKLMNPQRSTVWY
+  seq1       5 ACDEFGHIKLMNPQRSTVWYACDEFGHIKLSNPQRSTVWYACDEFGHIKLMNPQRSTVWY 64
+               999999999999999999999999999999788888888888888888888888888888 PP
+
+               CCCCCCCCCCCCCCC CS
+   toy      61 ACDEFGHIKLMNPQR 75
+                CDEFGHIKLMNPQR
+  seq1      65 TCDEFGHIKLMNPQR 79
+               59999999999999* PP
+
+>> seq2  second toy sequence
+   #    score  bias  c-Evalue  i-Evalue hmmfrom  hmm to    alifrom  ali to    envfrom  env to     acc
+ ---   ------ ----- --------- --------- ------- -------    ------- -------    ------- -------    ----
+   1 ?    9.0   0.0     0.011      0.02       1      18 [.       3      19 ..       2      20 .] 0.90
+   2 !   17.7   0.1   1.0e-07     4e-04      40      53 ..      40      55 ..      39      56 .. 0.95
+
+  Alignments for each domain:
+  == domain 1  score: 9.0 bits;  conditional E-value: 0.011
+   toy       1 ACDEFGHIKLMNPQRSTV 18
+               ACDEF HIKLMNPQRSTV
+  seq2       3 ACDEF-HIKLMNPQRSTV 19
+               999999999999999999 PP
+
+  == domain 2  score: 17.7 bits;  conditional E-value: 1e-07
+   toy      40 KLMNPQRS..TVWYAC 53
+               KLMNPQRS  TVWYAC
+  seq2      40 KLMNPQRSAGTVWYAC 55
+               8888888888888888 PP
+
+>> seq3  weak toy sequence
+   #    score  bias  c-Evalue  i-Evalue hmmfrom  hmm to    alifrom  ali to    envfrom  env to     acc
+ ---   ------ ----- --------- --------- ------- -------    ------- -------    ------- -------    ----
+   1 ?    9.9   0.0      0.05      0.07       2      10 .. 	      7      15 ..       6      16 .. 0.88
+
+
+Internal pipeline statistics summary:
+-------------------------------------
+Query model(s):                            1  (80 nodes)
+Target sequences:                          3  (260 residues searched)
+Passed MSV filter:                         3  (1); expected 0.1 (0.02)
+Passed bias filter:                        3  (1); expected 0.1 (0.02)
+Initial search space (Z):                  3  [actual number of targets]
+Domain search space  (domZ):               3  [number of targets reported over threshold]
+# CPU time: 0.00u 0.00s 00:00:00.00 Elapsed: 00:00:00.00
+# Mc/sec: 5.00
+//
+[ok]

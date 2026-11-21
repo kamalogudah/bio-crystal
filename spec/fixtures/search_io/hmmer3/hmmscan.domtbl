@@ -1,0 +1,14 @@
+#                                                                            --- full sequence --- -------------- this domain -------------   hmm coord   ali coord   env coord
+# target name        accession   tlen query name           accession   qlen   E-value  score  bias   #  of  c-Evalue  i-Evalue  score  bias  from    to  from    to  from    to  acc description of target
+#------------------- ---------- ----- -------------------- ---------- ----- --------- ------ ----- --- --- --------- --------- ------ ----- ----- ----- ----- ----- ----- ----- ---- ---------------------
+toy                  TOY001.1      80 seqA                 -           100   2.0e-06   25.1   0.2   1   1   8.0e-10   2.5e-06   24.9   0.2     1    20    11    30    10    31 0.96 An invented toy domain
+#
+# Program:         hmmscan
+# Version:         3.4 (Aug 2023)
+# Pipeline mode:   SCAN
+# Query file:      toy.fa
+# Target file:     toy.hmm
+# Option settings: hmmscan --domtblout out toy.hmm toy.fa
+# Current dir:     /tmp
+# Date:            Fri Nov 20 10:00:00 2026
+# [ok]

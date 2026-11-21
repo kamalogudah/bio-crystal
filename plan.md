@@ -50,6 +50,28 @@ Every parser is fixture-backed and runs without the programs installed; runners 
 alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
 Deferred: HMMER 3 text reports and remote BLAST through the reporter.
 
+# Phase 8: unified SearchIO results, HMMER 3, and remote BLAST (issue #43, §5 Tier 1)
+
+`Bio::SearchIO` is a shared `QueryResult` → `Hit` → `HSP` → `Fragment` model
+over BLAST text, tabular, XML, and XML2, HMMER 2 and 3 (text, `--tblout`,
+`--domtblout`), FASTA `-m 10`, Exonerate, PSL, InterProScan XML, and HH-suite.
+The v1 report parsers are unchanged and adapt through `BlastAdapter`,
+`Hmmer2Adapter`, `FastaAdapter`, and `BlatAdapter`. The XML layouts are in
+`bio-crystal/bio/search_io/xml`, as v1's BLAST XML reader is.
+`Bio::NCBI::QBlast` is the remote search, on the v1 transport, rate limiter,
+and clock. Nothing was imported from upstream; fixtures are original (see
+`LICENSES/provenance.md`).
+
+Open items, recorded rather than hidden:
+
+- The upstream test inventory has not been taken (no commit pinned); see the
+  deferred row in `LICENSES/coverage.md`.
+- The HMMER 3, Exonerate, HH-suite, InterProScan, and qblast fixtures are
+  hand-written to documented layouts. Re-record them from the real programs
+  and NCBI (`spec/fixtures/search_io/qblast/record.sh`) and pin the versions.
+- The live qblast example has not been run.
+- Not read: `nhmmer`, `jackhmmer` rounds, BLAST JSON/ASN.1/SAM.
+
 # Phase 7: modern alignment formats and analysis (issue #40, §5 Tier 1)
 
 The core has independent text modules for Stockholm, A2M, NEXUS, BED, MAF,

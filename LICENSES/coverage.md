@@ -2122,3 +2122,38 @@ round trips; [`maf_spec.cr`](../spec/bio/maf_spec.cr) covers MAF streaming and
 reverse-strand coordinates. HHR, Exonerate, Mauve, large-format stress cases,
 and optional binary big* integrations are deferred; the implementation scope
 is tracked in [`plan.md`](../plan.md#phase-7-modern-alignment-formats-and-analysis-issue-40-5-tier-1).
+
+## Unified SearchIO results and HMMER 3 (issue #43)
+
+Acceptance criteria and where each is checked. No upstream source, test, or
+fixture was imported (see [`provenance.md`](provenance.md#unified-searchio-results-and-hmmer-3-issue-43)).
+
+| Criterion | Crystal coverage | Status |
+| --- | --- | --- |
+| Existing v1 report parsers adapt without losing documented fields | [`adapters_spec.cr`](../spec/bio/search_io/adapters_spec.cr) compares every documented field of every report in the BLAST text/tabular/XML/WU-BLAST/bl2seq/RPS-BLAST fixtures (including BioRuby's), the HMMER 2, FASTA `-m 10`, and PSL/PSLX fixtures, against the v1 object. | covered; the BLAST check fails if an adapted field is dropped (verified by removing one) |
+| Cross-format fixtures produce comparable coordinates, scores, and fragments | [`cross_format_spec.cr`](../spec/bio/search_io/cross_format_spec.cr): one alignment in six layouts, two strand cases; spans, fragments, sequences, identity, lengths, and scores agree, and `Fragment#query_forward` makes strand marking comparable. | covered for the six layouts with a nucleotide pairwise alignment; HMMER 3, HH-suite, and InterProScan are protein/model layouts and have their own specs |
+| Remote search has recorded-response offline tests and tagged live tests | [`qblast_spec.cr`](../spec/bio/ncbi/qblast_spec.cr): replayed pages through `ReplayTransport` and a fake clock (request parameters, status states, RTOE and poll timing, timeout, retries, backoff, `Retry-After`, error pages); one example tagged `network`, pending unless `BIO_NETWORK=1`. | covered offline. Only a real Put page and a real WAITING page are recorded from NCBI (2026-11-20); the READY, FAILED, UNKNOWN pages and the report are hand-written or reused, and the live example has not completed (NCBI left the search WAITING for 30 minutes). |
+
+Per-format specs:
+
+| Layout | Spec | Notes |
+| --- | --- | --- |
+| HMMER 3 text, `--tblout`, `--domtblout` (`hmmsearch`, `hmmscan`, `phmmer` layout) | [`hmmer3_spec.cr`](../spec/bio/search_io/hmmer3_spec.cr) | Multi-block alignments, gaps in both rows, `--noali` domains, CS/RF/PP rows, inclusion thresholds, empty reports, several queries, hmmscan side swap, malformed rows. |
+| Exonerate `vulgar:`, `cigar:`, C4 header | [`exonerate_spec.cr`](../spec/bio/search_io/exonerate_spec.cr) | Introns, gaps, reverse ranges, header-only alignments, malformed lines. The text alignment display is not read. |
+| HH-suite HHR | [`hhsuite_spec.cr`](../spec/bio/search_io/hhsuite_spec.cr) | One file, one query. |
+| BLAST XML2, BLAST XML, InterProScan XML | [`xml_spec.cr`](../spec/bio/search_io/xml_spec.cr) | Frames and strands, several descriptions per hit, iterations, discontinuous locations, entities, malformed documents. |
+| Model, detection, entry points | [`model_spec.cr`](../spec/bio/search_io/model_spec.cr), [`search_io_spec.cr`](../spec/bio/search_io/search_io_spec.cr), [`selective_require_spec.cr`](../spec/selective_require_spec.cr) | Detection of every layout, gzip, pipes, one-byte reads, and the XML layouts failing with the name of the file to require when it is not required. |
+
+Upstream test inventory (**deferred**): the issue asks for the applicable
+upstream tests to be listed with a status. That needs the upstream
+repositories pinned at a commit and their test directories read, which has
+not been done, and nothing in this table is claimed from them. Until it is,
+the candidates are Biopython's `Tests/test_SearchIO_*` modules for these
+layouts and BioRuby's `test/unit/bio/appl/hmmer/` and `.../blast/` (the
+latter already in the BLAST and HMMER rows above); each needs a status
+(`passed`, `adapted`, `unsupported`, `deferred`) and a reason once pinned.
+
+Not supported, by design or yet: `nhmmer` layouts, `jackhmmer` rounds,
+BLAST JSON/ASN.1/SAM, and InterProScan JSON/TSV (outside the issue's list).
+`nhmmer` and `jackhmmer` text are detected as HMMER 3 text and then rejected
+with a `Bio::ParseError`, not read in part.
