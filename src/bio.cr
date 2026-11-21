@@ -75,6 +75,10 @@ require "./bio/db/transfac"
 require "./bio/io/flat_file_index"
 require "./bio/io/bgzf"
 require "./bio/io/offset_index"
+require "./bio/residues"
+require "./bio/packed_sequence"
+require "./bio/file_sequence"
+require "./bio/remote_sequence"
 
 # Public namespace for bio-crystal.
 module Bio

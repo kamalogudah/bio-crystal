@@ -28,6 +28,35 @@ The deliberate API differences behind these statuses, and the modules and
 subformats that are not ported, are collected in
 [`MIGRATION.md`](../MIGRATION.md).
 
+## Packed sequence storage and zero-copy views (issue #44)
+
+Acceptance criteria and where each is checked. No upstream source, test, or
+fixture was imported (see [`provenance.md`](provenance.md#packed-sequence-storage-and-zero-copy-views-issue-44)).
+
+| Criterion | Crystal coverage | Status |
+| --- | --- | --- |
+| Random access and slicing agree with ordinary sequences for ambiguity and boundary cases | [`packed_sequence_spec.cr`](../spec/bio/packed_sequence_spec.cr) and [`residues_spec.cr`](../spec/bio/residues_spec.cr) compare two-bit, four-bit, and text sources with `String#byte_slice`, `String#byte_at?`, and `Bio::Sequence::NA` for every `(start, count)` from `-size-2` to `size+2` (negative starts, a count past the end, an empty result, a start equal to and past the end, including `IndexError` cases) around the 4- and 8-residue byte boundaries, with IUPAC codes, gaps, other bytes, mixed case, N runs, and runs that cross every boundary. Reverse, complement, reverse-complement, RNA, and view-of-view chains are compared with `NA` for every window of a 22-residue sequence. [`file_sequence_spec.cr`](../spec/bio/file_sequence_spec.cr) and [`remote_sequence_spec.cr`](../spec/bio/remote_sequence_spec.cr) repeat the slice comparison across line and block boundaries. | covered |
+| Benchmarks show memory usage on chromosome-scale data and document view allocation behavior | [`bench/packed.cr`](../bench/packed.cr), results and method in [`bench/README.md`](../bench/README.md#packed-sequences), the entry in [`optimization.md`](../optimization.md), and the "Views" section of `Bio::Residues`. An example in `residues_spec.cr` asserts that making views of views allocates 0 bytes. | covered for a 250 Mbp synthetic chromosome; no real assembly was measured |
+| File and remote proxies fetch lazily and report stale or unavailable sources clearly | `file_sequence_spec.cr`: no read at construction, no file handle held, a 100-residue read allocates under 4 KB from a 200 kb file, file changed, truncated, deleted, replaced by a directory, edited with size and time kept (layout check), index stale. `remote_sequence_spec.cr`: no request at construction, one request per block, LRU eviction, unreachable service (cause kept), wrong-length answer, revised record (versioned and unversioned accession), several fibers; the NCBI fetcher runs on `Bio::NCBI::REST` through a stub transport. One live example tagged `network`, pending unless `BIO_NETWORK=1`. | covered offline; the live example has not been run |
+| Immutable view lifetime and buffer ownership rules | Written in `Bio::Residues` and [`CONTRACTS.md`](../CONTRACTS.md#packed-sequences-and-views); `PackedSequence#data` is a read-only `Slice` (spec); views are values (equality, hash, struct flattening specs). | covered |
+
+Applicable upstream test disposition (**deferred**): the issue asks for the
+applicable upstream tests to be listed with a status. That needs the upstream
+repositories pinned at a commit and their test directories read, which has
+not been done, and nothing in this table is claimed from them. The
+candidates are Biopython's `Tests/test_seq.py` and `Tests/test_SeqIO_TwoBitIO.py`
+(slicing and `.2bit` ambiguity and masking cases) and BioRuby's
+`test/unit/bio/sequence/test_na.rb` (the latter's reverse-complement cases
+are already in the NA row above); each needs a status (`passed`, `adapted`,
+`unsupported`, `deferred`) and a reason once pinned. BioJava tests are not
+consulted, as BioJava source must not be copied or translated.
+
+Not implemented, recorded rather than hidden: the UCSC `.2bit` file format
+(reading or writing; the storage is in memory), protein packing, memory-mapped
+sources, and amino-acid views. `FileSequence` needs a plain, uniformly wrapped
+FASTA file; BGZF-compressed FASTA (`.fa.gz` with a `.gzi`) is refused, and so
+are records whose lines are not all one width.
+
 ## Module coverage summary (Phase 1–6)
 
 This table is the audit entry point. `Crystal examples` is the number of

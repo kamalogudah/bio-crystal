@@ -122,6 +122,21 @@ supplies `subseq`, `window_search`, `splice`, `size`, and `to_s` to both
 residue types. As in BioRuby, `complement` is the reverse complement;
 `reverse_complement`, `forward_complement`, and `reverse` are also provided.
 
+### Packed sequences and views (`Bio::Residues`)
+
+BioRuby has no equivalent: its `Bio::Sequence::NA` is a `String` subclass, so
+every sequence is a byte per residue and every slice a copy. Here
+`Bio::PackedSequence` holds nucleotides in two or four bits (lossless: case,
+`N` runs, IUPAC codes, and gaps come back exactly), `Bio::FileSequence` reads a
+FASTA file on demand (`.fai` or `OffsetIndex`), and `Bio::RemoteSequence`
+fetches blocks through a `Fetcher` (NCBI EFetch on the v1 client with
+`require "bio-crystal/bio/remote_sequence/ncbi"`). Slices and the
+`reverse`, `forward_complement`, `reverse_complement`, `rna`, and `dna` views
+are zero-allocation structs; `#to_s` and `#to_na` copy out. Unlike BioRuby's
+`NA#complement`, which is the reverse complement, a view has no bare
+`complement`. Sizes are `Int64`. See `CONTRACTS.md` for lifetime and
+ownership rules.
+
 ### Sequence output formats and adapters
 
 Formatters are registered explicitly and selected by symbol/string

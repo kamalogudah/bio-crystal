@@ -19,6 +19,43 @@ builds back to back, and only differences much larger than that are claimed. Thr
 benchmarks of the parsers are in [`bench/README.md`](bench/README.md); this file is for
 targeted fixes.
 
+## 2026-11-21: packed sequences, one quarter of a String's memory, and 3–4× faster random access with a run index
+
+**Problem.** A chromosome as a `String` costs a byte per residue: a 250 Mbp chromosome is
+238 MiB of residues and 283 MiB peak RSS, and every partial slice copies. Soft-masking and
+`N` runs make a plain two-bit array insufficient (case and non-ACGT bytes would be lost).
+
+**Found by.** `bench/packed.cr` on a 250 Mbp synthetic chromosome (issue #44).
+
+**Change.**
+
+- `Bio::PackedSequence` (`src/bio/packed_sequence.cr`) keeps two bits per residue, plus
+  sorted run lists for non-ACGT bytes (two-bit only) and for lower case, so the round trip is
+  lossless. A four-bit encoding keeps IUPAC codes and `-` with no exception list.
+- Windows, reversal, complement, and RNA/DNA are `Residues::View` structs over the source
+  (`src/bio/residues.cr`): no heap allocation, flattened when composed.
+- Random access first did two binary searches over the run lists (2,770 and 4,471 runs): a
+  chain of dependent cache misses per residue. A bucket index (one `Int32` per 4,096
+  residues, 0.4% of the residue data) now narrows each search to the runs of one bucket,
+  and the search steps without data-dependent branches.
+
+**Measurements.** 250 Mbp synthetic chromosome, whole-process peak RSS, run alone:
+
+| | `String` | two-bit | four-bit |
+| --- | --- | --- | --- |
+| Residue data | 238.4 MiB | 60.2 MiB | 119.5 MiB |
+| Peak RSS | 283.1 MiB | 86.3 MiB | 146.1 MiB |
+
+Two-bit random `byte_at` (1,000,000 random positions), before and after the run index and
+branchless search: 257 and 323 ns (two runs, binary search); 320, 410, and 390 ns (branchless
+search alone); 110, 82, 83, and 79 ns (with the index). Without any runs it is 12 ns in cache
+and 32–35 ns over 12.5 MiB. The `String` is 16 ns. The first, concurrent benchmark launch was
+discarded (two copies ran at once).
+
+**Verification.** All three encodings and the `String` give the same FNV-1a checksum over the
+250 M residues; `spec/bio/packed_sequence_spec.cr` compares every position and random windows
+of a sequence with runs on and around every bucket boundary against `String`.
+
 ## 2026-10-15: Newick trees, about 35% less memory per node and 2–3× faster parsing
 
 **Problem.** Parsing a Newick tree took about 540 bytes of heap per node, whatever the tree's

@@ -451,6 +451,35 @@ private SELECTIVE_PROGRAMS = {
     Bio::FlatFileIndex.scan(IO::Memory.new(">a\nAC\n"), "FASTA") { |entry, offset, length| {entry.entry_id, offset, length} }
     Bio::FlatFileIndex.open("idx") { |index| index["x"]?.try(&.entry_id) } rescue nil
     CRYSTAL
+  "bio-crystal/bio/residues" => <<-CRYSTAL,
+    text = Bio::Residues::Text.new("ACGTNacgt")
+    text[2, 5].reverse_complement.rna.to_s
+    text.to_na.seq + text[1..3].to_sequence.seq
+    CRYSTAL
+  "bio-crystal/bio/packed_sequence" => <<-CRYSTAL,
+    packed = Bio::PackedSequence.new("ACGTNNacgt", Bio::PackedSequence::Encoding::TwoBit)
+    packed[2, 5].reverse_complement.to_s + packed.byte_at(3).to_s
+    Bio::PackedSequence::Builder.new(capacity: 10).<<("ACGT").build.size
+    CRYSTAL
+  "bio-crystal/bio/file_sequence" => <<-CRYSTAL,
+    Bio::FileSequence.fai("genome.fa", "chr1")[0, 10].to_s
+    Bio::FileSequence.new("genome.fa", offset: 6_i64, size: 10_i64, line_bases: 60, line_width: 61)
+    CRYSTAL
+  "bio-crystal/bio/remote_sequence" => <<-CRYSTAL,
+    class Fetch < Bio::RemoteSequence::Fetcher
+      def origin : String
+        "x"
+      end
+
+      def fetch(start : Int64, count : Int32) : Bytes
+        Bytes.new(count)
+      end
+    end
+    Bio::RemoteSequence.new(Fetch.new, size: 10_i64)[2, 3].to_s
+    CRYSTAL
+  "bio-crystal/bio/remote_sequence/ncbi" => <<-CRYSTAL,
+    Bio::RemoteSequence.ncbi(Bio::NCBI::REST.new, "NC_000001.11", size: 100)[0, 10].to_s
+    CRYSTAL
   "bio-crystal/bio/db/tagged" => <<-CRYSTAL,
     class Demo < Bio::EMBLDB
       def initialize(text : String)

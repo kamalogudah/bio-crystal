@@ -158,6 +158,51 @@ half the bytes are the `ORIGIN` sequence and a third the feature table.
 The bio-crystal GenBank results are in the [comparison](#comparison-with-bioruby-and-biopython)
 below.
 
+## Packed sequences
+
+```sh
+bench/packed.sh bench/results/<date>-<os>-<arch>-packed.txt [MBP]
+```
+
+Builds [`packed.cr`](packed.cr) with `--release` and runs each mode in its own process
+on one synthetic chromosome of 250 Mbp (chr1 is 249 Mbp): `string` (a `String`),
+`packed2` and `packed4` (`Bio::PackedSequence`, built chunk by chunk with
+`Builder`, never as one `String`), `file` (`Bio::FileSequence` over a 60-column FASTA
+file, generated into git-ignored `bench/data/`), and `views` (allocation). The chromosome
+is deterministic (xorshift64\*, seed 7): a 10 kb gap, then segments of 200–20,000
+residues that are unique (upper-case ACGT, one R or Y per 100,000), repeats
+(lower-case), or gaps (`N`, twice as long), with probabilities 70/25/5%. It has 2,770
+runs of non-ACGT bytes and 4,471 runs of lower case. Every mode prints the same FNV-1a
+checksum of all 250 M residues (`5be55cf92e339897`), so the modes agree at this scale.
+
+Raw output: [`results/2026-11-21-linux-x86_64-packed.txt`](results/2026-11-21-linux-x86_64-packed.txt).
+Same machine and build as above (i5-8365U, Crystal 1.21.1, `--release`); single runs,
+timings vary about ±30%.
+
+| Mode | Residue data | Peak RSS | Random `byte_at` | 1 kb slice + `to_s` | Full scan |
+| --- | --- | --- | --- | --- | --- |
+| `String` | 238.4 MiB | 283.1 MiB | 16 ns | 6.1 µs (copy) | n/a |
+| `PackedSequence`, two-bit | 60.2 MiB (62.5 MB data + runs) | 86.3 MiB | 79 ns | 2.0 µs | 0.83 s (301 Mres/s) |
+| `PackedSequence`, four-bit | 119.5 MiB | 146.1 MiB | 60 ns | 3.5 µs | 1.07 s (234 Mres/s) |
+| `FileSequence` | 0 held; 242 MiB file | 30.8 MiB | 201 µs (one 64 KiB block read per random position) | 13 µs | n/a |
+
+Peak RSS includes about 9.5 MiB at start-up, and for the packed modes the 1 MiB chunks and
+the benchmark's 1,000,000 positions. The two-bit build ran at 57 Mresidues/s (4.4 s for
+250 Mbp). The packed rows never hold the chromosome as a `String`.
+
+Two-bit is 25% of the `String` (the bound is 25%, plus 0.1% for runs and the run index);
+four-bit is 50%. Two-bit memory grows with the number of non-ACGT *runs*, 17 bytes each: a
+sequence that alternates `ACGT` with `N` is larger than a `String`.
+
+### View allocation
+
+`views` makes 10,000,000 chains `packed[a, n].reverse_complement[7, 20_000].rna[3, 1_000]`:
+**0 bytes** allocated, 21.8 ns per chain (a view is a `struct`, and a view of a view is a
+new struct on the same source). A 50,000-residue `String#byte_slice` allocates 50,016 bytes
+and took 6.5 µs; materialising the same window of a packed view with `#to_s` allocates the
+same 50,016 bytes and took 45 µs (decoding 50,000 residues, about 1.1 Gresidues/s). Making
+a view never copies residues; reading one decodes only what is read.
+
 ## Baselines
 
 [`bioruby.rb`](bioruby.rb) and [`biopython.py`](biopython.py) do the work of each bio-crystal

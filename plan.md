@@ -50,6 +50,28 @@ Every parser is fixture-backed and runs without the programs installed; runners 
 alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
 Deferred: HMMER 3 text reports and remote BLAST through the reporter.
 
+# Phase 9: packed sequence storage and zero-copy views (issue #44, §5.1 Tier 1)
+
+`Bio::Residues` is the read-only random-access interface to nucleotide
+residues that need not be a `String`: `Bio::PackedSequence` (two- or four-bit,
+lossless, with run lists for non-ACGT bytes and soft-masking),
+`Bio::FileSequence` (lazy reads from a FASTA file by `.fai` or `OffsetIndex`),
+`Bio::RemoteSequence` (lazy blocks through a `Fetcher`; the NCBI one is on
+`Bio::NCBI::REST` in `bio-crystal/bio/remote_sequence/ncbi`), and
+`Residues::Text`. Windows, reversals, complements, and RNA/DNA rewrites are
+`Residues::View` structs that flatten and allocate nothing. Ownership and
+lifetime rules are in `CONTRACTS.md`; numbers in `bench/README.md` and
+`optimization.md`. Nothing was imported from upstream (see
+`LICENSES/provenance.md`).
+
+Open items, recorded rather than hidden:
+
+- The upstream test inventory has not been taken (no commit pinned); see the
+  deferred row in `LICENSES/coverage.md`.
+- Not done: UCSC `.2bit` files, BGZF FASTA sources, protein packing,
+  memory-mapped sources, mapping `Feature` locations through views.
+- The live NCBI example has not been run.
+
 # Phase 8: unified SearchIO results, HMMER 3, and remote BLAST (issue #43, §5 Tier 1)
 
 `Bio::SearchIO` is a shared `QueryResult` → `Hit` → `HSP` → `Fragment` model
