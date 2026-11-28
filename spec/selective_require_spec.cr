@@ -27,10 +27,26 @@ private SELECTIVE_PROGRAMS = {
     Bio::Structure::SASA.compute(s.atoms)
     Bio::Structure::PolypeptideBuilder.new.build(s)
     Bio::Structure::DSSP.parse("")
+    Bio::Structure::Contacts.within(s.atoms, 4.0)
+    Bio::Structure::Chemistry.bonds(s.atoms)
+    Bio::Structure::Chemistry.entities(s[0])
+    Bio::Structure::SeqresAlignment.align(%w[GLY], s[0]["A"].residues)
+    Bio::Structure::CCD.parse("")
+    Bio::Structure::SIFTS.parse_chain_ranges("")
+    Bio::Structure::BasePairs.find(s[0])
+    Bio::Structure::Density::Map.new([0_f32], {1, 1, 1}, {0, 0, 0}, {1, 1, 1}, Bio::Structure::Cell.new(10.0, 10.0, 10.0)).stats
+    Bio::Structure::EMDB.check_id("2500")
+    Bio::Structure::PDBe.check_id("1UBQ")
+    Bio::Structure::MirrorLayout.new("pdb").path("1UBQ")
+    Bio::Structure::Obsolete.parse("")
     CRYSTAL
   "bio-crystal/bio/structure/remote" => <<-CRYSTAL,
     Bio::Structure::PDBList.new("pdb").url("1CRN")
     Bio::Structure::AlphaFold.check_accession("P69905")
+    Bio::Structure::CCD::Cache.new("ccd").url("ATP")
+    Bio::Structure::PDBeClient.new.summary_url("1UBQ")
+    Bio::Structure::EMDBClient.new.entry_url("2500")
+    Bio::Structure::PDBMirror.new("pdb").url("1UBQ")
     CRYSTAL
   "bio-crystal/bio/phylo" => <<-CRYSTAL,
     aln = Bio::Alignment.new({"a" => "ACGTAC", "b" => "ACGTAA", "c" => "ACATAA", "d" => "TCATAA"})

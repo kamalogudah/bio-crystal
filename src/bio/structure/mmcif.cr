@@ -58,6 +58,7 @@ module Bio::Structure
           atoms(a, block, s, chains_by)
         end
         s.assemblies = Assembly.from_cif(block)
+        s.seqres = seqres(block, s, chains_by)
         s.symmetry_operations = symmetry_operations(block)
         s
       end
@@ -78,6 +79,42 @@ module Bio::Structure
             f.call("_cell.angle_gamma", 90.0), b.value("_symmetry.space_group_name_H-M") || "P 1",
             b.value("_cell.Z_PDB").try(&.to_i?) || 1)
         end
+      end
+
+      # The declared polymer sequences by chain ID: `_pdbx_poly_seq_scheme`
+      # (by author strand, or label asym with `chain: :label`), else
+      # `_entity_poly_seq` expanded over the `_struct_asym` chains of each
+      # entity. A residue number repeated for microheterogeneity counts once.
+      private def self.seqres(block : CIF::DataBlock, s : Structure, chains_by : Chains) : Hash(String, Array(String))
+        result = {} of String => Array(String)
+        if t = block["pdbx_poly_seq_scheme"]?
+          seen = Set({String, String}).new
+          key = chains_by.label? || !t.has_column?("pdb_strand_id") ? "asym_id" : "pdb_strand_id"
+          t.size.times do |r|
+            chain = t.present(r, key) || next
+            seq_id = t.present(r, "seq_id") || next
+            mon = t.present(r, "mon_id") || next
+            next unless seen.add?({chain, seq_id})
+            (result[chain] ||= [] of String) << mon
+          end
+        elsif (poly = block["entity_poly_seq"]?) && (asym = block["struct_asym"]?)
+          by_entity = {} of String => Array(String)
+          seen = Set({String, String}).new
+          poly.size.times do |r|
+            e = poly.present(r, "entity_id") || next
+            next unless seen.add?({e, poly.present(r, "num") || ""})
+            (by_entity[e] ||= [] of String) << (poly.present(r, "mon_id") || "UNK")
+          end
+          labels = {} of String => String
+          s.chains.each { |c| labels[c.label_id || c.id] = c.id }
+          asym.size.times do |r|
+            seq = by_entity[asym.present(r, "entity_id") || ""]? || next
+            label = asym.present(r, "id") || next
+            id = chains_by.label? ? label : (labels[label]? || next)
+            result[id] ||= seq.dup
+          end
+        end
+        result
       end
 
       # The operations of `_space_group_symop.operation_xyz` or the older

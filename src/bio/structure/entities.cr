@@ -796,6 +796,12 @@ module Bio::Structure
     # empty if it gave none. `Symmetry.space_group` prefers these over the
     # cell's symbol.
     property symmetry_operations : Array(SymmetryOperation) = [] of SymmetryOperation
+    # The full sequence of each polymer chain as the file declared it (`SEQRES`,
+    # or mmCIF `_pdbx_poly_seq_scheme` / `_entity_poly_seq`): chain ID to the
+    # three-letter residue names in order, including residues with no
+    # coordinates. Empty when the file did not say. See `SeqresAlignment`.
+    property seqres : Hash(String, Array(String)) = {} of String => Array(String)
+
     # Header values by name: `"title"`, `"resolution"`, `"method"`, and
     # others a reader fills in.
     property header : Hash(String, String) = {} of String => String
@@ -858,6 +864,7 @@ module Bio::Structure
       s.header = @header.dup
       s.assemblies = @assemblies.dup
       s.symmetry_operations = @symmetry_operations.dup
+      s.seqres = @seqres.transform_values(&.dup)
       @models.each { |m| s.add(m.copy) }
       s
     end

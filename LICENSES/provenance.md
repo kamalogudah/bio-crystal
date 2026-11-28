@@ -1473,6 +1473,78 @@ Algorithms and data, from published descriptions:
 | [9U9M](https://doi.org/10.2210/pdb9U9M/pdb) header `https://files.rcsb.org/header/9U9M.pdb` (2026-11-21) | Excerpt: the `CRYST1` and `REMARK 290   SMTRY` lines only, unchanged; space group No. 214 | `spec/fixtures/structure/crystal/symops/214-9U9M.txt` | `3313e8c3932b5bf30c706364de87bc8c37c788e6be93115d667fc72d95b6867c` |
 
 
+## Structure contacts, chemistry, mappings, and density maps (issue #51)
+
+`src/bio/structure/{contacts,chemistry,ccd,seqres,sifts,base_pair,density,archive_metadata,pdb_mirror,remote_services}.cr`
+and the specs `spec/bio/structure/{contacts,chemistry,ccd,seqres,sifts,base_pair,density,archive,remote_services}_spec.cr`
+are independently written. **No upstream source or test was imported, read, or translated, and none
+of BioJava was copied, translated, or consulted.** No row is added to the "Imported files" manifest.
+The fixtures in `spec/fixtures/structure/chemistry/` are data files downloaded from public services
+on 2026-11-21 and kept unchanged (the two excerpts are `head` of the original); each is pinned by
+SHA-256 below. No upstream commit is pinned because these are service downloads, not repository
+files: the checksums pin the bytes, and the services may revise their live data.
+
+Licenses, **and what was not verified**:
+
+- wwPDB files (`1BNA.cif`, `obsolete-excerpt.dat`, the Chemical Component Dictionary files): the
+  wwPDB usage policy (<https://www.wwpdb.org/about/usage-policies>, read 2026-11-21 for the
+  structure files in issue #50) puts the archive's data under CC0 1.0. **That reading covered the
+  structure archive; it was not repeated for the Chemical Component Dictionary download or
+  `obsolete.dat`, which are served by the same organisation and assumed to be under the same
+  terms.** Confirm before a release.
+- PDBe files (`1ubq-uniprot.json`, `1ubq-summary.json`, `1ubq.ccp4`) and the SIFTS excerpt
+  (`pdb_chain_uniprot-excerpt.tsv`): EMBL-EBI services. **Their terms of use were not read for this
+  work**; the content is derived from the public archive (the map is calculated by PDBe from the
+  entry's structure factors, and its header says it was written by GEMMI). Confirm the terms
+  (EMBL-EBI's terms of use, and SIFTS's own statement) before a release; remove the files if rights
+  are unclear.
+- EMDB metadata (`emd-2500.json`): an EMBL-EBI/EMDB service. **EMDB's terms were not read for this
+  work.** Only the metadata of one entry is stored; the 2.7 MB map is not stored and is read only
+  by the example tagged `network`.
+
+Algorithms and data, from published descriptions or memory:
+
+- Covalent radii: the single-bond radii of Cordero et al., *Dalton Trans.* 2008, 2832, **typed from
+  memory** (low-spin values for the transition metals). Used for bond perception; the check is that
+  all 533 intra-residue heavy-atom bonds of the 76 residues of 1UBQ equal the dictionary's.
+- Side-chain and terminal pKa values (`Chemistry::PKA`): a conventional textbook set **typed from
+  memory**, not computed for any environment. The spec also runs the calculation with a second set
+  (ExPASy-style) recalled from memory and compares the pI of ubiquitin with the value ExPASy gives
+  (6.56), also from memory.
+- Monatomic ion charges (`ION_CHARGES`) and the saccharide names (`SUGAR_NAMES`): common
+  oxidation states and residue names, **typed from memory**; incomplete.
+- Mapping to UniProt: the PDBe API document layout and the `pdb_chain_uniprot` columns as read in the
+  two recorded responses above.
+- CCP4/MRC2014 header layout: the word offsets are those of the map format as I recall it; each is
+  checked on a real file (the PDBe map, whose values were also read with Python's `struct`) and on
+  an EMDB map by the `network` example, whose statistics are compared with the ones EMDB reports.
+- Base-pair frames and parameters: the *definition* follows Olson et al., *J. Mol. Biol.* 313, 229
+  (2001) in outline (mid-frame, flipped second base, six parameters) but the frames come from ring
+  atoms, not a fit to standard bases, and the rotations are the rotation vector. See the module
+  docs of `Bio::Structure::BasePairs` for the consequences. **No other program's output was
+  available to compare; the twist of 1BNA was checked against an independent estimate from C1′–C1′
+  vectors, and signs of buckle, opening, shear, and stagger are unverified.**
+- Chain-pair and interface buried area: standard Shrake–Rupley burial (`SASA`); the analytic check
+  is the spherical-cap area of two overlapping spheres.
+- Mirror layout: the `data/structures/{divided,all}/{mmCIF,pdb,XML}` tree of the wwPDB FTP area as
+  seen from the URLs in the table (1UBQ's mmCIF was downloaded from it); the `XML` and `pdb`
+  directory names were **not** each fetched, and the `obsolete.dat` format was read from the file below.
+
+| Source | Content | Destination | SHA-256 |
+| --- | --- | --- | --- |
+| [1BNA](https://doi.org/10.2210/pdb1BNA/pdb) mmCIF from `https://files.rcsb.org/download/1BNA.cif` (2026-11-21) | Dickerson dodecamer, B-DNA, X-ray | `spec/fixtures/structure/chemistry/1BNA.cif` | `76d550f32963de46f4f3c63caacb530f91a24f333fbc4312766d240b14e8cf30` |
+| CCD ATP from `https://files.rcsb.org/ligands/download/ATP.cif` (2026-11-21) | Chemical Component Dictionary entry, one component | `spec/fixtures/structure/chemistry/ATP.cif` | `06d876e9fe28b6981725288cd03943818ef6faf4839782c2a0a8929d65c85336` |
+| CCD, the 20 amino acids and HOH, each from `https://files.rcsb.org/ligands/download/<ID>.cif` (2026-11-21), concatenated in the order ALA ARG ASN ASP CYS GLN GLU GLY HIS HOH ILE LEU LYS MET PHE PRO SER THR TRP TYR VAL | 21 data blocks | `spec/fixtures/structure/chemistry/amino-acids-and-water.cif` | `6f7941c7569c1545ec93b78027fb7529b29e74079a65265e646ef7b4cc63805f` |
+| PDBe `https://www.ebi.ac.uk/pdbe/api/mappings/uniprot/1ubq` (2026-11-21) | SIFTS UniProt mapping of 1UBQ | `spec/fixtures/structure/chemistry/1ubq-uniprot.json` | `e28ef30233009ce2357f4c95b952d83bd7be9c968319558535867d20e3b51b8f` |
+| PDBe `https://www.ebi.ac.uk/pdbe/api/pdb/entry/summary/1ubq` (2026-11-21) | Entry summary of 1UBQ | `spec/fixtures/structure/chemistry/1ubq-summary.json` | `d19cc78542799db85f1e7acefe91d341bc74115505d9b22ae87e701ad623a691` |
+| PDBe `https://www.ebi.ac.uk/pdbe/entry-files/1ubq.ccp4` (2026-11-21) | CCP4 map of 1UBQ, 60 × 48 × 36 floats, four symmetry records, written by GEMMI | `spec/fixtures/structure/chemistry/1ubq.ccp4` | `ffa129de6ba72a0980b7724abfec132ee952334c92e1b57023876e38f24c4153` |
+| EMDB `https://www.ebi.ac.uk/emdb/api/entry/EMD-2500` (2026-11-21) | Metadata of EMD-2500 (JSON) | `spec/fixtures/structure/chemistry/emd-2500.json` | `acd287978a9e47a3bdba0b881c7ffc7a46358fedfb2502ad4929c427fd6e7539` |
+| wwPDB `https://files.wwpdb.org/pub/pdb/data/status/obsolete.dat` (2026-11-21) | First 12 lines, and line 94 (a lower-case successor ID) | `spec/fixtures/structure/chemistry/obsolete-excerpt.dat` | `229e7c1c28e35cd3b3f3bbc50e6b8b853749fdfa34c5c647b36b2ea1ef8a21ba` |
+| SIFTS `https://ftp.ebi.ac.uk/pub/databases/msd/sifts/flatfiles/tsv/pdb_chain_uniprot.tsv.gz` (2026-11-21, release `2026/11/15`) | First 8 lines of the table | `spec/fixtures/structure/chemistry/pdb_chain_uniprot-excerpt.tsv` | `3b8619e84caf6732ae5faa54e6f857c9b6e1435c39eaa783d55a70682fbafef9` |
+
+Files that the specs use from earlier work (`spec/fixtures/structure/crystal/*.cif|pdb`) are listed
+in the section for issue #50.
+
 ## Procedure for each future import
 
 1. Select the smallest set of files a supported feature or test actually uses.

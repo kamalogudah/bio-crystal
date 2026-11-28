@@ -50,6 +50,49 @@ Every parser is fixture-backed and runs without the programs installed; runners 
 alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
 Deferred: HMMER 3 text reports and remote BLAST through the reporter.
 
+# Phase 16: structure contacts, chemistry, mappings, and density maps (issue #51, §5.1 Tier 2)
+
+`Bio::Structure::Contacts` (a uniform grid; atom and residue contacts) and `Interface` (chain pairs
+with buried area by Shrake–Rupley, per-residue burial, interface residues; `SASA.areas` is the
+non-mutating form of `SASA.compute`). `Chemistry` perceives bonds from covalent radii (and takes bond
+orders from a `CCD::Component`), charges at a pH from a pKa table, and the entities of a model (polypeptide,
+DNA, RNA, hybrid, branched, non-polymer, water; chains with the same sequence are one entity).
+`Structure#seqres` is filled by both readers and `SeqresAlignment` aligns it with the residues that
+have coordinates (affine gaps: missing residues are cheap, extra residues expensive). `CCD` reads
+Chemical Component Dictionary files; `CCD::Cache` fetches and keeps them. `SIFTS` reads the PDBe
+mapping JSON and the per-chain ranges table and maps residues to UniProt positions both ways.
+`BasePairs` finds Watson–Crick and wobble pairs from heavy-atom distances and gives the six pair and six
+step parameters. `Density::Map` reads CCP4 and MRC2014 maps (modes 0, 1, 2, 6, 12, both byte orders,
+any axis order, symmetry records), interpolates, and writes mode 2. `EMDB`, `PDBe`, `PDBeClient`,
+`EMDBClient`, `MirrorLayout`, `PDBMirror`, and `Obsolete` cover the EMDB and PDBe services and a local copy of
+the archive. Network code is in `bio-crystal/bio/structure/remote`; everything else is in the core.
+
+Checks against independent output (`LICENSES/coverage.md`, `LICENSES/provenance.md`): every
+intra-residue bond of the 76 residues of 1UBQ perceived from coordinates equals the Chemical
+Component Dictionary's; the residues the poly-seq scheme marks unobserved equal the alignment's missing
+residues for four entries; the values of a real CCP4 map and the symmetry records in its header agree
+with Python's `struct`, and a real EM map's statistics agree with the ones EMDB reports (network
+example); buried area of two spheres equals the analytic cap area; the twist of each step of 1BNA
+agrees within 3° with an estimate from C1′–C1′ vectors. Writing the alignment spec found a
+traceback error between the two gap states, fixed in the same change. No optimization was made or
+measured, so `optimization.md` is unchanged. Nothing was imported from upstream source; no BioJava
+material was used.
+
+Open items, recorded rather than hidden:
+
+- The upstream test inventory has not been taken (no commit pinned); see the deferred row in
+  `LICENSES/coverage.md`.
+- **Base-pair and step parameters are not compared with 3DNA or Curves+**; the frames are built from
+  ring atoms and the rotations are the rotation vector, so values differ from theirs (module docs),
+  and the signs of buckle, opening, shear, and stagger are unchecked. The pair frame's long axis comes
+  from the C8–C6 line, which was found by testing candidates against 1BNA (twelve pairs).
+- The pKa table, covalent radii, ion charges, and saccharide names are typed from memory.
+- Licenses of the EMBL-EBI-served fixtures were not read (`LICENSES/provenance.md`).
+- Not done: SIFTS per-residue XML, Hoogsteen and other non-canonical pairs, bond orders without a
+  dictionary entry, geometry-based hydrogen-bond detection, `.bcif` in the mirror layout, rsync-style
+  mirroring and file-list downloads, a persistent CCD index (each file is read on demand), contact
+  lists between symmetry mates.
+
 # Phase 15: native DSSP, biological assemblies, and crystallography (issue #50, §5.1 Tier 2)
 
 `Bio::Structure::DSSP.compute` assigns secondary structure natively (hydrogen-bond energies, turns,

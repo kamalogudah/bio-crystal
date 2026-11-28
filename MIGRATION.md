@@ -290,6 +290,22 @@ Cartesian ångströms; the source structure is not changed.
 `Cell#reciprocal`, `#metric_tensor`, and `Symmetry.mates(structure, cutoff)` cover the crystal
 geometry. Only 71 groups are tabulated; for another group give the operators from the file.
 
+### Contacts, chemistry, mappings, density maps, and the archive
+
+`Contacts.between(atoms_a, atoms_b, cutoff)` and `Interface.between(chain_a, chain_b)` replace
+neighbour-search loops and NACCESS-style buried-area scripts; areas are in Å² and the total buried
+area counts both partners (halve it for the per-side figure many papers quote).
+`Chemistry.bonds`, `.net_charge`, and `.entities(model)` perceive covalent bonds, the charge at a pH
+(an approximate pKa table; replace it with `pka:`), and polymer/ligand/water entities.
+`structure.seqres` holds the declared sequence and `SeqresAlignment.align(structure, chain)` maps it
+to residues. `CCD.parse` reads Chemical Component Dictionary files; `CCD::Cache` (needs
+`require "bio-crystal/bio/structure/remote"`) downloads and keeps them. `SIFTS.parse_mappings`
+reads PDBe's UniProt mapping JSON. `BasePairs.find(model)` and `.steps(pairs)` give base-pair and
+step parameters; **they follow the Olson et al. definitions in outline but are not numerically the
+same as 3DNA's** (see the module docs). `Density::Map.read_file` reads CCP4 and MRC2014 maps
+(gzip too). `PDBeClient`, `EMDBClient`, and `PDBMirror` (all in the `remote` file) fetch from PDBe,
+EMDB, and the wwPDB archive; `MirrorLayout` and `Obsolete` work offline.
+
 ### Alignments
 
 `Bio::Alignment` is immutable (returning a new alignment for `remove_all_gaps`,

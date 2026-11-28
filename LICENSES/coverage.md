@@ -222,6 +222,59 @@ and non-standard settings; Niggli reduction; writing assemblies back as `REMARK 
 categories; DSSP `SOURCE`/`AUTHOR` header lines; nucleic acids and non-standard residues other
 than `MSE`, `SEC`, `PYL` in DSSP.
 
+## Structure contacts, chemistry, mappings, and density maps (issue #51)
+
+Acceptance criteria and where each is checked. No upstream source, test, or fixture was imported; the
+fixtures are downloads from public services, pinned by checksum (see
+[`provenance.md`](provenance.md#structure-contacts-chemistry-mappings-and-density-maps-issue-51),
+which also lists the licenses that were **not** verified). Specs live in `spec/bio/structure/`;
+fixtures in `spec/fixtures/structure/chemistry/`.
+
+| Criterion | Crystal coverage | Status |
+| --- | --- | --- |
+| Each submodule has documented units and identifiers and independent reference examples | Units (Å, Å², degrees, elementary charges) and identifier rules are in each module's docs. References: spherical-cap area of two overlapping spheres (`contacts_spec.cr`); the dictionary's own bonds for all 76 residues of 1UBQ, its entity table, and the pI of ubiquitin (`chemistry_spec.cr`); the poly-seq scheme's unobserved residues for four entries (`seqres_spec.cr`); the dictionary's formulas and masses for 21 components (`ccd_spec.cr`); Python-read values of a real CCP4 map and the symmetry records in its header, and the EMDB-reported statistics of a real EM map (`density_spec.cr`, `remote_services_spec.cr`); the twist of 1BNA from C1′–C1′ vectors (`base_pair_spec.cr`) | covered, except as listed under "Not verified" below |
+| File formats reject malformed or truncated data with typed errors | `Bio::ParseError` with `format` and, where a position exists, `byte_offset` or `line_number`: CCP4/MRC (short header, short data, short extended header, magic, mode, dimensions, axis order, cell, byte order, gzip, a header claiming a huge box on a short file), CCD (no ID, bad bond, order, duplicate, number), SIFTS JSON and table, EMDB and PDBe JSON, `obsolete.dat`, mirror downloads (truncated gzip, empty, plain text) | covered |
+| Remote features have offline fixtures and tagged network tests | `FakeFetcher` replays recorded bytes for the CCD cache, PDBe, EMDB, and the mirror; four examples use `network_it` and run only with `BIO_NETWORK=1` (run once on 2026-11-21: all pass) | covered |
+| Core shard stays free of runtime dependencies | `shard.yml` is unchanged; everything uses the standard library. HTTP is only in `bio-crystal/bio/structure/remote` | covered |
+
+Per capability:
+
+| Capability | Spec | Fixture | Status |
+| --- | --- | --- | --- |
+| Grid contacts, residue contacts, interface and buried area | `contacts_spec.cr` (grid against all pairs for four cutoffs, exact-on-cutoff, cell boundaries, negative coordinates, empty sets, bad cutoffs; analytic caps for equal and different elements; waters and hydrogens; the 3SSI dimer is symmetric) | `crystal/1UBQ.cif`, `1PGA.cif`, `3SSI-assembly1.cif` | covered |
+| Bond perception, bond orders, charges, entity perception | `chemistry_spec.cr` | `crystal/*.cif`, `chemistry/1BNA.cif`, `amino-acids-and-water.cif` | covered for the standard residues; bond *orders* only through a Chemical Component Dictionary entry; charges are a pKa model, not a calculation |
+| SEQRES ↔ ATOM alignment | `seqres_spec.cr` (identical, internal and terminal gaps, tags, substitutions, selenomethionine, unknown residues, nucleic acids, empty inputs, a 1,500-residue chain, a too-large product) | `crystal/*.cif`, `1AIE.pdb` | covered; found and fixed a traceback error between the two gap states |
+| Chemical Component Dictionary parse, fetch and cache | `ccd_spec.cr`, `remote_services_spec.cr` | `ATP.cif`, `amino-acids-and-water.cif` | covered |
+| SIFTS residue mappings | `sifts_spec.cr` | `1ubq-uniprot.json`, `pdb_chain_uniprot-excerpt.tsv` | covered for the PDBe JSON and the per-chain table; the per-residue XML is not read |
+| Base-pair and step geometry | `base_pair_spec.cr` | `chemistry/1BNA.cif` | partly: see below |
+| CCP4/MRC density reader | `density_spec.cr` | `chemistry/1ubq.ccp4`, built files | covered |
+| EMDB and PDBe fetching | `archive_spec.cr`, `remote_services_spec.cr` | `emd-2500.json`, `1ubq-*.json`, `1ubq.ccp4` | covered |
+| Local PDB mirror layout and download | `archive_spec.cr`, `remote_services_spec.cr` | `obsolete-excerpt.dat` | covered for the three layouts in the docs |
+
+Not verified, recorded rather than hidden:
+
+- **Base-pair parameters.** The twist and rise of the steps of 1BNA agree with an independent
+  estimate (twist within 3° at every step); the base-pair parameters are checked for plausibility
+  against B-DNA (propeller about −12°, stretch about −0.2 Å, rise 3.4 Å). They are not compared with
+  3DNA, Curves+, or any other program's output, none being available, and the frames and rotation
+  decomposition differ from theirs by design (module docs). The signs of buckle, opening, shear,
+  and stagger are unchecked.
+- Covalent radii, the pKa sets, ion charges, and saccharide names are typed from memory (provenance).
+- Fixture licenses for the EMBL-EBI services were not read.
+- The live `network` examples were run once; they depend on the services' current data.
+
+Applicable upstream test disposition (**deferred**): as for the earlier structure work, the issue's
+applicable upstream tests have not been listed because no upstream repository was pinned at a commit
+and read, and nothing in the tables above is claimed from them. By name only, the candidates are
+Biopython's `Tests/test_PDB_*`, `test_mmCIF*`, `test_NACCESS*`, and `test_ccp4*` modules. Each needs a
+status (`passed`, `adapted`, `unsupported`, `deferred`) and a reason once pinned. BioJava tests are not
+consulted, as BioJava source must not be copied or translated.
+
+Not supported: SIFTS per-residue XML, non-orthogonal axis stacking of EM maps (only the axis
+permutation), complex and packed map modes (3, 4, 101), writing maps in modes other than 2,
+bond orders without a dictionary entry, Hoogsteen and other non-Watson–Crick base pairs, `.bcif`
+files in the local mirror layout.
+
 ## Phylogenetic construction, consensus, formats, and drawing (issue #48)
 
 Acceptance criteria and where each is checked. No upstream source, test, or fixture was imported

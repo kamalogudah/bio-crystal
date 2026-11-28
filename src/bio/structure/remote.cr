@@ -211,3 +211,5 @@ module Bio::Structure
     end
   end
 end
+
+require "./remote_services"

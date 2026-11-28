@@ -15,7 +15,8 @@ module Bio::Structure
   #
   # `HEADER` (ID, classification, date), `TITLE`, `EXPDTA`, `REMARK 2`
   # resolution, `REMARK 350` biological assemblies (`Structure#assemblies`),
-  # `CRYST1`, `MODEL`/`ENDMDL`, `ATOM`, `HETATM`, and `ANISOU`.
+  # `SEQRES` (`Structure#seqres`), `CRYST1`, `MODEL`/`ENDMDL`, `ATOM`, `HETATM`, and
+  # `ANISOU`.
   # Serial and residue numbers may be hybrid-36. Other records are ignored.
   #
   # Alternate locations become `DisorderedAtom`s; residues sharing an ID but
@@ -74,6 +75,7 @@ module Bio::Structure
         implicit = false
         cell : Cell? = nil
         remark350 = [] of {Int64, String}
+        seqres = {} of String => Array(String)
         line_number = 0_i64
         io.each_line do |raw|
           line_number += 1
@@ -92,6 +94,9 @@ module Bio::Structure
             elsif line[7, 3]? == "350"
               remark350 << {line_number, line}
             end
+          when "SEQRES"
+            field = line.size > 19 ? line[19, {51, line.size - 19}.min] : ""
+            (seqres[line[11, 1]? || " "] ||= [] of String).concat(field.split)
           when "CRYST1"
             cell = parse_cell(line, line_number)
           when "MODEL "
@@ -123,6 +128,7 @@ module Bio::Structure
         s = Structure.new(@structure_id)
         s.cell = cell
         s.assemblies = Assembly.parse_pdb(remark350)
+        s.seqres = seqres
         @header["title"] = @title unless @title.empty?
         @header["method"] = @method unless @method.empty?
         s.header = @header

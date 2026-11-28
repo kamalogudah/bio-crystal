@@ -1,0 +1,656 @@
+{
+    "_id": "5f3a8dd5043d5cc5a75ce7b0",
+    "admin": {
+        "authors_list": {
+            "author": [
+                {
+                    "instance_type": "author",
+                    "valueOf_": "Liu J-J"
+                },
+                {
+                    "instance_type": "author",
+                    "valueOf_": "Bratkowski MA"
+                },
+                {
+                    "instance_type": "author",
+                    "valueOf_": "Liu XQ"
+                },
+                {
+                    "instance_type": "author",
+                    "valueOf_": "Niu C-Y"
+                },
+                {
+                    "instance_type": "author",
+                    "valueOf_": "Ke AL"
+                },
+                {
+                    "instance_type": "author",
+                    "valueOf_": "Wang H-W"
+                }
+            ]
+        },
+        "current_status": {
+            "code": {
+                "valueOf_": "REL"
+            },
+            "processing_site": "PDBe"
+        },
+        "key_dates": {
+            "deposition": "2013-10-23T00:00:00",
+            "header_release": "2013-10-30T00:00:00",
+            "map_release": "2013-12-25T00:00:00",
+            "update": "2016-10-12T00:00:00"
+        },
+        "keywords": "exosome, RNA degradation route",
+        "sites": {
+            "deposition": "PDBe",
+            "last_processing": "PDBe"
+        },
+        "title": "Substrate Recruitment Pathways in the Yeast Exosome by Electron Microscopy"
+    },
+    "crossreferences": {
+        "citation_list": {
+            "primary_citation": {
+                "citation_type": {
+                    "author": [
+                        {
+                            "instance_type": "author",
+                            "order": 1,
+                            "valueOf_": "Liu JJ"
+                        },
+                        {
+                            "instance_type": "author",
+                            "order": 2,
+                            "valueOf_": "Bratkowski MA"
+                        },
+                        {
+                            "instance_type": "author",
+                            "order": 3,
+                            "valueOf_": "Liu X"
+                        },
+                        {
+                            "instance_type": "author",
+                            "order": 4,
+                            "valueOf_": "Niu CY"
+                        },
+                        {
+                            "instance_type": "author",
+                            "order": 5,
+                            "valueOf_": "Ke A"
+                        },
+                        {
+                            "instance_type": "author",
+                            "order": 6,
+                            "valueOf_": "Wang HW"
+                        }
+                    ],
+                    "external_references": [
+                        {
+                            "instance_type": "external_references",
+                            "type_": "PUBMED",
+                            "valueOf_": "24336220"
+                        },
+                        {
+                            "instance_type": "external_references",
+                            "type_": "DOI",
+                            "valueOf_": "doi:10.1038/nsmb.2736"
+                        }
+                    ],
+                    "first_page": "95",
+                    "journal": "Nat. Struct. Mol. Biol.",
+                    "journal_abbreviation": "Nat. Struct. Mol. Biol.",
+                    "last_page": "102",
+                    "published": true,
+                    "title": "Visualization of distinct substrate-recruitment pathways in the yeast exosome by EM.",
+                    "volume": "21",
+                    "year": "2014"
+                }
+            }
+        }
+    },
+    "emdb_id": "EMD-2500",
+    "map": {
+        "annotation_details": "Exosome incubated with streptavidin labeled ssRNA (50 nucleotides in length)",
+        "axis_order": {
+            "fast": "X",
+            "medium": "Y",
+            "slow": "Z"
+        },
+        "cell": {
+            "a": {
+                "units": "\u212b",
+                "valueOf_": "270.0"
+            },
+            "alpha": {
+                "units": "deg",
+                "valueOf_": "90.0"
+            },
+            "b": {
+                "units": "\u212b",
+                "valueOf_": "270.0"
+            },
+            "beta": {
+                "units": "deg",
+                "valueOf_": "90.0"
+            },
+            "c": {
+                "units": "\u212b",
+                "valueOf_": "270.0"
+            },
+            "gamma": {
+                "units": "deg",
+                "valueOf_": "90.0"
+            }
+        },
+        "contour_list": {
+            "contour": [
+                {
+                    "instance_type": "contour",
+                    "level": 5.0,
+                    "primary": true,
+                    "source": "AUTHOR"
+                }
+            ]
+        },
+        "data_type": "IMAGE STORED AS FLOATING POINT NUMBER (4 BYTES)",
+        "details": "::::EMDATABANK.org::::EMD-2500::::",
+        "dimensions": {
+            "col": 90,
+            "row": 90,
+            "sec": 90
+        },
+        "file": "emd_2500.map.gz",
+        "format": "CCP4",
+        "origin": {
+            "col": 0,
+            "row": 0,
+            "sec": 0
+        },
+        "pixel_spacing": {
+            "x": {
+                "units": "\u212b",
+                "valueOf_": "3.0"
+            },
+            "y": {
+                "units": "\u212b",
+                "valueOf_": "3.0"
+            },
+            "z": {
+                "units": "\u212b",
+                "valueOf_": "3.0"
+            }
+        },
+        "size_kbytes": 2849,
+        "spacing": {
+            "x": 90,
+            "y": 90,
+            "z": 90
+        },
+        "statistics": {
+            "average": 0.0,
+            "maximum": 17.96258926,
+            "minimum": -6.85323524,
+            "std": 0.99999934
+        },
+        "symmetry": {
+            "space_group": "1"
+        }
+    },
+    "sample": {
+        "macromolecule_list": {
+            "macromolecule": [
+                {
+                    "instance_type": "protein_or_peptide",
+                    "macromolecule_id": 1,
+                    "molecular_weight": {
+                        "experimental": {
+                            "units": "MDa",
+                            "valueOf_": "0.11"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "Rrp44"
+                    },
+                    "natural_source": {
+                        "cellular_location": "cytoplasm",
+                        "database": "NCBI",
+                        "organism": {
+                            "ncbi": 4932,
+                            "valueOf_": "Saccharomyces cerevisiae"
+                        },
+                        "synonym_organism": "Baker's yeast"
+                    },
+                    "number_of_copies": "1",
+                    "recombinant_exp_flag": false,
+                    "recombinant_expression": {
+                        "database": "NCBI"
+                    },
+                    "sequence": {}
+                },
+                {
+                    "instance_type": "protein_or_peptide",
+                    "macromolecule_id": 2,
+                    "molecular_weight": {
+                        "experimental": {
+                            "units": "MDa",
+                            "valueOf_": "0.04"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "Rrp43"
+                    },
+                    "natural_source": {
+                        "cellular_location": "cytoplasm",
+                        "database": "NCBI",
+                        "organism": {
+                            "ncbi": 4932,
+                            "valueOf_": "Saccharomyces cerevisiae"
+                        },
+                        "synonym_organism": "Baker's yeast"
+                    },
+                    "number_of_copies": "1",
+                    "recombinant_exp_flag": false,
+                    "recombinant_expression": {
+                        "database": "NCBI"
+                    },
+                    "sequence": {}
+                },
+                {
+                    "instance_type": "protein_or_peptide",
+                    "macromolecule_id": 3,
+                    "molecular_weight": {
+                        "experimental": {
+                            "units": "MDa",
+                            "valueOf_": "0.04"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "Rrp4"
+                    },
+                    "natural_source": {
+                        "cellular_location": "cytoplasm",
+                        "database": "NCBI",
+                        "organism": {
+                            "ncbi": 4932,
+                            "valueOf_": "Saccharomyces cerevisiae"
+                        },
+                        "synonym_organism": "Baker's yeast"
+                    },
+                    "number_of_copies": "1",
+                    "recombinant_exp_flag": false,
+                    "recombinant_expression": {
+                        "database": "NCBI"
+                    },
+                    "sequence": {}
+                },
+                {
+                    "instance_type": "protein_or_peptide",
+                    "macromolecule_id": 4,
+                    "molecular_weight": {
+                        "experimental": {
+                            "units": "MDa",
+                            "valueOf_": "0.03"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "Csl4"
+                    },
+                    "natural_source": {
+                        "cellular_location": "cytoplasm",
+                        "database": "NCBI",
+                        "organism": {
+                            "ncbi": 4932,
+                            "valueOf_": "Saccharomyces cerevisiae"
+                        },
+                        "synonym_organism": "yeast"
+                    },
+                    "number_of_copies": "1",
+                    "recombinant_exp_flag": false,
+                    "recombinant_expression": {
+                        "database": "NCBI"
+                    },
+                    "sequence": {}
+                },
+                {
+                    "instance_type": "protein_or_peptide",
+                    "macromolecule_id": 5,
+                    "molecular_weight": {
+                        "experimental": {
+                            "units": "MDa",
+                            "valueOf_": "0.03"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "Rrp45"
+                    },
+                    "natural_source": {
+                        "cellular_location": "cytoplasm",
+                        "database": "NCBI",
+                        "organism": {
+                            "ncbi": 4932,
+                            "valueOf_": "Saccharomyces cerevisiae"
+                        },
+                        "synonym_organism": "Baker's yeast"
+                    },
+                    "number_of_copies": "1",
+                    "recombinant_exp_flag": false,
+                    "recombinant_expression": {
+                        "database": "NCBI"
+                    },
+                    "sequence": {}
+                },
+                {
+                    "instance_type": "protein_or_peptide",
+                    "macromolecule_id": 6,
+                    "molecular_weight": {
+                        "experimental": {
+                            "units": "MDa",
+                            "valueOf_": "0.03"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "Rrp46-TAP"
+                    },
+                    "natural_source": {
+                        "cellular_location": "cytoplasm",
+                        "database": "NCBI",
+                        "organism": {
+                            "ncbi": 4932,
+                            "valueOf_": "Saccharomyces cerevisiae"
+                        },
+                        "synonym_organism": "Baker's yeast"
+                    },
+                    "number_of_copies": "1",
+                    "recombinant_exp_flag": true,
+                    "recombinant_expression": {
+                        "database": "NCBI"
+                    },
+                    "sequence": {}
+                },
+                {
+                    "instance_type": "protein_or_peptide",
+                    "macromolecule_id": 7,
+                    "molecular_weight": {
+                        "experimental": {
+                            "units": "MDa",
+                            "valueOf_": "0.03"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "Rrp41"
+                    },
+                    "natural_source": {
+                        "cellular_location": "cytoplasm",
+                        "database": "NCBI",
+                        "organism": {
+                            "ncbi": 4932,
+                            "valueOf_": "Saccharomyces cerevisiae"
+                        },
+                        "synonym_organism": "Baker's yeast"
+                    },
+                    "number_of_copies": "1",
+                    "recombinant_exp_flag": false,
+                    "recombinant_expression": {
+                        "database": "NCBI"
+                    },
+                    "sequence": {}
+                },
+                {
+                    "instance_type": "protein_or_peptide",
+                    "macromolecule_id": 8,
+                    "molecular_weight": {
+                        "experimental": {
+                            "units": "MDa",
+                            "valueOf_": "0.03"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "Rrp42"
+                    },
+                    "natural_source": {
+                        "cellular_location": "cytoplasm",
+                        "database": "NCBI",
+                        "organism": {
+                            "ncbi": 4932,
+                            "valueOf_": "Saccharomyces cerevisiae"
+                        },
+                        "synonym_organism": "Baker's yeast"
+                    },
+                    "number_of_copies": "1",
+                    "recombinant_exp_flag": false,
+                    "recombinant_expression": {
+                        "database": "NCBI"
+                    },
+                    "sequence": {}
+                },
+                {
+                    "instance_type": "protein_or_peptide",
+                    "macromolecule_id": 9,
+                    "molecular_weight": {
+                        "experimental": {
+                            "units": "MDa",
+                            "valueOf_": "0.03"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "Mtr3"
+                    },
+                    "natural_source": {
+                        "cellular_location": "cytoplasm",
+                        "database": "NCBI",
+                        "organism": {
+                            "ncbi": 4932,
+                            "valueOf_": "Saccharomyces cerevisiae"
+                        },
+                        "synonym_organism": "Baker's yeast"
+                    },
+                    "number_of_copies": "1",
+                    "recombinant_exp_flag": false,
+                    "recombinant_expression": {
+                        "database": "NCBI"
+                    },
+                    "sequence": {}
+                },
+                {
+                    "instance_type": "protein_or_peptide",
+                    "macromolecule_id": 10,
+                    "molecular_weight": {
+                        "experimental": {
+                            "units": "MDa",
+                            "valueOf_": "0.03"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "Rrp40"
+                    },
+                    "natural_source": {
+                        "cellular_location": "cytoplasm",
+                        "database": "NCBI",
+                        "organism": {
+                            "ncbi": 4932,
+                            "valueOf_": "Saccharomyces cerevisiae"
+                        },
+                        "synonym_organism": "Baker's yeast"
+                    },
+                    "number_of_copies": "1",
+                    "recombinant_exp_flag": false,
+                    "recombinant_expression": {
+                        "database": "NCBI"
+                    },
+                    "sequence": {}
+                },
+                {
+                    "classification": "OTHER",
+                    "instance_type": "rna",
+                    "macromolecule_id": 11,
+                    "molecular_weight": {
+                        "experimental": {
+                            "units": "MDa",
+                            "valueOf_": "0.0015"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "RNA50"
+                    },
+                    "natural_source": {
+                        "database": "NCBI",
+                        "organism": {
+                            "ncbi": 32630,
+                            "valueOf_": "synthetic construct"
+                        }
+                    },
+                    "structure": "SINGLE STRANDED",
+                    "synthetic_flag": true
+                },
+                {
+                    "instance_type": "protein_or_peptide",
+                    "macromolecule_id": 12,
+                    "molecular_weight": {
+                        "theoretical": {
+                            "units": "MDa",
+                            "valueOf_": "0.06"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "Steptavidin"
+                    },
+                    "natural_source": {
+                        "database": "NCBI",
+                        "organism": {
+                            "ncbi": 562,
+                            "valueOf_": "Escherichia coli"
+                        }
+                    },
+                    "number_of_copies": "1",
+                    "recombinant_exp_flag": true,
+                    "recombinant_expression": {
+                        "database": "NCBI"
+                    },
+                    "sequence": {}
+                }
+            ]
+        },
+        "name": {
+            "valueOf_": "Rrp44-Exosome with Streptavidin labeled RNA50"
+        },
+        "supramolecule_list": {
+            "supramolecule": [
+                {
+                    "instance_type": "sample_supramolecule",
+                    "molecular_weight": {
+                        "experimental": {
+                            "units": "MDa",
+                            "valueOf_": "0.400"
+                        }
+                    },
+                    "name": {
+                        "valueOf_": "Rrp44-Exosome with Streptavidin labeled RNA50"
+                    },
+                    "number_unique_components": 12,
+                    "supramolecule_id": 1000
+                }
+            ]
+        }
+    },
+    "structure_determination_list": {
+        "structure_determination": [
+            {
+                "aggregation_state": "particle",
+                "image_processing": [
+                    {
+                        "final_angle_assignment": {
+                            "details": "SPIDER: theta 90 degrees, phi 359.9 degrees"
+                        },
+                        "final_reconstruction": {
+                            "applied_symmetry": {
+                                "point_group": "C1"
+                            },
+                            "number_images_used": 24913,
+                            "resolution": {
+                                "res_type": "BY AUTHOR",
+                                "units": "\u212b",
+                                "valueOf_": "25.0"
+                            },
+                            "resolution_method": "FSC 0.5 CUT-OFF",
+                            "software_list": {
+                                "software": [
+                                    {
+                                        "instance_type": "software",
+                                        "name": "SPIDER"
+                                    }
+                                ]
+                            }
+                        },
+                        "image_processing_id": 1,
+                        "instance_type": "singleparticle_processing"
+                    }
+                ],
+                "instance_type": "structure_determination",
+                "method": "singleParticle",
+                "microscopy_list": {
+                    "microscopy": [
+                        {
+                            "acceleration_voltage": {
+                                "units": "kV",
+                                "valueOf_": "200"
+                            },
+                            "date": "2012-10-09T00:00:00",
+                            "electron_source": "FIELD EMISSION GUN",
+                            "illumination_mode": "FLOOD BEAM",
+                            "image_recording_list": {
+                                "image_recording": [
+                                    {
+                                        "average_electron_dose_per_image": {
+                                            "units": "e/\u212b^2",
+                                            "valueOf_": "30"
+                                        },
+                                        "film_or_detector_model": {
+                                            "category": "CCD",
+                                            "valueOf_": "GENERIC GATAN (4k x 4k)"
+                                        },
+                                        "instance_type": "image_recording",
+                                        "number_real_images": 300
+                                    }
+                                ]
+                            },
+                            "imaging_mode": "BRIGHT FIELD",
+                            "instance_type": "single_particle_microscopy",
+                            "microscope": "FEI TECNAI F20",
+                            "microscopy_id": 1,
+                            "specimen_holder_model": "OTHER"
+                        }
+                    ]
+                },
+                "specimen_preparation_list": {
+                    "specimen_preparation": [
+                        {
+                            "buffer": {
+                                "details": "150mM NaCl, 50mM Tris-HCL,1mM DTT",
+                                "ph": 8.0
+                            },
+                            "concentration": {
+                                "units": "mg/mL",
+                                "valueOf_": "1"
+                            },
+                            "grid": {
+                                "details": "300 mesh continuous carbon"
+                            },
+                            "instance_type": "single_particle_preparation",
+                            "preparation_id": 1,
+                            "staining": {
+                                "details": "negatively stained in 2% (w/v) uranyl acetate solution following the standard deep stain procedure on holey-carbon coated EM copper grids covered with a thin layer of continuous carbon",
+                                "type_": "NEGATIVE"
+                            },
+                            "vitrification": {
+                                "cryogen_name": "NONE",
+                                "instrument": "OTHER"
+                            }
+                        }
+                    ]
+                },
+                "structure_determination_id": 1
+            }
+        ]
+    },
+    "version": "3.0.1.1"
+}

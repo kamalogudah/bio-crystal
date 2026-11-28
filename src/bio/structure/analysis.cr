@@ -60,6 +60,14 @@ module Bio::Structure
       areas.sum
     end
 
+    # The area of each atom of *atoms* in order, as `compute` finds it, without
+    # setting `Atom#sasa`. The same arguments are checked.
+    def self.areas(atoms : Array(Atom), *, probe : Float64 = 1.4, points : Int32 = 100,
+                   radii : Hash(String, Float64)? = nil) : Array(Float64)
+      raise ArgumentError.new("Probe radius must not be negative: #{probe}") if probe < 0
+      run(atoms, probe, points, radii, false)[0]
+    end
+
     # The accessible surface points (probe-centre locus) of *atoms*, for
     # `ResidueDepth`.
     def self.surface_points(atoms : Array(Atom), *, probe : Float64 = 1.4, points : Int32 = 100,
