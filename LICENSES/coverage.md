@@ -275,6 +275,42 @@ permutation), complex and packed map modes (3, 4, 101), writing maps in modes ot
 bond orders without a dictionary entry, Hoogsteen and other non-Watson–Crick base pairs, `.bcif`
 files in the local mirror layout.
 
+## Pairwise, multiple, and quaternary structure alignment (issue #52)
+
+Acceptance criteria and where each is checked. No upstream source, test, or fixture was imported;
+the eight benchmark mmCIF files are wwPDB CC0 1.0 downloads pinned by SHA-256 (see
+[`provenance.md`](provenance.md#pairwise-multiple-and-quaternary-structure-alignment-issue-52)).
+Specs live in `spec/bio/structure/`; fixtures in `spec/fixtures/structure/alignment/`.
+
+| Criterion | Crystal coverage | Status |
+| --- | --- | --- |
+| Fixed PDB benchmark set validates RMSD, aligned length, transformations, and circular permutation cases | [`ce_align_spec.cr`](../spec/bio/structure/ce_align_spec.cr): `1UBQ:A` vs `1NDD:A` (74 pairs, 0.79 Å RMSD, 0.92 TM-score, 0.57 identity, transform checked directly against RMSD), synthetic circular permutation of `1UBQ` (exact 76 pairs, 2 blocks, RMSD < 1e-5 Å), biological C2-domain circular permutation `1RSY:A` vs `1RLW:A` (2 blocks, 117 pairs, 1.76 Å RMSD, 0.82 TM-score vs 101 sequential pairs), no false CP on non-permuted homolog. [`fatcat_spec.cr`](../spec/bio/structure/fatcat_spec.cr): rigid and flexible `1UBQ:A` vs `1NDD:A` (0 twists, 74 pairs, 0.79 Å), calmodulin hinge `1CLL:A` vs `1PRW:A` (rigid 0 twists vs flexible 1 twist, 2 blocks, 135 pairs, 1.72 Å opt-RMSD vs 15.31 Å chain-RMSD, per-block transforms verified), synthetic 2-domain 90° hinge (exact 1 twist, RMSD < 1e-4 Å). [`qs_align_spec.cr`](../spec/bio/structure/qs_align_spec.cr) re-verifies all eight fixture SHA-256 checksums. | covered |
+| Multiple/assembly alignments are deterministic under a stated seed or tie rule | [`multiple_alignment_spec.cr`](../spec/bio/structure/multiple_alignment_spec.cr): identical columns, blocks, RMSD, TM-score, FASTA, and XML across repeated runs under the default lexicographic UPGMA tie rule and under seeded MC (`mc_steps: 4, seed: 12345`); exact recovery on rotated/translated copies of `1UBQ`; beta-grasp family (`1UBQ`, `1NDD`, `1PGA`) conserved core blocks. [`qs_align_spec.cr`](../spec/bio/structure/qs_align_spec.cr): identical chain map, RMSD, TM-score, QS-score, XML, and text across repeated runs under deterministic Hungarian assignment and lexicographic tie-breaking; exact recovery on rotated/chain-permuted `1AIE` tetramer; homologous `1AIE` vs `1C26` homotetramers and `1HHO` vs `2HHB` α2β2 heterotetramers; `PartialComplete`, `PartialIncomplete`, and `Different` relations. | covered |
+| External output comparison is used without copying BioJava source | Pairwise benchmark numbers on `1UBQ:A`/`1NDD:A`, `1CLL:A`/`1PRW:A`, and `1RSY:A`/`1RLW:A` were compared against independent live outputs from the public RCSB Structure Alignment API (`ce`, `ce-cp`, `fatcat-rigid`, `fatcat-flexible`); one live comparison example is tagged `network` (`network_it` in `qs_align_spec.cr`) and skipped unless `BIO_NETWORK=1`. AFPChain-style XML, CE text, and FATCAT text exports are parsed and verified in `ce_align_spec.cr`, `fatcat_spec.cr`, `multiple_alignment_spec.cr`, and `qs_align_spec.cr`. No BioJava source, test, or fixture was read, copied, or translated. | covered |
+| Core shard stays free of runtime dependencies; network specs tagged and offline by default | `shard.yml` is unchanged; all new modules use only Crystal's standard library and existing `Bio::Structure` geometry. `selective_require_spec.cr` compiles `bio-crystal/bio/structure` standalone with all new alignment APIs. Network check uses `network_it` (`tags: "network"`). | covered |
+
+Per capability:
+
+| Capability | Spec | Fixture | Status |
+| --- | --- | --- | --- |
+| CE pairwise alignment, Z-score, TM-score | `ce_align_spec.cr` | `crystal/1UBQ.cif`, `alignment/1NDD.cif`, `pdb/1UBQ.pdb`, `pdb/1CRN.pdb` | covered |
+| CE-CP circular permutation alignment | `ce_align_spec.cr` | `alignment/1RSY.cif`, `alignment/1RLW.cif`, permuted `1UBQ` | covered |
+| FATCAT rigid and flexible alignment | `fatcat_spec.cr` | `alignment/1CLL.cif`, `alignment/1PRW.cif`, `1UBQ`/`1NDD`, synthetic hinge | covered |
+| AFPChain XML, CE text, FATCAT text export | `ce_align_spec.cr`, `fatcat_spec.cr` | benchmark pairs | covered (export only; XML reader not implemented) |
+| Block-based multiple structure alignment | `multiple_alignment_spec.cr` | `crystal/1UBQ.cif`, `alignment/1NDD.cif`, `crystal/1PGA.cif` | covered |
+| Assembly-level QsAlign and QS-score | `qs_align_spec.cr` | `crystal/1AIE-assembly1.cif`, `crystal/3SSI-assembly1.cif`, `alignment/1C26.cif`, `alignment/1HHO.cif`, `alignment/2HHB.cif` | covered |
+
+Applicable upstream test disposition (**deferred**): no upstream repository was pinned and read for
+structure alignment (BioJava's `biojava-structure` alignment tests must not be consulted or copied
+under the clean-room rule). Candidates from permissive repositories, by name only, are Biopython's
+`Tests/test_CEAligner.py` (already listed under issue #47) and any future permissive structure
+alignment test suites; each needs a status (`passed`, `adapted`, `unsupported`, `deferred`) and a
+reason once pinned.
+
+Not implemented, recorded rather than hidden: parsing AFPChain XML back into an `AFPChain` object,
+flexible or circularly permuted multiple structure alignment, nucleic-acid backbone alignment
+(C4′/P atoms), and point-group symmetry classification inside `QsAlign`.
+
 ## Phylogenetic construction, consensus, formats, and drawing (issue #48)
 
 Acceptance criteria and where each is checked. No upstream source, test, or fixture was imported

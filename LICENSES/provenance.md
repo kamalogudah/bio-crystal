@@ -1545,6 +1545,41 @@ Algorithms and data, from published descriptions or memory:
 Files that the specs use from earlier work (`spec/fixtures/structure/crystal/*.cif|pdb`) are listed
 in the section for issue #50.
 
+## Pairwise, multiple, and quaternary structure alignment (issue #52)
+
+`src/bio/structure/{alignment,ce_align,fatcat,multiple_alignment,qs_align}.cr` and their specs under
+`spec/bio/structure/` are independently written from the published algorithm descriptions:
+Shindyalov & Bourne (*Protein Eng.* 11, 739–747, 1998) for CE, Bliven et al. (*Bioinformatics* 31,
+1316–1318, 2015) for CE-CP, Ye & Godzik (*Bioinformatics* 19(Suppl 2), ii246–ii255, 2003; *Nucleic
+Acids Res.* 32, W582–W585, 2004) for rigid and flexible FATCAT, Zhang & Skolnick (*Proteins* 57,
+702–710, 2004) for TM-score, Bertoni et al. (*Sci. Rep.* 7, 10480, 2017) for QS-score, and the
+published scalable quaternary alignment approach of Lafita et al. (2018). **No BioJava source, test,
+or fixture was imported, read, or translated.** No row is added to the "Imported files" manifest.
+
+The eight mmCIF benchmark files below were downloaded unchanged from the wwPDB archive via RCSB PDB
+(`https://files.rcsb.org/download/<ID>.cif`) on 2026-11-28. Under the wwPDB
+[usage policy](https://www.wwpdb.org/about/usage-policies), archive coordinate files are made
+available under the [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) public domain
+dedication; original structure citations remain in each mmCIF header. Independent external pairwise
+alignment metrics (RMSD, aligned residue count, TM-score, sequence identity) were queried on
+2026-11-28 from the public RCSB Structure Alignment API (`https://alignment.rcsb.org/api/v1/structures/submit`,
+methods `ce`, `ce-cp`, `fatcat-rigid`, `fatcat-flexible`) for comparison only; no code or output
+template was copied from BioJava.
+
+| Source | Content | Destination | SHA-256 |
+| --- | --- | --- | --- |
+| [1NDD](https://doi.org/10.2210/pdb1NDD/pdb) mmCIF from `https://files.rcsb.org/download/1NDD.cif` (2026-11-28) | Human NEDD8 (ubiquitin homolog), X-ray | `spec/fixtures/structure/alignment/1NDD.cif` | `5f38790eb4b31af615b05862565f307043374c72e8b0b29d2962aeecccce0f41` |
+| [1CLL](https://doi.org/10.2210/pdb1CLL/pdb) mmCIF from `https://files.rcsb.org/download/1CLL.cif` (2026-11-28) | Human calmodulin (extended conformation), X-ray | `spec/fixtures/structure/alignment/1CLL.cif` | `a8be375d00d2d5d47ffacae491f775167d1c0488ab8485cabd269410e596d3aa` |
+| [1PRW](https://doi.org/10.2210/pdb1PRW/pdb) mmCIF from `https://files.rcsb.org/download/1PRW.cif` (2026-11-28) | Calmodulin (compact bent conformation), X-ray | `spec/fixtures/structure/alignment/1PRW.cif` | `5f963f7682dc5a5a942da0e6c85df1d6dc0f9e454799392b6a41b9155354881e` |
+| [1RSY](https://doi.org/10.2210/pdb1RSY/pdb) mmCIF from `https://files.rcsb.org/download/1RSY.cif` (2026-11-28) | Synaptotagmin I C2A domain (Type I C2 topology), X-ray | `spec/fixtures/structure/alignment/1RSY.cif` | `496cbe4ac567c7729eaac7261480de8048028592da23b5f715ee15372490886a` |
+| [1RLW](https://doi.org/10.2210/pdb1RLW/pdb) mmCIF from `https://files.rcsb.org/download/1RLW.cif` (2026-11-28) | cPLA2 C2 domain (Type II circularly permuted C2 topology), X-ray | `spec/fixtures/structure/alignment/1RLW.cif` | `54c4a52e2969fed187d22355ca13fa0af7b716bf5705b0768d90f081563aa2c4` |
+| [1C26](https://doi.org/10.2210/pdb1C26/pdb) mmCIF from `https://files.rcsb.org/download/1C26.cif` (2026-11-28) | Human p53 tetramerization domain (biological assembly 1: homotetramer), X-ray | `spec/fixtures/structure/alignment/1C26.cif` | `40f0d0f0461fc015ccdfee48490030ab16a9eaea900b54387715a84c4b1c34dd` |
+| [1HHO](https://doi.org/10.2210/pdb1HHO/pdb) mmCIF from `https://files.rcsb.org/download/1HHO.cif` (2026-11-28) | Human oxyhemoglobin (biological assembly 1: α2β2 heterotetramer), X-ray | `spec/fixtures/structure/alignment/1HHO.cif` | `4d7b3ff09044c5d0a55f7adbfcfac71b0e33cbedd6c63896ecac5d865a05c434` |
+| [2HHB](https://doi.org/10.2210/pdb2HHB/pdb) mmCIF from `https://files.rcsb.org/download/2HHB.cif` (2026-11-28) | Human deoxyhemoglobin (biological assembly 1: α2β2 heterotetramer), X-ray | `spec/fixtures/structure/alignment/2HHB.cif` | `d41ec279c2fb8e9b53e6ab4c1e6ecca52e20346a3f3808a6d31d9e8307dd3810` |
+
+Files that the alignment specs also use (`1UBQ.cif`, `1PGA.cif`, `1AIE-assembly1.cif`,
+`3SSI-assembly1.cif`) are listed in the section for issue #50.
+
 ## Procedure for each future import
 
 1. Select the smallest set of files a supported feature or test actually uses.

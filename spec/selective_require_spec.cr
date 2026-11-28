@@ -39,6 +39,12 @@ private SELECTIVE_PROGRAMS = {
     Bio::Structure::PDBe.check_id("1UBQ")
     Bio::Structure::MirrorLayout.new("pdb").path("1UBQ")
     Bio::Structure::Obsolete.parse("")
+    ca = Bio::Structure::Atom.new("CA", Bio::Structure::Vec3.new(0, 0, 0), element: "C")
+    Bio::Structure::AFPChain.new("CE", "a", "b", [ca], [ca], [] of Bio::Structure::AlignmentBlock).to_xml
+    Bio::Structure::CEAlign::Result.new([] of {Int32, Int32}, 0.0, Bio::Structure::Transform.identity).circular_permutation?
+    Bio::Structure::FATCAT::Result.new([] of Bio::Structure::AlignmentBlock, 0, 0.0, 0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0).twists
+    Bio::Structure::MultipleAlignment::PairwiseMethod::CE
+    Bio::Structure::QsAlign.align(s, s).relation
     CRYSTAL
   "bio-crystal/bio/structure/remote" => <<-CRYSTAL,
     Bio::Structure::PDBList.new("pdb").url("1CRN")

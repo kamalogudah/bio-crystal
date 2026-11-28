@@ -50,6 +50,51 @@ Every parser is fixture-backed and runs without the programs installed; runners 
 alignment reports") and the imported and original fixtures in `LICENSES/provenance.md`.
 Deferred: HMMER 3 text reports and remote BLAST through the reporter.
 
+# Phase 17: pairwise, multiple, and quaternary structure alignment (issue #52, §5.1 Tier 2b)
+
+`Bio::Structure::AFPChain` and `AlignmentBlock`/`AlignmentMetrics` provide the shared multi-block
+pairwise structural alignment representation, Zhang–Skolnick TM-score, CE Z-score, FATCAT Gumbel
+P-value, sequence identity/similarity, and exporters to AFPChain-style XML (`#to_xml`), CE text
+(`#to_ce_text`), and FATCAT text (`#to_fatcat_text`). `Bio::Structure::CEAlign` gains CE Z-score,
+TM-score, semi-global distance-DP refinement, and circular-permutation alignment (`CEAlign.align_cp`
+and `circular_permutation: true`) via duplicated-target path search with seam exclusion and span
+clamping so no residue is reused. `Bio::Structure::FATCAT` implements rigid (`align_rigid`) and
+flexible (`align_flexible`) AFP chaining DP allowing up to `max_twists` hinges, block-anchor
+compatibility checking, hinge-boundary optimization, per-block residue refinement, and spurious-twist
+merging. `Bio::Structure::MultipleAlignment` performs deterministic UPGMA-guided progressive
+consensus-profile alignment with leave-one-out Procrustes refinement, optional seeded Monte Carlo
+refinement (`seed`, `mc_steps`), contiguous ungapped block extraction (`blocks`, `core_blocks`), and
+FASTA/text/XML export. `Bio::Structure::QsAlign` aligns biological assemblies via subunit sequence
+clustering, cached representative CE alignments, seeded global Kabsch superposition, exact
+deterministic Hungarian 1-to-1 chain assignment, `Relation` classification (`Equivalent`,
+`PartialComplete`, `PartialIncomplete`, `Different`), and Bertoni et al. (2017) interface QS-score.
+
+Checks against independent output (`LICENSES/coverage.md`, `LICENSES/provenance.md`): on the fixed
+wwPDB benchmark set (eight new CC0 1.0 mmCIF entries plus existing `1UBQ`, `1PGA`, `1AIE`, `3SSI`),
+`1UBQ:A` vs `1NDD:A` matches the live RCSB Structure Alignment API (`ce` and `fatcat-rigid`: 74
+aligned pairs, 0.79 Å RMSD, 0.57 identity, 0.92 TM-score); `1CLL:A` vs `1PRW:A` calmodulin detects
+the 1-twist hinge in `FATCAT.align_flexible` (135 pairs, 1.72 Å opt-RMSD vs 15.31 Å rigid chain
+RMSD; RCSB `fatcat-flexible` reports 143 pairs, 2.12 Å); `1RSY:A` vs `1RLW:A` C2 domains detect the
+circular permutation in `CEAlign.align_cp` (2 blocks of 16 and 101 residues, 117 pairs, 1.76 Å RMSD,
+0.82 TM-score; RCSB `ce-cp` reports 118 pairs, 1.97 Å, 0.82 TM-score); `MultipleAlignment` aligns the
+beta-grasp family (`1UBQ`, `1NDD`, `1PGA`) into conserved core blocks deterministically; and
+`QsAlign` recovers exact 4/4 chain correspondence on homologous p53 homotetramers (`1AIE` vs `1C26`,
+0.63 Å, QS 0.91) and oxy/deoxy hemoglobin α2β2 heterotetramers (`1HHO` vs `2HHB`, 574 pairs, 2.35 Å
+R-to-T shift, QS 0.84, 100% subunit identity). No BioJava source, test, or fixture was copied,
+translated, or consulted; the core shard remains free of runtime dependencies.
+
+Open items, recorded rather than hidden:
+
+- The upstream test inventory has not been taken (no commit pinned); see the deferred row in
+  `LICENSES/coverage.md`.
+- The CE Z-score and FATCAT Gumbel P-value parameters are clean-room calibrations to the published
+  functional forms (Shindyalov & Bourne 1998; Ye & Godzik 2004), not copied lookup tables, so their
+  numerical values correlate monotonically with significance rather than matching jCE/FATCAT 2.0 to
+  the last decimal place.
+- Not done: AFPChain XML reader (`from_xml`), non-sequential / flexible multiple structure alignment
+  (e.g. Matt/CE-CP-MC), nucleic-acid structural alignment (C4′/P atoms), and symmetry-group
+  detection in `QsAlign`.
+
 # Phase 16: structure contacts, chemistry, mappings, and density maps (issue #51, §5.1 Tier 2)
 
 `Bio::Structure::Contacts` (a uniform grid; atom and residue contacts) and `Interface` (chain pairs
