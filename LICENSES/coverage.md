@@ -1,5 +1,19 @@
 # Upstream test coverage
 
+## Domains, stoichiometry, and symmetry (issue #53)
+
+| Scope | Upstream inventory | Crystal coverage | Status | Reason |
+| --- | --- | --- | --- | --- |
+| PDP-style domain boundaries; CATH and ECOD identifiers, missing mappings; prediction versus source annotation | Upstream test files have not been inventoried or pinned. | [`domains_spec.cr`](../spec/bio/structure/domains_spec.cr) | partial | Classic, classified, and versioned CATH/ECOD identifiers, ECOD X/H/T/F levels, AlphaFold IDs, missing mappings, invalid ranges, and prediction/source distinction are covered. PDP is a documented geometric heuristic without validated benchmark comparison. |
+| Stoichiometry inference and subunit clustering | Upstream test files have not been inventoried or pinned. | [`quaternary_symmetry_spec.cr`](../spec/bio/structure/quaternary_symmetry_spec.cr), plus existing [`qs_align_spec.cr`](../spec/bio/structure/qs_align_spec.cr) | covered | Synthetic homomer grouping, gapped identity, the 1AIE homotetramer (`4×A`), and the 2HHB α2β2 heterotetramer (`2×A 2×B`) are covered. Inference is still a sequence-similarity prediction, not a source annotation. |
+| Cyclic/dihedral/helical quaternary symmetry and internal structural repeats | Upstream test files have not been inventoried or pinned. | [`quaternary_symmetry_spec.cr`](../spec/bio/structure/quaternary_symmetry_spec.cr) | covered | Synthetic C3, D2, ordered helix, asymmetric centroid arrangement, and translated repeat cases, plus reference 1AIE (`D2`), 3SSI (`C2`), 2HHB (`C2`), 1HHO (`C1`), and 1UBQ (`C1`) assemblies. Polyhedral (T/O/I) groups and external benchmark validation remain deferred. |
+
+Applicable upstream test disposition: **deferred** pending a pinned, reviewed
+upstream test inventory. No BioJava source, test, or fixture was used. These
+algorithms return predictions; the API labels CATH/ECOD results as source
+annotations and PDP/symmetry/repeat results as predictions. PDP and symmetry
+outputs have not been benchmarked on an external validated reference set.
+
 ## SeqUtils calculations (issue #41)
 
 | Scope | Upstream inventory | Crystal coverage | Status | Reason |

@@ -1,5 +1,21 @@
 # Upstream provenance and import procedure
 
+## Domains and structure classification (issue #53)
+
+`src/bio/structure/domains.cr`, `src/bio/structure/quaternary_symmetry.cr`,
+`spec/bio/structure/domains_spec.cr`, and
+`spec/bio/structure/quaternary_symmetry_spec.cr` are independently written. No
+upstream code, tests, or fixtures were imported; there is no upstream artifact
+to pin or checksum. The PDP module implements a documented geometric
+heuristic, not a translation of the original PDP implementation. CATH and ECOD
+identifiers are parsed from their published identifier conventions (including
+the ECOD X/H/T/F hierarchy and AlphaFold domain IDs). No BioJava source was
+copied or translated. The reference-structure specs read the already pinned
+wwPDB entries `1AIE`, `3SSI`, `2HHB`, `1HHO`, and `1UBQ` (see the wwPDB archive
+row below); no new fixture was added. The applicable upstream test inventory
+is deferred and its status is recorded in
+[`coverage.md`](coverage.md#domains-and-structure-classification-issue-53).
+
 ## Unified SearchIO results and HMMER 3 (issue #43)
 
 `src/bio/search_io.cr`, `src/bio/search_io/`, `src/bio/ncbi/qblast.cr`, and

@@ -1,6 +1,8 @@
 require "./structure/linalg"
 require "./structure/entities"
 require "./structure/symmetry"
+require "./structure/domains"
+require "./structure/quaternary_symmetry"
 require "./structure/assembly"
 require "./structure/crystal"
 require "./structure/pdb_file"

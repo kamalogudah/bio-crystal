@@ -52,6 +52,30 @@ Deferred: HMMER 3 text reports and remote BLAST through the reporter.
 
 # Phase 17: pairwise, multiple, and quaternary structure alignment (issue #52, §5.1 Tier 2b)
 
+## Issue #53: domains, stoichiometry, and symmetry (partial)
+
+`Bio::Structure::PDP.assign` provides a dependency-free contiguous domain
+partition heuristic. `DomainAssignment` distinguishes predictions from source
+annotations, and CATH/ECOD identifiers produce explicit source-annotation
+assignments. `CATH` parses classic, classified, and versioned identifiers;
+`ECOD` parses experimental (`e1a0aA1`), AlphaFold (`A0A..._F1_nD2`), and
+versioned identifiers plus the X/H/T/F classification hierarchy, tolerating
+missing mappings. `Stoichiometry.infer` clusters sequence-similar chains by a
+gapped (longest-common-subsequence) identity. `QuaternarySymmetry.detect`
+recovers `C`*n* and `D`*n* point groups from rigid subunit transforms when Cα
+traces are available and falls back to centroid geometry for sparse chains; it
+also identifies operator-ordered helices. `InternalRepeats.find` searches
+non-overlapping CA windows.
+
+Specs cover synthetic homomers, C3, D2, helices, asymmetry, repeats, malformed
+identifiers, missing mappings, and provenance labels, plus reference
+assemblies: the 1AIE p53 tetramer (`D2`), the 3SSI dimer (`C2`), the 2HHB
+hemoglobin tetramer (`C2`), the 1HHO heterodimer (`C1`), and single-chain 1UBQ
+(`C1`). The implementation remains partial: PDP and symmetry have not been
+benchmarked against an external curated set, and polyhedral (T/O/I) groups are
+not classified. The applicable upstream test inventory is deferred; see
+`LICENSES/coverage.md`.
+
 `Bio::Structure::AFPChain` and `AlignmentBlock`/`AlignmentMetrics` provide the shared multi-block
 pairwise structural alignment representation, Zhang–Skolnick TM-score, CE Z-score, FATCAT Gumbel
 P-value, sequence identity/similarity, and exporters to AFPChain-style XML (`#to_xml`), CE text
