@@ -1,0 +1,16 @@
+# dir.des.scope.txt
+# SCOPe release 2.08 (2021-07-29)  [File format version 1.02]
+# http://scop.berkeley.edu/
+# Copyright (c) 1994-2021 the SCOP and SCOPe authors; see http://scop.berkeley.edu/about
+46456	cl	a	-	All alpha proteins
+46457	cf	a.1	-	Globin-like
+46458	sf	a.1.1	-	Globin-like
+46459	fa	a.1.1.1	-	Truncated hemoglobin
+46460	dm	a.1.1.1	-	Protozoan/bacterial hemoglobin
+116748	sp	a.1.1.1	-	Bacillus subtilis [TaxId: 1423]
+113449	px	a.1.1.1	d1ux8a_	1ux8 A:
+46461	sp	a.1.1.1	-	Ciliate (Paramecium caudatum) [TaxId: 5885]
+14982	px	a.1.1.1	d1dlwa_	1dlw A:
+100068	px	a.1.1.1	d1uvya_	1uvy A:
+46462	sp	a.1.1.1	-	Green alga (Chlamydomonas eugametos) [TaxId: 3054]
+14983	px	a.1.1.1	d1dlya_	1dly A:

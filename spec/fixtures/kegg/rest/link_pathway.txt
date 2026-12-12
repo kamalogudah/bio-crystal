@@ -1,0 +1,2 @@
+dmo:0042	path:dmo00010
+dmo:0042	path:dmo00020

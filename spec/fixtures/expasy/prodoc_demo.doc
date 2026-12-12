@@ -1,0 +1,33 @@
+{PDOC99001}
+{PS99001; DEMO_SITE}
+{PS99002; DEMO_PROFILE}
+{BEGIN}
+***********************
+* Synthetic demo site *
+***********************
+
+This is an original synthetic PRODOC documentation entry written to match the
+layout of ExPASy prosite.doc [1]. It describes a fictional binding motif [2].
+
+-Consensus pattern: N-{P}-[ST]-{P}
+-Sequences known to belong to this class detected by the pattern: ALL.
+-Last update: December 2026 / Text created.
+
+[ 1] Author A.B., Writer C.D.
+     "Synthetic documentation entry for testing."
+     J. Test. Bioinform. 12:34-45(2026).
+     PubMed=99000001; DOI=10.1000/demo.2026.001
+
+[ 2] Example E.
+     "Secondary synthetic citation."
+     Bio. Example 3:10-12(2025).
+{END}
+{PDOC99002}
+{PS99003; DEMO_RULE}
+{BEGIN}
+***********************
+* Synthetic demo rule *
+***********************
+
+Minimal second documentation block with no bibliographic references.
+{END}

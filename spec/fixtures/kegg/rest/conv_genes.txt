@@ -1,0 +1,2 @@
+dmo:0042	ncbi-geneid:990042
+dmo:0043	ncbi-geneid:990043

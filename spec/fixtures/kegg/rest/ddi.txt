@@ -1,0 +1,2 @@
+dr:D99001	dr:D99002	CI,P	Synthetic interaction note
+dr:D99002	dr:D99001	P	Precaution note

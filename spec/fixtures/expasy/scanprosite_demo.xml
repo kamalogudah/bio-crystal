@@ -1,0 +1,27 @@
+<scanprosite_response>
+	<anti-timeout></anti-timeout>
+	<matchset xmlns="urn:expasy:scanprosite" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="urn:expasy:scanprosite http://expasy.org/tools/scanprosite/scanprosite.xsd" n_match="2" n_seq="1">
+		<match>
+			<sequence_ac>Q9DEMO1</sequence_ac>
+			<sequence_id>DEMO_SYNTH</sequence_id>
+			<sequence_db>sp</sequence_db>
+			<start>10</start>
+			<stop>22</stop>
+			<signature_ac>PS99001</signature_ac>
+			<signature_id>DEMO_SITE</signature_id>
+			<level_tag>(0)</level_tag>
+		</match>
+		<match>
+			<sequence_ac>Q9DEMO1</sequence_ac>
+			<sequence_id>DEMO_SYNTH</sequence_id>
+			<sequence_db>sp</sequence_db>
+			<start>40</start>
+			<stop>68</stop>
+			<signature_ac>PS99002</signature_ac>
+			<signature_id>DEMO_PROFILE</signature_id>
+			<score>14.750</score>
+			<level>0</level>
+			<level_tag>(0)</level_tag>
+		</match>
+	</matchset>
+</scanprosite_response>

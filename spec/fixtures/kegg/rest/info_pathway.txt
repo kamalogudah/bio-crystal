@@ -1,0 +1,10 @@
+pathway	KEGG pathway maps (synthetic fixture)
+path	42 entries
+	Last update 2026/12/01
+	Synthetic Test Fixture
+
+linked db	module
+	ko
+	<org>
+	genome
+	compound

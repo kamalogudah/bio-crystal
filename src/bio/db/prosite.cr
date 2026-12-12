@@ -380,6 +380,11 @@ module Bio
       fetch("DO").try(&.chomp(';'))
     end
 
+    # ProRule accessions in `PR` (e.g. `["PRU00498"]`).
+    def prorule_xref : Array(String)
+      fetch("PR").try(&.split(/;\s*/, remove_empty: true)) || [] of String
+    end
+
     # `#pattern` as a `Regex` (see `.pa2re`), or `nil` without a pattern.
     # Raises `PatternError` with the entry's accession if it is invalid.
     def re : Regex?

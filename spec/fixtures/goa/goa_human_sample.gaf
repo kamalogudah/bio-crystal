@@ -1,0 +1,20 @@
+!gaf-version: 2.2
+!
+!The set of protein accessions included in this file is based on UniProt reference proteomes, which provide one protein per gene.
+!They include the protein sequences annotated in Swiss-Prot or the longest TrEMBL transcript if there is no Swiss-Prot record.
+!If a particular protein accession is not annotated with GO, then it will not appear in this file.
+!
+!date-generated: 2026-11-30 11:11
+!generated-by: UniProt
+!go-version: http://purl.obolibrary.org/obo/go/releases/2026-11-29/extensions/go-plus.owl
+!
+UniProtKB	A0A024RBG1	NUDT4B	enables	GO:0005515	PMID:33961781	IPI	UniProtKB:Q8NFP7	F	Diphosphoinositol polyphosphate phosphohydrolase NUDT4B	NUDT4B	protein	taxon:9606	20261121	IntAct		
+UniProtKB	A0A024RBG1	NUDT4B	enables	GO:0008486	GO_REF:0000003	IEA	EC:3.6.1.52	F	Diphosphoinositol polyphosphate phosphohydrolase NUDT4B	NUDT4B	protein	taxon:9606	20261123	UniProt		
+UniProtKB	A0A024RBG1	NUDT4B	enables	GO:0008486	GO_REF:0000024	ISS	UniProtKB:Q9NZJ9	F	Diphosphoinositol polyphosphate phosphohydrolase NUDT4B	NUDT4B	protein	taxon:9606	20240703	UniProt		
+UniProtKB	A0A024RBG1	NUDT4B	enables	GO:0016462	GO_REF:0000002	IEA	InterPro:IPR047198	F	Diphosphoinositol polyphosphate phosphohydrolase NUDT4B	NUDT4B	protein	taxon:9606	20261123	InterPro		
+UniProtKB	A0A024RBG1	NUDT4B	enables	GO:0016787	GO_REF:0000002	IEA	InterPro:IPR020084	F	Diphosphoinositol polyphosphate phosphohydrolase NUDT4B	NUDT4B	protein	taxon:9606	20261123	InterPro		
+UniProtKB	A0A024RBG1	NUDT4B	enables	GO:0052845	GO_REF:0000033	IBA	MGI:MGI:1928484|MGI:MGI:1930957|MGI:MGI:2147931|PANTHER:PTN000290326|PomBase:SPAC13G6.14|RGD:1310183|UniProtKB:O95989|UniProtKB:Q8NFP7|UniProtKB:Q96G61	F	Diphosphoinositol polyphosphate phosphohydrolase NUDT4B	NUDT4B	protein	taxon:9606	20260828	GO_Central		
+UniProtKB	A0A024RBG1	NUDT4B	involved_in	GO:0071544	GO_REF:0000033	IBA	PANTHER:PTN000290326|UniProtKB:O95989	P	Diphosphoinositol polyphosphate phosphohydrolase NUDT4B	NUDT4B	protein	taxon:9606	20260107	GO_Central		
+UniProtKB	A0A024RBG1	NUDT4B	involved_in	GO:1901909	GO_REF:0000033	IBA	PANTHER:PTN000290326|PomBase:SPAC13G6.14|UniProtKB:O95989	P	Diphosphoinositol polyphosphate phosphohydrolase NUDT4B	NUDT4B	protein	taxon:9606	20260107	GO_Central		
+UniProtKB	A0A024RBG1	NUDT4B	is_active_in	GO:0005634	GO_REF:0000033	IBA	FB:FBgn0036111|PANTHER:PTN000290326|UniProtKB:O95989	C	Diphosphoinositol polyphosphate phosphohydrolase NUDT4B	NUDT4B	protein	taxon:9606	20231108	GO_Central		
+UniProtKB	A0A024RBG1	NUDT4B	is_active_in	GO:0005737	GO_REF:0000033	IBA	AGI_LocusCode:AT3G26690|FB:FBgn0036111|PANTHER:PTN000290326|UniProtKB:O95989|UniProtKB:Q8NFP7|UniProtKB:Q96G61|UniProtKB:Q9NZJ9	C	Diphosphoinositol polyphosphate phosphohydrolase NUDT4B	NUDT4B	protein	taxon:9606	20260828	GO_Central		

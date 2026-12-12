@@ -1,0 +1,2 @@
+cpd:C99001	Synthetic compound alpha; Demo-1
+cpd:C99002	Synthetic compound beta

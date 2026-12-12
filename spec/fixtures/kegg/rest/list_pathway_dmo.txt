@@ -1,0 +1,2 @@
+dmo00010	Glycolysis / Gluconeogenesis - Demo organism (synthetic)
+dmo00020	Citrate cycle (TCA cycle) - Demo organism (synthetic)

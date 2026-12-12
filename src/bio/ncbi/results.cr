@@ -236,6 +236,194 @@ module Bio::NCBI
     end
   end
 
+  # Input citation passed to `Bio::NCBI::REST#ecitmatch`.
+  struct CitationQuery
+    getter journal : String
+    getter year : String
+    getter volume : String
+    getter first_page : String
+    getter author_name : String
+    getter key : String
+
+    def initialize(@journal : String = "", @year : String = "", @volume : String = "",
+                   @first_page : String = "", @author_name : String = "", @key : String = "")
+      if [@journal, @year, @volume, @first_page, @author_name, @key].any? { |part| part.includes?('|') || part.includes?('\r') || part.includes?('\n') }
+        raise ArgumentError.new("Citation fields must not contain '|', CR, or LF")
+      end
+    end
+
+    # Formats this query as NCBI's pipe-delimited `bdata` line:
+    # `journal|year|volume|first_page|author_name|key|`.
+    def to_bdata : String
+      "#{@journal}|#{@year}|#{@volume}|#{@first_page}|#{@author_name}|#{@key}|"
+    end
+  end
+
+  # One line of an `ecitmatch.cgi` response.
+  struct CitationMatch
+    enum Status
+      Matched
+      NotFound
+      Ambiguous
+      Invalid
+    end
+
+    getter journal : String
+    getter year : String
+    getter volume : String
+    getter first_page : String
+    getter author_name : String
+    getter key : String
+    # PubMed ID when matched, or `nil` otherwise.
+    getter pmid : String?
+    # Raw trailing token returned by NCBI (e.g. `"2014248"`, `"NOT_FOUND"`,
+    # `"AMBIGUOUS"`).
+    getter raw_result : String
+    getter status : Status
+
+    def initialize(@journal : String, @year : String, @volume : String, @first_page : String,
+                   @author_name : String, @key : String, @pmid : String?, @raw_result : String,
+                   @status : Status)
+    end
+
+    def matched? : Bool
+      @status.matched?
+    end
+
+    # Parses an `ecitmatch.cgi` plain-text response into typed `CitationMatch`
+    # entries. Raises `Bio::ParseError` on malformed lines.
+    def self.parse(body : String) : Array(self)
+      results = [] of self
+      body.each_line.with_index(1_i64) do |raw_line, line_no|
+        line = raw_line.chomp('\r')
+        next if line.strip.empty?
+        parts = line.split('|')
+        unless parts.size == 7
+          raise ParseError.new("Expected 7 pipe-separated fields in ecitmatch line, found #{parts.size}",
+            format: "NCBI ECitMatch", line_number: line_no)
+        end
+        result_tok = parts[6].strip
+        pmid : String? = nil
+        status = case result_tok
+                 when /\A\d+\z/
+                   pmid = result_tok
+                   Status::Matched
+                 when "NOT_FOUND"
+                   Status::NotFound
+                 when /\AAMBIGUOUS/i
+                   Status::Ambiguous
+                 else
+                   Status::Invalid
+                 end
+        results << new(parts[0], parts[1], parts[2], parts[3], parts[4], parts[5], pmid, result_tok, status)
+      end
+      results
+    end
+  end
+
+  # Result of an Entrez global query (`egquery` / `gquery`), giving hit counts
+  # across all Entrez databases for a single search term.
+  struct GlobalQueryResult
+    struct Item
+      getter db_name : String
+      getter menu_name : String
+      getter count : Int64
+      getter status : String
+
+      def initialize(@db_name : String, @menu_name : String, @count : Int64, @status : String)
+      end
+
+      def ok? : Bool
+        @status == "Ok"
+      end
+    end
+
+    getter term : String
+    getter items : Array(Item)
+
+    def initialize(@term : String, @items : Array(Item))
+    end
+
+    def [](db_name : String) : Item
+      self[db_name]? || raise KeyError.new("No database #{db_name.inspect} in global query result")
+    end
+
+    def []?(db_name : String) : Item?
+      @items.find(&.db_name.==(db_name))
+    end
+
+    # Parses an `egquery` XML document string.
+    def self.parse(body : String) : self
+      from_xml(XMLParse.document(body, "egquery"))
+    end
+
+    # :nodoc:
+    def self.from_xml(root : XML::Node) : self
+      term = XMLParse.text(root, "Term")
+      container = XMLParse.child(root, "eGQueryResult")
+      items = XMLParse.children(container, "ResultItem").map do |node|
+        Item.new(
+          XMLParse.text(node, "DbName"),
+          XMLParse.text?(node, "MenuName") || "",
+          XMLParse.int64?(node, "Count") || 0_i64,
+          XMLParse.text?(node, "Status") || ""
+        )
+      end
+      new(term, items)
+    end
+  end
+
+  # Result of an Entrez spelling check (`espell.fcgi`).
+  struct SpellResult
+    # One token of `<SpelledQuery>`, either original text or a replacement.
+    struct Part
+      getter text : String
+      getter? replaced : Bool
+
+      def initialize(@text : String, @replaced : Bool)
+      end
+    end
+
+    getter database : String
+    getter query : String
+    getter corrected_query : String
+    getter parts : Array(Part)
+
+    def initialize(@database : String, @query : String, @corrected_query : String, @parts : Array(Part))
+    end
+
+    def corrected? : Bool
+      !@corrected_query.empty? && @corrected_query != @query
+    end
+
+    # Parses an `espell` XML document string.
+    def self.parse(body : String) : self
+      from_xml(XMLParse.document(body, "espell"))
+    end
+
+    # :nodoc:
+    def self.from_xml(root : XML::Node) : self
+      database = XMLParse.text(root, "Database")
+      query = XMLParse.text(root, "Query")
+      corrected = XMLParse.text?(root, "CorrectedQuery") || ""
+      parts = [] of Part
+      if spelled = XMLParse.child?(root, "SpelledQuery")
+        spelled.children.each do |child|
+          next unless child.element?
+          case child.name
+          when "Original"
+            text = child.content
+            parts << Part.new(text, false) unless text.empty?
+          when "Replaced"
+            text = child.content
+            parts << Part.new(text, true) unless text.empty?
+          end
+        end
+      end
+      new(database, query, corrected, parts)
+    end
+  end
+
   # :nodoc:
   #
   # Element lookups for the E-utilities XML parsers. Missing required

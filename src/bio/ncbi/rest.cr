@@ -25,7 +25,10 @@ module Bio::NCBI
   class_property default_api_key : String? = ENV["NCBI_API_KEY"]?.presence
 
   # A client for the NCBI Entrez Programming Utilities (E-utilities):
-  # EInfo, ESearch, EFetch, ESummary, ELink, and EPost.
+  # EInfo, ESearch, EFetch, ESummary, ELink, EPost, ECitMatch, EGQuery, and ESpell.
+  #
+  # Note: NCBI's retired UniGene database (discontinued in 2019) is explicitly
+  # unsupported and skipped; requesting `db: "unigene"` raises `ArgumentError`.
   #
   # ```
   # ncbi = Bio::NCBI::REST.new(email: "me@example.org")
@@ -91,7 +94,11 @@ module Bio::NCBI
   # than per process. `ESearch` and `EFetch`, BioRuby's per-database shortcut
   # modules, have no equivalent: pass the database and `rettype`.
   class REST
-    BASE_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
+    BASE_URL   = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
+    GQUERY_URL = "https://eutils.ncbi.nlm.nih.gov/gquery"
+
+    # Retired NCBI databases explicitly skipped by this client.
+    RETIRED_DATABASES = {"unigene"}
 
     # Statuses retried as transient: rate limit exceeded, and server errors.
     RETRY_STATUSES = {429, 500, 502, 503, 504}
@@ -137,6 +144,7 @@ module Bio::NCBI
 
     # The description, record count, searchable fields, and links of *db*.
     def einfo(db : String) : DbInfo
+      check_supported_db(db)
       DbInfo.from_xml(xml("einfo", merge([{"db", db}], Params.new)))
     end
 
@@ -150,6 +158,7 @@ module Bio::NCBI
     # `#2`, ... (their query keys) and the result is stored there too.
     def esearch(db : String, term : String, *, retstart : Int = 0, retmax : Int = 20, use_history : Bool = false,
                 history : History? = nil, params : Params = Params.new) : SearchResult
+      check_supported_db(db)
       check_range(retstart, retmax)
       form = [{"db", db}, {"term", term}, {"retstart", retstart.to_s}, {"retmax", retmax.to_s}]
       if history
@@ -162,6 +171,7 @@ module Bio::NCBI
 
     # The number of records in *db* that match *term*.
     def esearch_count(db : String, term : String, *, params : Params = Params.new) : Int64
+      check_supported_db(db)
       XMLParse.int64(xml("esearch", merge([{"db", db}, {"term", term}, {"rettype", "count"}], params)), "Count")
     end
 
@@ -203,6 +213,7 @@ module Bio::NCBI
     # Yields the response to each batch of *batch_size* of *ids*.
     def efetch(db : String, ids : Enumerable, *, rettype : String? = nil, retmode : String? = nil,
                batch_size : Int = 200, params : Params = Params.new, & : String ->) : Nil
+      check_supported_db(db)
       each_id_batch(ids, batch_size) do |batch|
         yield post("efetch", merge([{"db", db}, {"id", batch}] + format(rettype, retmode), params))
       end
@@ -223,6 +234,7 @@ module Bio::NCBI
     def efetch(db : String, history : History, *, rettype : String? = nil, retmode : String? = nil,
                retstart : Int = 0, retmax : Int? = nil, batch_size : Int = 500, params : Params = Params.new,
                & : String ->) : Nil
+      check_supported_db(db)
       each_history_batch(db, history, retstart, retmax, batch_size) do |form|
         yield post("efetch", merge(form + format(rettype, retmode), params))
       end
@@ -231,6 +243,7 @@ module Bio::NCBI
     # The document summaries of *ids* in *db*, in batches of *batch_size*.
     def esummary(db : String, ids : Enumerable, *, batch_size : Int = 200,
                  params : Params = Params.new) : Array(DocSum)
+      check_supported_db(db)
       summaries = [] of DocSum
       each_id_batch(ids, batch_size) do |batch|
         summaries.concat(summary_page(merge([{"db", db}, {"id", batch}], params)))
@@ -242,6 +255,7 @@ module Bio::NCBI
     # history form of `efetch`.
     def esummary(db : String, history : History, *, retstart : Int = 0, retmax : Int? = nil,
                  batch_size : Int = 500, params : Params = Params.new) : Array(DocSum)
+      check_supported_db(db)
       summaries = [] of DocSum
       each_history_batch(db, history, retstart, retmax, batch_size) do |form|
         summaries.concat(summary_page(merge(form, params)))
@@ -275,6 +289,7 @@ module Bio::NCBI
     # *history*, in that one, and returns the new set. Its `count` is the
     # number of distinct IDs sent.
     def epost(db : String, ids : Enumerable, *, history : History? = nil) : History
+      check_supported_db(db)
       list = id_list(ids)
       raise ArgumentError.new("epost needs at least one ID") if list.empty?
       form = [{"db", db}, {"id", list.join(',')}]
@@ -286,6 +301,39 @@ module Bio::NCBI
       History.new(db, XMLParse.text(root, "WebEnv"), XMLParse.int32(root, "QueryKey"), list.uniq.size.to_i64)
     end
 
+    # Matches PubMed citations (`ecitmatch.cgi`) by journal, year, volume,
+    # first page, author name, and caller key. Returns one `CitationMatch`
+    # per input query in NCBI's order.
+    def ecitmatch(citations : Enumerable(CitationQuery), *, db : String = "pubmed",
+                  retmode : String = "xml", params : Params = Params.new) : Array(CitationMatch)
+      check_supported_db(db)
+      list = citations.to_a
+      return [] of CitationMatch if list.empty?
+      bdata = list.map(&.to_bdata).join('\r')
+      form = merge([{"db", db}, {"retmode", retmode}, {"bdata", bdata}], params)
+      body = post_url("#{@base_url}ecitmatch.cgi", "ecitmatch", form)
+      CitationMatch.parse(body)
+    end
+
+    # Searches all Entrez databases for *term* and returns per-database hit
+    # counts (`gquery`, the live successor to `egquery.fcgi`).
+    def egquery(term : String, *, params : Params = Params.new) : GlobalQueryResult
+      raise ArgumentError.new("term must not be empty") if term.strip.empty?
+      form = merge([{"term", term}, {"retmode", "xml"}], params)
+      url = gquery_endpoint
+      body = post_url(url, "egquery", form)
+      root = parse_and_check_xml(body, "egquery", url, form)
+      GlobalQueryResult.from_xml(root)
+    end
+
+    # Checks spelling of *term* against *db* (`espell.fcgi`).
+    def espell(db : String, term : String, *, params : Params = Params.new) : SpellResult
+      check_supported_db(db)
+      raise ArgumentError.new("term must not be empty") if term.strip.empty?
+      root = xml("espell", merge([{"db", db}, {"term", term}], params))
+      SpellResult.from_xml(root)
+    end
+
     # Sends *utility* (`"esearch"`, `"ecitmatch"`, ...) with *params* plus
     # `tool`, `email`, and `api_key`, and returns the response body, with the
     # rate limit, retries, and HTTP error handling of every other method. The
@@ -294,10 +342,21 @@ module Bio::NCBI
       unless utility.matches?(/\A[a-z]+\z/)
         raise ArgumentError.new("Expected an E-utility name such as \"esearch\", not #{utility.inspect}")
       end
-      post(utility, merge([] of {String, String}, params))
+      if db = params["db"]?
+        check_supported_db(db)
+      end
+      if utility == "ecitmatch"
+        post_url("#{@base_url}ecitmatch.cgi", utility, merge([] of {String, String}, params))
+      elsif utility == "egquery"
+        post_url(gquery_endpoint, utility, merge([] of {String, String}, params))
+      else
+        post(utility, merge([] of {String, String}, params))
+      end
     end
 
     private def elink_xml(dbfrom, ids, db, linkname, per_id, cmd, params) : XML::Node?
+      check_supported_db(dbfrom)
+      check_supported_db(db) if db
       list = id_list(ids)
       return if list.empty?
       form = [{"dbfrom", dbfrom}, {"cmd", cmd}]
@@ -359,6 +418,20 @@ module Bio::NCBI
       raise ArgumentError.new("History is of database #{history.db.inspect}, not #{db.inspect}")
     end
 
+    private def check_supported_db(db : String) : Nil
+      if RETIRED_DATABASES.includes?(db.downcase)
+        raise ArgumentError.new("NCBI database #{db.inspect} has been retired and is explicitly skipped")
+      end
+    end
+
+    private def gquery_endpoint : String
+      if @base_url.ends_with?("/entrez/eutils/")
+        "#{@base_url.rchop("/entrez/eutils/")}/gquery"
+      else
+        "#{@base_url}egquery.fcgi"
+      end
+    end
+
     private def check_token(name : String, value : String?) : String?
       return if value.nil?
       raise ArgumentError.new("#{name} must not be empty") if value.empty?
@@ -392,17 +465,23 @@ module Bio::NCBI
     end
 
     # Posts *form* (already through `merge`) and parses the XML response,
-    # raising for `<ERROR>` elements. With *partial*, errors are only logged
-    # if the response also has elements of that name.
+    # raising for non-empty `<ERROR>` elements. With *partial*, errors are
+    # only logged if the response also has elements of that name.
     private def xml(utility : String, form : Array({String, String}), partial : String? = nil) : XML::Node
-      body = post(utility, form)
+      url = "#{@base_url}#{utility}.fcgi"
+      body = post_url(url, utility, form)
+      parse_and_check_xml(body, utility, url, form, partial)
+    end
+
+    private def parse_and_check_xml(body : String, utility : String, url : String,
+                                    form : Array({String, String}), partial : String? = nil) : XML::Node
       root = XMLParse.document(body, utility)
-      errors = XMLParse.children(root, "ERROR").map(&.content.strip)
+      errors = XMLParse.children(root, "ERROR").map(&.content.strip).reject(&.empty?)
       unless errors.empty?
         if partial && XMLParse.child?(root, partial)
           errors.each { |error| Log.warn { "NCBI #{utility}: #{error}" } }
         else
-          raise NetworkError.new("NCBI #{utility} reported an error", url: describe(utility, form),
+          raise NetworkError.new("NCBI #{utility} reported an error", url: describe_url(url, form),
             status_code: 200, server_message: errors.join("; "))
         end
       end
@@ -410,7 +489,10 @@ module Bio::NCBI
     end
 
     private def post(utility : String, form : Array({String, String})) : String
-      url = "#{@base_url}#{utility}.fcgi"
+      post_url("#{@base_url}#{utility}.fcgi", utility, form)
+    end
+
+    private def post_url(url : String, utility : String, form : Array({String, String})) : String
       body = URI::Params.build { |builder| form.each { |(key, value)| builder.add(key, value) } }
       attempts = 0
       loop do
@@ -424,7 +506,7 @@ module Bio::NCBI
             @clock.sleep(backoff(attempts, nil))
             next
           end
-          raise NetworkError.new("NCBI #{utility} request failed", url: describe(utility, form),
+          raise NetworkError.new("NCBI #{utility} request failed", url: describe_url(url, form),
             attempts: attempts, cause: ex)
         end
         return response.body if response.success?
@@ -436,7 +518,7 @@ module Bio::NCBI
           @clock.sleep(backoff(attempts, response.headers["Retry-After"]?))
           next
         end
-        raise NetworkError.new("NCBI #{utility} request failed", url: describe(utility, form),
+        raise NetworkError.new("NCBI #{utility} request failed", url: describe_url(url, form),
           status_code: status, server_message: message, attempts: attempts)
       end
     end
@@ -453,6 +535,10 @@ module Bio::NCBI
     # The request as a URL, for error messages: `api_key` redacted and values
     # over 100 characters (long ID lists) shortened.
     private def describe(utility : String, form : Array({String, String})) : String
+      describe_url("#{@base_url}#{utility}.fcgi", form)
+    end
+
+    private def describe_url(url : String, form : Array({String, String})) : String
       query = URI::Params.build do |builder|
         form.each do |(key, value)|
           value = "REDACTED" if key == "api_key"
@@ -460,7 +546,7 @@ module Bio::NCBI
           builder.add(key, value)
         end
       end
-      "#{@base_url}#{utility}.fcgi?#{query}"
+      "#{url}?#{query}"
     end
 
     # NCBI's explanation in an error response: the `error` of a JSON body,
